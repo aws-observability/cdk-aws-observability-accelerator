@@ -65,7 +65,7 @@ Below diagram shows an example data flow and the components in an ADOT collector
 ![ADOTCollectorComponents](../images/ADOTCollectorComponents.png)
 
 
-In this dashboard, there are five sections. Each section has [metrics](https://aws-observability.github.io/observability-best-practices/guides/operational/adot-at-scale/operating-adot-collector/#collecting-health-metrics-from-the-collector) relevant to the various [components](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/#data-flow-overview) of the AWS Distro for OpenTelemetry (ADOT) collector :
+In this dashboard, there are five sections. Each section has [metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector) relevant to the various [components](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/#data-flow-overview) of the AWS Distro for OpenTelemetry (ADOT) collector :
 
 ### Receivers
 Shows the receiver’s accepted and refused rate/count of spans and metric points that are pushed into the telemetry pipeline.
