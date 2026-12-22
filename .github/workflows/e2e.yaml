@@ -8,6 +8,8 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      pull-requests: read
+      statuses: write
     if: >
       github.event.issue.pull_request &&
       contains(github.event.comment.body, '/do-e2e-test') &&
@@ -19,23 +21,22 @@ jobs:
       run: |
         echo "$GITHUB_CONTEXT"
     - name: Get PR branch
-      uses: xt0rted/pull-request-comment-branch@v1
+      uses: xt0rted/pull-request-comment-branch@e8b8daa837e8ea7331c0003c9c316a64c6d8b0b1 # v3.0.0
       id: comment-branch 
     - name: Set latest commit status as pending
-      uses: myrotvorets/set-commit-status-action@master
+      uses: myrotvorets/set-commit-status-action@52c820ed102bd5352481c7aec53f0f75012709ec
       with:
         sha: ${{ steps.comment-branch.outputs.head_sha }}
-        token: ${{ secrets.CI_TOKEN }}
         status: pending
     - name: Configure AWS credentials from Test account
-      uses: aws-actions/configure-aws-credentials@v2
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
       with:
         role-to-assume: ${{ secrets.ROLE_TO_ASSUME }}
         aws-region: us-west-2
         role-duration-seconds: 3600
         role-session-name: GithubActions-Session
     - name: Run CodeBuild
-      uses: aws-actions/aws-codebuild-run-build@v1
+      uses: aws-actions/aws-codebuild-run-build@7e46c3fa1c1f217e26a73712796b1f78938b534b # v1.0.19
       with:
         project-name: cdk-pattern-test
         env-vars-for-codebuild: |
@@ -47,9 +48,8 @@ jobs:
         COMMIT_ID: ${{ steps.comment-branch.outputs.head_sha }}
         PATTERN_NAME: ${{ github.event.comment.body }}
     - name: Set latest commit status as ${{ job.status }}
-      uses: myrotvorets/set-commit-status-action@master
+      uses: myrotvorets/set-commit-status-action@52c820ed102bd5352481c7aec53f0f75012709ec
       if: always()
       with:
         sha: ${{ steps.comment-branch.outputs.head_sha }}
-        token: ${{ secrets.CI_TOKEN }}
         status: ${{ job.status }}
