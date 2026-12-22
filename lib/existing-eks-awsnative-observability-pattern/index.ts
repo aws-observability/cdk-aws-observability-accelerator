@@ -34,7 +34,8 @@ export default class ExistingEksAwsNativeObservabilityPattern {
         });
 
         const addOns: Array<blueprints.ClusterAddOn> = [
-            new blueprints.addons.XrayAddOn()
+            new blueprints.addons.AdotCollectorAddOn(),
+            new blueprints.addons.XrayAdotAddOn()
         ];
 
         ObservabilityBuilder.builder()

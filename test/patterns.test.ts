@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { EksBlueprint, HelmAddOn } from '@aws-quickstart/eks-blueprints';
 import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon';
+import * as importedCluster from '@aws-quickstart/eks-blueprints/dist/cluster-providers/import-cluster-provider';
 import * as yaml from '@aws-quickstart/eks-blueprints/dist/utils/yaml-utils';
 import { App } from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Vpc } from 'aws-cdk-lib/aws-ec2';
+import ExistingNativePattern from '../lib/existing-eks-awsnative-observability-pattern';
 import SingleNewEksPattern from '../lib/single-new-eks-cluster-pattern';
 import CostMonitoringPattern from '../lib/single-new-eks-cost-monitoring-pattern';
 import AutoModePattern from '../lib/single-new-eks-automode-awsnative-observability-pattern';
@@ -69,6 +72,34 @@ test('Auto Mode uses the release Kubernetes version and its managed node pools',
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
     const template = await synthesize(SingleNewEksPattern);
     template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
+});
+
+test('the native pattern adds X-Ray tracing to an existing Kubernetes 1.34 cluster', async () => {
+    const account = '111111111111';
+    const region = 'us-west-2';
+    const clusterName = 'existing-cluster';
+    const vpcId = 'vpc-0123456789abcdef0';
+    jest.replaceProperty(process, 'env', { ...process.env, COA_ACCOUNT_ID: account, COA_AWS_REGION: region });
+    jest.spyOn(importedCluster, 'describeCluster').mockResolvedValueOnce({
+        name: clusterName, version: '1.34', endpoint: 'https://eks.example.com',
+        identity: { oidc: { issuer: 'https://oidc.example.com/id/CLUSTER' } },
+        resourcesVpcConfig: { vpcId, clusterSecurityGroupId: 'sg-0123456789abcdef0' }
+    });
+    jest.spyOn(Vpc, 'fromLookup').mockImplementationOnce((scope, id) =>
+        Vpc.fromVpcAttributes(scope, id, { vpcId, availabilityZones: [region + 'a', region + 'b'] }));
+    const app = new App({ autoSynth: false, context: {
+        'existing.cluster.name': clusterName, 'existing.kubectl.rolename': 'kubectl-role'
+    } });
+    await new ExistingNativePattern().buildAsync(app, 'imported');
+    const stack = app.node.findChild('imported-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    expect(stack.getClusterInfo().version.version).toBe('1.34');
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::EKS::Nodegroup', 0);
+    template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: clusterName, AddonName: 'adot' });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-KubernetesResource', {
+        ClusterName: clusterName, Manifest: Match.stringLikeRegexp('otel-collector-xray')
+    });
 });
 
 test('Kubecost uses the existing release name, AMP workspace and IAM-backed service accounts', async () => {
