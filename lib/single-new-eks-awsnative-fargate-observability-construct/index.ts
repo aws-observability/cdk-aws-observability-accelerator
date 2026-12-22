@@ -38,8 +38,7 @@ export default class SingleNewEksAWSNativeFargateobservabilityConstruct {
 
         // Define fargate cluster provider and pass the profile options
         const fargateClusterProvider : blueprints.FargateClusterProvider = new blueprints.FargateClusterProvider({
-            fargateProfiles,
-            version: eks.KubernetesVersion.V1_29
+            fargateProfiles
         });
 
         const certManagerAddOnProps : blueprints.CertManagerAddOnProps = {
@@ -60,6 +59,7 @@ export default class SingleNewEksAWSNativeFargateobservabilityConstruct {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
+            .version('auto')
             .withCertManagerProps(certManagerAddOnProps)
             .withCoreDnsProps(coreDnsAddOnProps)
             .enableFargatePatternAddOns()

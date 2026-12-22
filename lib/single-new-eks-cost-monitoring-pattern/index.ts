@@ -3,12 +3,10 @@ import * as cdk from "aws-cdk-lib";
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { GlobalResources, LookupHostedZoneProvider, ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import { KubecostServiceAccountsAddon } from './kubecostserviceaccountsaddon';
-import { KubecostAddOn, KubecostAddOnProps } from '@kubecost/kubecost-eks-blueprints-addon';
 import * as amp from 'aws-cdk-lib/aws-aps';
 import * as eks from 'aws-cdk-lib/aws-eks';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
-import { setPath } from '@aws-quickstart/eks-blueprints/dist/utils';
 import CognitoIdpStack from '../common/cognito/cognito-idp-stack';
 import * as fs from 'fs';
 
@@ -141,55 +139,6 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
             new blueprints.addons.PrometheusNodeExporterAddOn(),
             new blueprints.SecretsStoreAddOn({ rotationPollInterval: "120s" }),
             new blueprints.SSMAgentAddOn(),
-            new KubeCostExtensionAddon({
-                namespace:"kubecost",
-                version:"1.108.1",
-                values: {
-                    global: {
-                        amp: {
-                            prometheusServerEndpoint: ampWorkspace.attrWorkspaceId,
-                            enabled: true,
-                            sigv4: {
-                                region: region
-                            }
-                        },
-                        grafana: {
-                            enabled: false,
-                            proxy: false
-                        }
-                    },
-                    kubecostProductConfigs: {
-                        clusterName: stackId,
-                        projectID: account
-                    },
-                    prometheus: {
-                        nodeExporter: {
-                            enabled: false
-                        },
-                        serviceAccounts:{
-                            nodeExporter:{
-                                create: false
-                            }
-                        },
-                        server: {
-                            global: {
-                                external_labels: {
-                                    cluster_id: stackId
-                                }
-                            }
-                        }
-                    },
-                    serviceAccount:{
-                        name: "kubecost-cost-analyzer-amp",
-                        create: false,
-                        server: {
-                            create: false,
-                            name: "kubecost-prometheus-server-amp"
-                        }
-                    }
-                }                
-
-            }),
             new blueprints.ArgoCDAddOn({
                 bootstrapRepo: {
                     repoUrl: gitUrl,
@@ -209,13 +158,13 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
                     },
                 }
             }),
-            new KubecostServiceAccountsAddon()
+            new KubecostServiceAccountsAddon(),
+            new KubecostAmpAddOn(stackId, ampWorkspace.attrWorkspaceId)
         ];
 
         const mngProps: blueprints.MngClusterProviderProps = {
-            version: eks.KubernetesVersion.of("1.28"),
             instanceTypes: [new ec2.InstanceType("m5.2xlarge")],
-            amiType: eks.NodegroupAmiType.AL2_X86_64,
+            amiType: eks.NodegroupAmiType.AL2023_X86_64_STANDARD,
             desiredSize: 2,
             maxSize: 3, 
         };
@@ -233,23 +182,43 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
     }
 }
 
-class KubeCostExtensionAddon extends KubecostAddOn {
-    constructor(props?: KubecostAddOnProps) {
-        super(props);
-    }
+class KubecostAmpAddOn implements blueprints.ClusterAddOn {
+    constructor(private readonly clusterId: string, private readonly workspaceId: string) {}
 
-    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
-        const region = process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
-        const ampWorkspaceId = this.options.values!.global.amp.prometheusServerEndpoint;
-        const prometheusServerEndpoint = 'http://localhost:8005/workspaces/' + ampWorkspaceId;
-        const remoteWriteEndpoint = `https://aps-workspaces.${region}.amazonaws.com/workspaces/${ampWorkspaceId}/api/v1/remote_write`;
-        const sigV4ProxyHost = `aps-workspaces.${region}.amazonaws.com`;
-        setPath(this.options!.values, "global.amp.prometheusServerEndpoint", prometheusServerEndpoint);
-        setPath(this.options!.values, "global.amp.remoteWriteService", remoteWriteEndpoint);
-        setPath(this.options!.values, "global.amp.sigv4.region", region);
-        setPath(this.options!.values, "global.prometheus.fqdn", remoteWriteEndpoint);
-        setPath(this.options!.values, "sigV4Proxy.region", region);
-        setPath(this.options!.values, "sigV4Proxy.host", sigV4ProxyHost);
-        return super.deploy(clusterInfo);
-    } 
+    @blueprints.utils.dependable(KubecostServiceAccountsAddon.name)
+    async deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const { cluster } = clusterInfo;
+        const { region, account, urlSuffix } = cluster.stack;
+        const host = `aps-workspaces.${region}.${urlSuffix}`;
+        const workspacePath = `/workspaces/${this.workspaceId}`;
+        return cluster.addHelmChart('kubecost', {
+            chart: 'cost-analyzer',
+            release: 'kubecost-cost-analyzer',
+            repository: 'https://kubecost.github.io/cost-analyzer/',
+            version: '2.8.7',
+            namespace: 'kubecost',
+            values: {
+                global: {
+                    amp: {
+                        enabled: true,
+                        prometheusServerEndpoint: `http://localhost:8005${workspacePath}/`,
+                        remoteWriteService: `https://${host}${workspacePath}/api/v1/remote_write`,
+                        sigv4: { region }
+                    },
+                    grafana: { enabled: false, proxy: false }
+                },
+                sigV4Proxy: { region, host },
+                kubecostProductConfigs: { clusterName: this.clusterId, projectID: account },
+                serviceAccount: { create: false, name: 'kubecost-cost-analyzer-amp' },
+                prometheus: {
+                    server: { global: { external_labels: { cluster_id: this.clusterId } } },
+                    nodeExporter: { enabled: false },
+                    serviceAccounts: {
+                        nodeExporter: { create: false },
+                        server: { create: false, name: 'kubecost-prometheus-server-amp' }
+                    }
+                }
+            }
+        });
+    }
 }

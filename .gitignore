@@ -16,7 +16,6 @@ cdk.json
 dist
 *.swp
 cdk.context.json
-package-lock.json
 yarn.lock
 
 # mkdocs artifact

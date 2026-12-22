@@ -125,8 +125,7 @@ export default class SingleNewEksGravitonOpenSourceObservabilityPattern {
         }
 
         if (utils.valueFromContext(scope, "apiserver.pattern.enabled", false)) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            ampAddOnProps.enableAPIServerJob = true,
+            ampAddOnProps.enableAPIServerJob = true;
             ampAddOnProps.ampRules?.ruleFilePaths.push(
                 __dirname + '/../common/resources/amp-config/apiserver/recording-rules.yml'
             );
@@ -163,25 +162,17 @@ export default class SingleNewEksGravitonOpenSourceObservabilityPattern {
         ];
 
         if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-            addOns.push(new blueprints.addons.IstioBaseAddOn({
-                version: "1.18.2"
-            }));
-            addOns.push(new blueprints.addons.IstioControlPlaneAddOn({
-                version: "1.18.2"
-            }));
-            addOns.push(new blueprints.addons.IstioIngressGatewayAddon({
-                version: "1.18.2"
-            }));
-            
-            addOns.push(new blueprints.addons.IstioCniAddon({
-                version: "1.18.2"
-            }));
+            addOns.push(
+                new blueprints.addons.IstioBaseAddOn(),
+                new blueprints.addons.IstioControlPlaneAddOn(),
+                new blueprints.addons.IstioIngressGatewayAddon(),
+                new blueprints.addons.IstioCniAddon()
+            );
         }
 
         const mngProps: blueprints.MngClusterProviderProps = {
-            version: eks.KubernetesVersion.V1_29,
             instanceTypes: [new ec2.InstanceType("m7g.large")],
-            amiType: eks.NodegroupAmiType.AL2_ARM_64,
+            amiType: eks.NodegroupAmiType.AL2023_ARM_64_STANDARD,
             desiredSize: 2,
             maxSize: 3,
         };

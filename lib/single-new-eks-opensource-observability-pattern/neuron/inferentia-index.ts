@@ -92,7 +92,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
 function addNeuronNodeGroup(neuronNodeGroupProps: NeuronNodeGroupProps): blueprints.ManagedNodeGroup {
     return {
         id: "mng-linux-neuron-01",
-        amiType: eks.NodegroupAmiType.AL2_X86_64_GPU,
+        amiType: eks.NodegroupAmiType.AL2023_X86_64_NEURON,
         instanceTypes: [new ec2.InstanceType(`${neuronNodeGroupProps.instanceClass}.${neuronNodeGroupProps.instanceSize}`)],
         desiredSize: neuronNodeGroupProps.desiredSize, 
         minSize: neuronNodeGroupProps.minSize, 

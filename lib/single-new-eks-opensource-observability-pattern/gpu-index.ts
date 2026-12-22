@@ -62,11 +62,10 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
             new GrafanaOperatorSecretAddon(),
             new blueprints.addons.VpcCniAddOn(),
             new blueprints.addons.GpuOperatorAddon({
-                version: "v23.6.1",
                 values: {
-                    driver: {
-                        enabled: false // the GPU driver is already embedded into the AL2_X86_64_GPU AMI image 
-                    }
+                    // The EKS NVIDIA AMI provides both components.
+                    driver: { enabled: false },
+                    toolkit: { enabled: false }
                 }
             })
         ];
@@ -98,7 +97,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
 function addGpuNodeGroup(gpuNodeGroupProps: GpuNodeGroupProps): blueprints.ManagedNodeGroup {
     return {
         id: "mng-linux-gpu-01",
-        amiType: eks.NodegroupAmiType.AL2_X86_64_GPU,
+        amiType: eks.NodegroupAmiType.AL2023_X86_64_NVIDIA,
         instanceTypes: [new ec2.InstanceType(gpuNodeGroupProps.instanceType)],
         desiredSize: gpuNodeGroupProps.desiredSize, 
         minSize: gpuNodeGroupProps.minSize, 

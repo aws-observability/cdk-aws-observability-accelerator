@@ -48,6 +48,14 @@ Before proceeding, make sure [AWS CLI](https://docs.aws.amazon.com/cli/latest/us
 
 To use this solution, you must have [Node.js](https://nodejs.org/en/) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed. You will also use `make` and `brew` to simplify build and other common actions.
 
+### Upgrading from v1.9
+
+Release 1.10 uses EKS Blueprints 1.19.0 and its default Kubernetes version, 1.35, for new clusters. Managed node groups use Amazon Linux 2023. The existing-cluster patterns read the Kubernetes version from the cluster you supply.
+
+For automatically versioned EKS managed add-ons, the accelerator requests the latest build compatible with the cluster version in its Region. Set `eks-blueprints:core-addon-version-selection` to `default` in `cdk.json` to select the EKS-recommended default build.
+
+For deployed clusters, review `cdk diff` before applying the new templates. EKS control planes upgrade one minor version at a time, and switching a managed node group from AL2 to AL2023 requires a new node group and workload migration. [EKS cluster upgrades](https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html) and [AL2023 node migration](https://docs.aws.amazon.com/eks/latest/userguide/al2023.html) describe the steps.
+
 ## Workstation Setup Options
 
 ### DevContainer Setup
@@ -77,7 +85,7 @@ sudo apt install make
 Install Node.js and npm using the NodeSource binary distributions.
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - &&\
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - &&\
 sudo apt-get install -y nodejs
 ```
 
@@ -91,7 +99,7 @@ Check the installed version of Node.js:
 node -v
 ```
 
-The output should be `v20.x.x`.
+The output should be `v24.x.x`.
 
 Check the installed version of npm:
 
@@ -99,15 +107,7 @@ Check the installed version of npm:
 npm -v
 ```
 
-The output should be a version greater than `10.1.x`.
-
-If your npm version is not `10.1.x` or above, update npm with the following command:
-
-```bash
-sudo npm install -g npm@latest
-```
-
-Verify the installed version by running `npm -v`.
+Use the npm version bundled with Node.js 24.
 
 5. Install brew on ubuntu by following instructions as detailed in [docs.brew.sh](https://docs.brew.sh/Homebrew-on-Linux)
 
@@ -131,39 +131,14 @@ Post completing the above, continue from Step: [Repo setup](#repo-setup)
 
 Follow the below steps to setup and leverage `cdk-aws-observability-accelerator` in your local Mac laptop.
 
-1. Install `make` and `node` using brew
+Install GNU Make and Node.js 24 with Homebrew. Node.js includes npm.
 
 ```sh
-brew install make
-brew install node
+brew install make node@24
+export PATH="$(brew --prefix node@24)/bin:$PATH"
+node --version
+npm --version
 ```
-
-2. Install `npm`
-
-```sh
-sudo npm install -g n
-sudo n stable
-```
-
-3. Make sure the following pre-requisites are met:
-
-- Node version is a current stable node version 20.x.x
-
-```bash
-$ node -v
-v20.8.0
-```
-
-Update (provided Node version manager is installed): `n stable`. May require `sudo`.
-
-- NPM version must be 10.1 or above:
-
-```bash
-$ npm -v
-10.1.0
-```
-
-Updating npm: `sudo n stable` where stable can also be a specific version above 10.1. May require `sudo`.
 
 ## Repo setup
 

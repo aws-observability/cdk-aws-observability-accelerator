@@ -3,7 +3,6 @@ import { utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { GrafanaOperatorSecretAddon } from './grafanaoperatorsecretaddon';
 import * as amp from 'aws-cdk-lib/aws-aps';
-import * as eks from 'aws-cdk-lib/aws-eks';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import * as fs from 'fs';
 
@@ -125,8 +124,7 @@ export default class SingleNewEksAutoModeOpenSourceObservabilityPattern {
     }
 
     if (utils.valueFromContext(scope, "apiserver.pattern.enabled", false)) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-        ampAddOnProps.enableAPIServerJob = true,
+        ampAddOnProps.enableAPIServerJob = true;
         ampAddOnProps.ampRules?.ruleFilePaths.push(
             __dirname + '/../common/resources/amp-config/apiserver/recording-rules.yml'
         );
@@ -163,30 +161,23 @@ export default class SingleNewEksAutoModeOpenSourceObservabilityPattern {
     ];
 
     if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-        addOns.push(new blueprints.addons.IstioBaseAddOn({
-            version: "1.18.2"
-        }));
-        addOns.push(new blueprints.addons.IstioControlPlaneAddOn({
-            version: "1.18.2"
-        }));
-        addOns.push(new blueprints.addons.IstioIngressGatewayAddon({
-            version: "1.18.2"
-        }));
-
-        addOns.push(new blueprints.addons.IstioCniAddon({
-            version: "1.18.2"
-        }));
+        addOns.push(
+            new blueprints.addons.IstioBaseAddOn(),
+            new blueprints.addons.IstioControlPlaneAddOn(),
+            new blueprints.addons.IstioIngressGatewayAddon(),
+            new blueprints.addons.IstioCniAddon()
+        );
     }
 
 
     const automodeProps: blueprints.AutomodeClusterProviderProps = {
-        version: eks.KubernetesVersion.V1_33,
         nodePools: ['system', 'general-purpose']
     };
 
     ObservabilityBuilder.builder({ isAutoModeCluster: true })
         .account(account)
         .region(region)
+        .version('auto')
         .withAmpProps(ampAddOnProps)
         .enableOpenSourcePatternAddOns()
         .enableControlPlaneLogging()

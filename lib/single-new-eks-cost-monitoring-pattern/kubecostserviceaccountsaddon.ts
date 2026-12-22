@@ -69,6 +69,7 @@ export class KubecostServiceAccountsAddon implements blueprints.ClusterAddOn {
         });
 
 
+        secretStore.node.addDependency(serviceAccount1, serviceAccount2);
         return Promise.resolve(secretStore);
     }
 } 

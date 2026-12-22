@@ -1,10 +1,12 @@
 {
   "image": "mcr.microsoft.com/vscode/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
     "ghcr.io/devcontainers/features/aws-cli:1": {},
     "ghcr.io/devcontainers-contrib/features/aws-cdk:2": {
-      "version": "2.133.0"
+      "version": "2.1129.0"
     }
   },
   "postCreateCommand": ".devcontainer/postCreateCommand.sh",

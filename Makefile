@@ -15,7 +15,7 @@ HOMEBREW_LIBS :=  nvm typescript argocd
 
 
 deps: bootstrap
-	npm install
+	npm ci
 
 lint: 
 	$(ESLINT) . --ext .js,.jsx,.ts,.tsx
@@ -64,9 +64,8 @@ bootstrap-cdk:
 		CDK_NEW_BOOTSTRAP=1 $(CDK) bootstrap 
 			
 check-lib:
-ifeq ($(shell brew ls --versions $(LIB)),)
-	@echo Installing $(LIB) via Hombrew
-	@brew install $(LIB)
-else
-	@echo $(LIB) is already installed, skipping.
-endif
+	@if brew list --versions "$(LIB)" >/dev/null; then \
+		echo "$(LIB) is already installed, skipping."; \
+	else \
+		brew install "$(LIB)"; \
+	fi

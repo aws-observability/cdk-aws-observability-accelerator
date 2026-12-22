@@ -18,7 +18,7 @@ Amazon Managed Grafana is a managed service for Grafana, a popular open-source a
 
 This pattern deploys an Amazon EKS cluster with a node group that includes Inf1/Inf2 instances.
 
-The AMI type of the node group is `AL2_x86_64_GPU AMI`, which uses the [Amazon EKS-optimized accelerated AMI](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html). In addition to the standard Amazon EKS-optimized AMI configuration, the accelerated AMI includes the [NeuronX container runtime](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/index.html).
+The node group uses the EKS-optimized AL2023 Neuron AMI (`AL2023_x86_64_NEURON`), which includes the Neuron driver and tools for Inf1 and Inf2 instances. [EKS accelerated AMIs](https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html)
 
 To access the ML chips from Kubernetes, the pattern deploys the Neuron device plugin.
 

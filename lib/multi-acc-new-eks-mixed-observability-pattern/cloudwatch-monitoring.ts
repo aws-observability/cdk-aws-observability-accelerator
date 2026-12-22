@@ -1,4 +1,5 @@
 import { Construct } from 'constructs';
+import { clusterAutoscalerChartVersion } from '../common/construct-utils';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { cloudWatchDeploymentMode } from '@aws-quickstart/eks-blueprints';
 import * as team from './teams/multi-account-monitoring'; // for teams implementation
@@ -34,7 +35,7 @@ export default class CloudWatchMonitoringConstruct {
         const addOns: Array<blueprints.ClusterAddOn> = [
             cloudWatchAdotAddOn,
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.ClusterAutoScalerAddOn(),
+            new blueprints.addons.ClusterAutoScalerAddOn({ version: clusterAutoscalerChartVersion }),
             new blueprints.addons.SecretsStoreAddOn(),
             new blueprints.addons.CloudWatchLogsAddon({
                 logGroupPrefix: `/aws/eks/${Id}`,

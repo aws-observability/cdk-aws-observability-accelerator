@@ -94,8 +94,7 @@ export default class SingleNewEksFargateOpenSourceObservabilityConstruct {
         }
 
         if (utils.valueFromContext(scope, "apiserver.pattern.enabled", false)) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            ampAddOnProps.enableAPIServerJob = true,
+            ampAddOnProps.enableAPIServerJob = true;
             ampAddOnProps.ampRules?.ruleFilePaths.push(
                 __dirname + '/../common/resources/amp-config/apiserver/recording-rules.yml'
             );
@@ -173,14 +172,14 @@ export default class SingleNewEksFargateOpenSourceObservabilityConstruct {
 
         // Define fargate cluster provider and pass the profile options
         const fargateClusterProvider: blueprints.FargateClusterProvider = new blueprints.FargateClusterProvider({
-            fargateProfiles,
-            version: eks.KubernetesVersion.V1_29
+            fargateProfiles
         });
 
 
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
+            .version('auto')
             .clusterProvider(fargateClusterProvider)
             .resourceProvider("blueprint-fargate-pod-role", nodeRole)
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))

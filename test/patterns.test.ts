@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { EksBlueprint, HelmAddOn } from '@aws-quickstart/eks-blueprints';
+import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon';
+import * as yaml from '@aws-quickstart/eks-blueprints/dist/utils/yaml-utils';
+import { App } from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
+import SingleNewEksPattern from '../lib/single-new-eks-cluster-pattern';
+import CostMonitoringPattern from '../lib/single-new-eks-cost-monitoring-pattern';
+import AutoModePattern from '../lib/single-new-eks-automode-awsnative-observability-pattern';
+import NativeFargatePattern from '../lib/single-new-eks-awsnative-fargate-observability-construct';
+import OpenSourceFargatePattern from '../lib/single-new-eks-fargate-opensource-observability-pattern';
+import OpenSourcePattern from '../lib/single-new-eks-opensource-observability-pattern';
+import GravitonPattern from '../lib/single-new-eks-opensource-observability-pattern/graviton-index';
+import GpuPattern from '../lib/single-new-eks-opensource-observability-pattern/gpu-index';
+import InferentiaPattern from '../lib/single-new-eks-opensource-observability-pattern/neuron/inferentia-index';
+
+beforeAll(() => {
+    HelmAddOn.validateHelmVersions = false;
+    // Use the release's offline version map so the tests need no EKS credentials.
+    jest.spyOn(CoreAddOn.prototype, 'provideVersion').mockImplementation(async function (this: CoreAddOn, version) {
+        return this.provideDefaultAutoVersion(version);
+    });
+    // The CSI and Neuron add-ons fetch vendor manifests during construction.
+    jest.spyOn(yaml, 'loadExternalYaml').mockReturnValue([
+        { apiVersion: 'v1', kind: 'ConfigMap', metadata: { name: 'vendor-manifest-fixture' } }
+    ]);
+});
+
+afterAll(() => jest.restoreAllMocks());
+
+async function synthesize(Pattern: new (scope: App, id: string) => unknown): Promise<Template> {
+    const context = JSON.parse(readFileSync('cdk.json', 'utf8')).context;
+    const app = new App({ context, autoSynth: false });
+    new Pattern(app, 'test');
+    const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    return Template.fromStack(stack);
+}
+
+test.each([
+    ['AWS-native', NativeFargatePattern],
+    ['open-source', OpenSourceFargatePattern]
+] as const)('%s Fargate creates a 1.35 cluster with Fargate profiles', async (_name, Pattern) => {
+    const template = await synthesize(Pattern);
+    template.hasResourceProperties('Custom::AWSCDK-EKS-Cluster', { Config: { version: '1.35' } });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-FargateProfile', {});
+    template.resourceCountIs('AWS::EKS::Nodegroup', 0);
+});
+
+test.each([
+    ['standard', OpenSourcePattern, 'AL2023_x86_64_STANDARD'],
+    ['Graviton', GravitonPattern, 'AL2023_ARM_64_STANDARD'],
+    ['GPU', GpuPattern, 'AL2023_x86_64_NVIDIA'],
+    ['Inferentia', InferentiaPattern, 'AL2023_x86_64_NEURON']
+] as const)('%s creates a 1.35 cluster with its architecture-specific AMI', async (_name, Pattern, ami) => {
+    const template = await synthesize(Pattern);
+    template.hasResourceProperties('Custom::AWSCDK-EKS-Cluster', { Config: { version: '1.35' } });
+    template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: ami });
+});
+
+test('Auto Mode uses the release Kubernetes version and its managed node pools', async () => {
+    const template = await synthesize(AutoModePattern);
+    template.hasResourceProperties('AWS::EKS::Cluster', {
+        Version: '1.35',
+        ComputeConfig: { Enabled: true, NodePools: ['system', 'general-purpose'] }
+    });
+});
+
+test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
+    const template = await synthesize(SingleNewEksPattern);
+    template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
+});
+
+test('Kubecost uses the existing release name, AMP workspace and IAM-backed service accounts', async () => {
+    const account = '111111111111';
+    const region = 'us-west-2';
+    jest.replaceProperty(process, 'env', { ...process.env, CDK_DEFAULT_ACCOUNT: account, CDK_DEFAULT_REGION: region,
+        COA_ACCOUNT_ID: account, COA_AWS_REGION: region });
+    const app = new App({ autoSynth: false, context: {
+        'parent.hostedzone.name': 'example.com',
+        'dev.subzone.name': 'dev.example.com',
+        [`hosted-zone:account=${account}:domainName=example.com:region=${region}`]: {
+            Id: '/hostedzone/Z123456', Name: 'example.com.'
+        }
+    } });
+    await new CostMonitoringPattern().buildAsync(app, 'cost');
+    const stack = app.node.findChild('cost-observability-accelerator') as EksBlueprint;
+    const template = Template.fromStack(stack);
+    const charts = template.findResources('Custom::AWSCDK-EKS-HelmChart', { Properties: {
+        Chart: 'cost-analyzer', Version: '2.8.7', Release: 'kubecost-cost-analyzer'
+    } });
+    expect(Object.keys(charts)).toHaveLength(1);
+    const values = JSON.stringify(Object.values(charts)[0].Properties.Values);
+    expect(values).toContain('WorkspaceId');
+    expect(values).toContain('/api/v1/remote_write');
+    expect(values).toContain('kubecost-cost-analyzer-amp');
+    expect(values).toContain('kubecost-prometheus-server-amp');
+    template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: 'AL2023_x86_64_STANDARD' });
+});

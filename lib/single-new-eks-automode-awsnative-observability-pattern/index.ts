@@ -1,7 +1,6 @@
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
-import { KubernetesVersion } from 'aws-cdk-lib/aws-eks';
 
 export default class SingleNewEksAutoModeAWSNativeObservabilityPattern {
     constructor(scope: Construct, id: string) {
@@ -11,7 +10,6 @@ export default class SingleNewEksAutoModeAWSNativeObservabilityPattern {
         const region = process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
 
         const cluster = new blueprints.AutomodeClusterProvider({
-            version: KubernetesVersion.V1_33,
             nodePools: ['system', 'general-purpose']
         });
 
@@ -19,6 +17,7 @@ export default class SingleNewEksAutoModeAWSNativeObservabilityPattern {
         ObservabilityBuilder.builder({ isAutoModeCluster: true })
             .account(account)
             .region(region)
+            .version('auto')
             .clusterProvider(cluster)
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
