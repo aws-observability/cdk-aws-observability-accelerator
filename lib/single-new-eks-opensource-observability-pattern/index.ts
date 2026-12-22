@@ -1,3 +1,5 @@
+import { ampCollector } from '../common/amp-collector';
+import { collectorStackProps } from '../common/collector-manifest';
 import { istioAddOns, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
@@ -8,7 +10,6 @@ import * as eks from 'aws-cdk-lib/aws-eks';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as amp from 'aws-cdk-lib/aws-aps';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
-import * as fs from 'fs';
 
 export default class SingleNewEksOpenSourceobservabilityPattern {
     constructor(scope: Construct, id: string) {
@@ -43,85 +44,9 @@ export default class SingleNewEksOpenSourceobservabilityPattern {
             }
         };
 
-        const jsonString = fs.readFileSync(__dirname + '/../../cdk.json', 'utf-8');
-        const jsonStringnew = JSON.parse(jsonString);
-        let doc = utils.readYamlDocument(__dirname + '/../common/resources/otel-collector-config.yml');
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableJavaMonJob }}",
-            "{{ stop enableJavaMonJob }}",
-            jsonStringnew.context["java.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableNginxMonJob }}",
-            "{{ stop enableNginxMonJob }}",
-            jsonStringnew.context["nginx.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableIstioMonJob }}",
-            "{{ stop enableIstioMonJob }}",
-            jsonStringnew.context["istio.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAPIserverJob }}",
-            "{{ stop enableAPIserverJob }}",
-            jsonStringnew.context["apiserver.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotMetricsCollectionJob }}",
-            "{{ stop enableAdotMetricsCollectionJob }}",
-            jsonStringnew.context["adotcollectormetrics.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotMetricsCollectionTelemetry }}",
-            "{{ stop enableAdotMetricsCollectionTelemetry }}",
-            jsonStringnew.context["adotcollectormetrics.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotContainerLogsReceiver }}",
-            "{{ stop enableAdotContainerLogsReceiver }}",
-            jsonStringnew.context["adotcontainerlogs.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotContainerLogsExporter }}",
-            "{{ stop enableAdotContainerLogsExporter }}",
-            jsonStringnew.context["adotcontainerlogs.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotContainerLogsPipeline }}",
-            "{{ stop enableAdotContainerLogsPipeline }}",
-            jsonStringnew.context["adotcontainerlogs.pattern.enabled"]
-        );
-        doc = utils.changeTextBetweenTokens(
-            doc,
-            "{{ start kubecostJob }}",
-            "{{ stop kubecostJob }}",
-            false
-        );
-        fs.writeFileSync(__dirname + '/../common/resources/otel-collector-config-new.yml', doc);
-
-        if (utils.valueFromContext(scope, "adotcollectormetrics.pattern.enabled", false)) {
-            ampAddOnProps.openTelemetryCollector = {
-                manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml'
-            };
-        }
+        ampAddOnProps.openTelemetryCollector = ampCollector(scope, stackId, { logGroupName: `/aws/eks/${stackId}`, logStreamName: `$NODE_NAME`, region });
 
         if (utils.valueFromContext(scope, "java.pattern.enabled", false)) {
-            ampAddOnProps.openTelemetryCollector = {
-                manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml',
-                manifestParameterMap: {
-                    javaScrapeSampleLimit: 1000,
-                    javaPrometheusMetricsEndpoint: "/metrics"
-                }
-            };
             ampAddOnProps.ampRules?.ruleFilePaths.push(
                 __dirname + '/../common/resources/amp-config/java/alerting-rules.yml',
                 __dirname + '/../common/resources/amp-config/java/recording-rules.yml'
@@ -136,38 +61,16 @@ export default class SingleNewEksOpenSourceobservabilityPattern {
         }
 
         if (utils.valueFromContext(scope, "nginx.pattern.enabled", false)) {
-            ampAddOnProps.openTelemetryCollector = {
-                manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml',
-                manifestParameterMap: {
-                    nginxScrapeSampleLimit: 1000,
-                    nginxPrometheusMetricsEndpoint: "/metrics"
-                }
-            };
             ampAddOnProps.ampRules?.ruleFilePaths.push(
                 __dirname + '/../common/resources/amp-config/nginx/alerting-rules.yml'
             );
         }
 
         if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-            ampAddOnProps.openTelemetryCollector = {
-                manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml'
-            };
             ampAddOnProps.ampRules?.ruleFilePaths.push(
                 __dirname + '/../common/resources/amp-config/istio/alerting-rules.yml',
                 __dirname + '/../common/resources/amp-config/istio/recording-rules.yml'
             );
-        }
-
-        if (utils.valueFromContext(scope, "adotcontainerlogs.pattern.enabled", false)) {
-            ampAddOnProps.openTelemetryCollector = {
-                manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml',
-                manifestParameterMap: {
-                    logGroupName: `/aws/eks/${stackId}`,
-                    logStreamName: `$NODE_NAME`,
-                    logRetentionDays: 30,
-                    awsRegion: region 
-                }
-            };
         }
 
         Reflect.defineMetadata("ordered", true, blueprints.addons.GrafanaOperatorAddon);
@@ -199,6 +102,6 @@ export default class SingleNewEksOpenSourceobservabilityPattern {
             .enableOpenSourcePatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }

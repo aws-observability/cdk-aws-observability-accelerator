@@ -1,3 +1,5 @@
+import { ampCollector } from '../common/amp-collector';
+import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as cdk from "aws-cdk-lib";
@@ -9,7 +11,6 @@ import * as eks from 'aws-cdk-lib/aws-eks';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import CognitoIdpStack from '../common/cognito/cognito-idp-stack';
-import * as fs from 'fs';
 
 const gitUrl = 'https://github.com/aws-samples/eks-blueprints-workloads.git';
 
@@ -49,75 +50,12 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
             }
         };
 
-        let doc = blueprints.utils.readYamlDocument(__dirname + '/../common/resources/otel-collector-config.yml');
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start kubecostJob }}",
-            "{{ stop kubecostJob }}",
-            true
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableJavaMonJob }}",
-            "{{ stop enableJavaMonJob }}",
-            false
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableNginxMonJob }}",
-            "{{ stop enableNginxMonJob }}",
-            false
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableIstioMonJob }}",
-            "{{ stop enableIstioMonJob }}",
-            false
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAPIserverJob }}",
-            "{{ stop enableAPIserverJob }}",
-            false
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotMetricsCollectionJob }}",
-            "{{ stop enableAdotMetricsCollectionJob }}",
-            false
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotMetricsCollectionTelemetry }}",
-            "{{ stop enableAdotMetricsCollectionTelemetry }}",
-            true
-        );
-
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotContainerLogsReceiver }}",
-            "{{ stop enableAdotContainerLogsReceiver }}",
-            true
-        );
-        doc = blueprints.utils.changeTextBetweenTokens(
-            doc,
-            "{{ start enableAdotContainerLogsExporter }}",
-            "{{ stop enableAdotContainerLogsExporter }}",
-            true
-        );
-
-        fs.writeFileSync(__dirname + '/../common/resources/otel-collector-config-new.yml', doc);
-
-        ampAddOnProps.openTelemetryCollector = {
-            manifestPath: __dirname + '/../common/resources/otel-collector-config-new.yml',
-            manifestParameterMap: {
-                subdomain: subdomain,
-                logGroupName: `/aws/eks/costmonitoring/${ampWorkspaceName}`,
-                logStreamName: `$NODE_NAME`,
-                logRetentionDays: 30,
-                awsRegion: region 
-            }
-        };
+        ampAddOnProps.openTelemetryCollector = ampCollector(scope, stackId, {
+            kubecostDomain: subdomain,
+            logGroupName: `/aws/eks/costmonitoring/${ampWorkspaceName}`,
+            logStreamName: '$NODE_NAME',
+            region
+        });
 
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.CloudWatchLogsAddon({
@@ -180,7 +118,7 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
             .resourceProvider(GlobalResources.Certificate, new blueprints.CreateCertificateProvider('secure-ingress-cert', `${subdomain}`, GlobalResources.HostedZone))
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
             .addOns(...addOns)
-            .buildAsync(scope, stackId);
+            .buildAsync(scope, stackId, collectorStackProps);
     }
 }
 

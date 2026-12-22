@@ -1,3 +1,4 @@
+import { collectorStackProps } from '../common/collector-manifest';
 import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -15,7 +16,7 @@ export default class CloudWatchMonitoringConstruct {
         const region = contextRegion! || process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
 
         this.create(scope, account, region, stackId)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 
     create(scope: Construct, contextAccount?: string, contextRegion?: string, Id?: string ) {

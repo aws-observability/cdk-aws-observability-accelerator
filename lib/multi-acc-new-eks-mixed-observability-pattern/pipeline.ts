@@ -1,3 +1,4 @@
+import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -194,6 +195,7 @@ export class PipelineMultiEnvMonitoring {
         pipeline.stage(monStage);
 
         pipeline.build(scope, "multi-account-COA-pipeline", {
+            ...collectorStackProps,
             env: context.pipelineEnv
         });
 

@@ -1,3 +1,4 @@
+import { collectorStackProps } from '../common/collector-manifest';
 import { gpuOperatorChartVersion, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
@@ -93,7 +94,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
                 })
             )
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }
 

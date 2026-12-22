@@ -71,7 +71,7 @@ test('Auto Mode uses the release Kubernetes version and its managed node pools',
 });
 
 test('open-source Auto Mode emits the GitRepository and Kustomization APIs served by Flux', async () => {
-    const template = await synthesize(OpenSourceAutoModePattern);
+    const template = await synthesize(OpenSourceAutoModePattern, { 'grafana.apiKeyParameter': '/test/workspace/grafana' });
     const manifests = template.findResources('Custom::AWSCDK-EKS-KubernetesResource');
     const findResource = (kind: string) => Object.entries(manifests).filter(([, resource]) =>
         JSON.stringify(resource.Properties.Manifest).includes(kind + '.toolkit.fluxcd.io'));
@@ -90,6 +90,42 @@ test('open-source Auto Mode emits the GitRepository and Kustomization APIs serve
     expect(serialized).not.toContain('v1beta2');
     expect(serialized).toContain('postBuild');
     expect(kustomization.DependsOn).toContain(repoId);
+    template.hasResourceProperties('Custom::AWSCDK-EKS-KubernetesResource', {
+        Manifest: Match.stringLikeRegexp('/test/workspace/grafana')
+    });
+});
+
+test.each([
+    ['default collectors', {}],
+    ['combined optional scrape and log pipelines', {
+        'adotcollectormetrics.pattern.enabled': true, 'adotcontainerlogs.pattern.enabled': true,
+        'java.pattern.enabled': true, 'nginx.pattern.enabled': true
+    }]
+])('Auto Mode emits structured v1beta1 AMP and X-Ray configurations for %s', async (_name, context) => {
+    const template = await synthesize(OpenSourceAutoModePattern, context as Record<string, unknown>);
+    const resources = Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource'));
+    const collectors = resources.flatMap(resource => {
+        const manifest = resource.Properties.Manifest;
+        // The AMP endpoint is a CloudFormation reference inside the serialized manifest.
+        const json = typeof manifest === 'string' ? manifest :
+            manifest['Fn::Join'][1].map((part: unknown) => typeof part === 'string' ? part : 'resolved-value').join('');
+        return JSON.parse(json);
+    }).filter(resource => resource.kind === 'OpenTelemetryCollector');
+    expect(collectors).toHaveLength(2);
+    for (const collector of collectors) {
+        expect(collector.apiVersion).toBe('opentelemetry.io/v1beta1');
+        expect(collector.spec.config).toEqual(expect.objectContaining({ receivers: expect.any(Object), service: expect.any(Object) }));
+        expect(JSON.stringify(collector.spec.config)).not.toContain('{{');
+    }
+    const metrics = collectors.find(resource => resource.metadata.name === 'otel-collector-amp').spec.config;
+    expect(metrics.service.pipelines.metrics.exporters).toContain('prometheusremotewrite');
+    const traces = collectors.find(resource => resource.metadata.name === 'otel-collector-xray').spec.config;
+    expect(traces.service.pipelines.traces.exporters).toContain('awsxray');
+    if (Object.keys(context).length) {
+        expect(metrics.service.pipelines.logs.receivers).toContain('filelog');
+        const jobs = metrics.receivers.prometheus.config.scrape_configs;
+        expect(jobs.filter((job: { sample_limit?: number }) => job.sample_limit === 1000).length).toBeGreaterThanOrEqual(2);
+    }
 });
 
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {

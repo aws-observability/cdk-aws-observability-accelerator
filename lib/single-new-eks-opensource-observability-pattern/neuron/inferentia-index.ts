@@ -1,3 +1,4 @@
+import { collectorStackProps } from '../../common/collector-manifest';
 import { kubernetesVersion } from '../../common/cluster-config';
 import { FluxCDAddOn } from '../../common/flux-addon';
 import { Construct } from 'constructs';
@@ -87,7 +88,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
                 })
             )
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }
 

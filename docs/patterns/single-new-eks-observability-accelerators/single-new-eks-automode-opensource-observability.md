@@ -111,6 +111,8 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
+For an isolated workspace, store its token in a separate SecureString and set the CDK context key `grafana.apiKeyParameter` to that parameter's full path. The default is `/cdk-accelerator/grafana-api-key`.
+
 6. Install project dependencies by running `npm install` in the main folder of this cloned repository. 
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory. 
