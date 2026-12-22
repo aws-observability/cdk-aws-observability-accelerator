@@ -10,6 +10,7 @@ import ExistingNativePattern from '../lib/existing-eks-awsnative-observability-p
 import SingleNewEksPattern from '../lib/single-new-eks-cluster-pattern';
 import CostMonitoringPattern from '../lib/single-new-eks-cost-monitoring-pattern';
 import AutoModePattern from '../lib/single-new-eks-automode-awsnative-observability-pattern';
+import OpenSourceAutoModePattern from '../lib/single-new-eks-opensource-observability-pattern/automode';
 import NativeFargatePattern from '../lib/single-new-eks-awsnative-fargate-observability-construct';
 import OpenSourceFargatePattern from '../lib/single-new-eks-fargate-opensource-observability-pattern';
 import OpenSourcePattern from '../lib/single-new-eks-opensource-observability-pattern';
@@ -67,6 +68,28 @@ test('Auto Mode uses the release Kubernetes version and its managed node pools',
         Version: '1.35',
         ComputeConfig: { Enabled: true, NodePools: ['system', 'general-purpose'] }
     });
+});
+
+test('open-source Auto Mode emits the GitRepository and Kustomization APIs served by Flux', async () => {
+    const template = await synthesize(OpenSourceAutoModePattern);
+    const manifests = template.findResources('Custom::AWSCDK-EKS-KubernetesResource');
+    const findResource = (kind: string) => Object.entries(manifests).filter(([, resource]) =>
+        JSON.stringify(resource.Properties.Manifest).includes(kind + '.toolkit.fluxcd.io'));
+    const repositories = findResource('source');
+    const kustomizations = findResource('kustomize');
+    expect(repositories).toHaveLength(1);
+    expect(kustomizations).toHaveLength(1);
+    const [repoId, repo] = repositories[0];
+    const [, kustomization] = kustomizations[0];
+    expect(JSON.parse(repo.Properties.Manifest)[0]).toMatchObject({
+        apiVersion: 'source.toolkit.fluxcd.io/v1', kind: 'GitRepository',
+        metadata: { name: 'grafana-dashboards', namespace: 'grafana-operator' }
+    });
+    const serialized = JSON.stringify(kustomization.Properties.Manifest);
+    expect(serialized).toContain('kustomize.toolkit.fluxcd.io/v1');
+    expect(serialized).not.toContain('v1beta2');
+    expect(serialized).toContain('postBuild');
+    expect(kustomization.DependsOn).toContain(repoId);
 });
 
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {

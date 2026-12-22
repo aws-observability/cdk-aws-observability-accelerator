@@ -1,3 +1,4 @@
+import { FluxCDAddOn } from '../common/flux-addon';
 // import { Construct } from 'constructs';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -156,7 +157,7 @@ export default class ExistingEksOpenSourceobservabilityPattern {
                 logRetentionDays: 30
             }),
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.FluxCDAddOn({ "repositories": [fluxRepository] }),
+            new FluxCDAddOn(fluxRepository),
             new GrafanaOperatorSecretAddon(),
         ];
 

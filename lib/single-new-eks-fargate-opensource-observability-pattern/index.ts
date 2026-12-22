@@ -1,3 +1,4 @@
+import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -142,7 +143,7 @@ export default class SingleNewEksFargateOpenSourceObservabilityConstruct {
                 values: { webhook: { port: 9443 } }
             }),
             new blueprints.addons.GrafanaOperatorAddon(),
-            new blueprints.addons.FluxCDAddOn({"repositories": [fluxRepository]}),
+            new FluxCDAddOn(fluxRepository),
             new GrafanaOperatorSecretAddon(),
             new blueprints.addons.AdotCollectorAddOn(),
             new blueprints.addons.XrayAdotAddOn(),

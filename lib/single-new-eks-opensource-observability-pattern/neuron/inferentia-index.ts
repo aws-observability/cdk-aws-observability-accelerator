@@ -1,3 +1,4 @@
+import { FluxCDAddOn } from '../../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -59,7 +60,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
                 logRetentionDays: 30
             }),
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.FluxCDAddOn({"repositories": [fluxRepository]}),
+            new FluxCDAddOn(fluxRepository),
             new GrafanaOperatorSecretAddon(),
             new blueprints.addons.VpcCniAddOn(),
             new blueprints.NeuronDevicePluginAddOn(),
