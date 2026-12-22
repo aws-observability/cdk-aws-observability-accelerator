@@ -1,3 +1,4 @@
+import { kubernetesVersion } from '../../common/cluster-config';
 import { FluxCDAddOn } from '../../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -70,7 +71,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
@@ -81,7 +82,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
                         "Type": "generic-neuron-cluster"
                     },
                     managedNodeGroups: [
-                        addNeuronNodeGroup(neuronNodeGroup),
+                        addNeuronNodeGroup(neuronNodeGroup, scope.node.tryGetContext('eks.nodegroup.name')),
                     ]
                 })
             )
@@ -90,8 +91,9 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
     }
 }
 
-function addNeuronNodeGroup(neuronNodeGroupProps: NeuronNodeGroupProps): blueprints.ManagedNodeGroup {
+function addNeuronNodeGroup(neuronNodeGroupProps: NeuronNodeGroupProps, nodegroupName?: string): blueprints.ManagedNodeGroup {
     return {
+        nodegroupName,
         id: "mng-linux-neuron-01",
         amiType: eks.NodegroupAmiType.AL2023_X86_64_NEURON,
         instanceTypes: [new ec2.InstanceType(`${neuronNodeGroupProps.instanceClass}.${neuronNodeGroupProps.instanceSize}`)],

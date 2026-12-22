@@ -1,3 +1,4 @@
+import { istioAddOns, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -177,15 +178,11 @@ export default class SingleNewEksOpenSourceobservabilityPattern {
         ];
 
         if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-            addOns.push(
-                new blueprints.addons.IstioBaseAddOn(),
-                new blueprints.addons.IstioControlPlaneAddOn(),
-                new blueprints.addons.IstioIngressGatewayAddon(),
-                new blueprints.addons.IstioCniAddon()
-            );
+            addOns.push(...istioAddOns());
         }
 
         const mngProps: blueprints.MngClusterProviderProps = {
+            nodegroupName: scope.node.tryGetContext('eks.nodegroup.name'),
             instanceTypes: [new ec2.InstanceType("m5.2xlarge")],
             amiType: eks.NodegroupAmiType.AL2023_X86_64_STANDARD,
             desiredSize: 2,
@@ -197,7 +194,7 @@ export default class SingleNewEksOpenSourceobservabilityPattern {
             .region(region)
             .clusterProvider(new blueprints.MngClusterProvider(mngProps))
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .enableControlPlaneLogging()

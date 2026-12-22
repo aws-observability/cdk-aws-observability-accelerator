@@ -1,3 +1,4 @@
+import { kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -180,7 +181,7 @@ export default class SingleNewEksFargateOpenSourceObservabilityConstruct {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .clusterProvider(fargateClusterProvider)
             .resourceProvider("blueprint-fargate-pod-role", nodeRole)
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))

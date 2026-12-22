@@ -17,6 +17,7 @@ export default class ExistingEksAwsNativeObservabilityPattern {
         
         const sdkCluster = await blueprints.describeCluster(clusterName, region); // get cluster information using EKS APIs
         const vpcId = sdkCluster.resourcesVpcConfig?.vpcId;
+        const version = eks.KubernetesVersion.of(sdkCluster.version!);
 
         /*
          * Assumes the supplied role is registered in the target cluster for kubectl access.
@@ -24,7 +25,7 @@ export default class ExistingEksAwsNativeObservabilityPattern {
 
         const importClusterProvider = new ImportClusterProvider({
             clusterName: sdkCluster.name!,
-            version: eks.KubernetesVersion.of(sdkCluster.version!),
+            version,
             clusterEndpoint: sdkCluster.endpoint,
             openIdConnectProvider: blueprints.getResource(context =>
                 new blueprints.LookupOpenIdConnectProvider(sdkCluster.identity!.oidc!.issuer!).provide(context)),
@@ -41,7 +42,7 @@ export default class ExistingEksAwsNativeObservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(version)
             .enableNativePatternAddOns()
             .clusterProvider(importClusterProvider)
             .resourceProvider(blueprints.GlobalResources.Vpc, new blueprints.VpcProvider(vpcId)) // this is required with import cluster provider

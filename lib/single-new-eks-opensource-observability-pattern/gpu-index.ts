@@ -1,3 +1,4 @@
+import { gpuOperatorChartVersion, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -63,6 +64,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
             new GrafanaOperatorSecretAddon(),
             new blueprints.addons.VpcCniAddOn(),
             new blueprints.addons.GpuOperatorAddon({
+                version: gpuOperatorChartVersion,
                 values: {
                     // The EKS NVIDIA AMI provides both components.
                     driver: { enabled: false },
@@ -74,7 +76,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .enableControlPlaneLogging()
@@ -86,7 +88,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
                         "Type": "generic-gpu-cluster"
                     },
                     managedNodeGroups: [
-                        addGpuNodeGroup(gpuNodeGroup),
+                        addGpuNodeGroup(gpuNodeGroup, scope.node.tryGetContext('eks.nodegroup.name')),
                     ]
                 })
             )
@@ -95,8 +97,9 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
     }
 }
 
-function addGpuNodeGroup(gpuNodeGroupProps: GpuNodeGroupProps): blueprints.ManagedNodeGroup {
+function addGpuNodeGroup(gpuNodeGroupProps: GpuNodeGroupProps, nodegroupName?: string): blueprints.ManagedNodeGroup {
     return {
+        nodegroupName,
         id: "mng-linux-gpu-01",
         amiType: eks.NodegroupAmiType.AL2023_X86_64_NVIDIA,
         instanceTypes: [new ec2.InstanceType(gpuNodeGroupProps.instanceType)],

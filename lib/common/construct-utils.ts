@@ -3,8 +3,6 @@ import { HelmAddOn } from '@aws-quickstart/eks-blueprints';
 import * as cdk from 'aws-cdk-lib';
 
 export const logger = utils.logger;
-// Blueprints 1.19 defaults to Kubernetes 1.35, but its autoscaler chart map stops at 1.34.
-export const clusterAutoscalerChartVersion = '9.59.0';
 
 export function errorHandler(app: cdk.App, ...message: string[]) {
     logger.info(message);

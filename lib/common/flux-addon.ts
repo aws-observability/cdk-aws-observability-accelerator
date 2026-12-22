@@ -3,7 +3,11 @@ import { FluxGitRepository } from '@aws-quickstart/eks-blueprints/dist/addons/fl
 import { FluxKustomization } from '@aws-quickstart/eks-blueprints/dist/addons/fluxcd/kustomization';
 import { Construct } from 'constructs';
 
-/** Blueprints 1.19 generates v1beta2 manifests for a Flux chart that serves v1. */
+/**
+ * Blueprints 1.19 generates v1beta2 manifests for a chart that serves v1.
+ * Remove this adapter when the upstream add-on emits both v1 APIs with the same
+ * manifest construct IDs and chart → GitRepository → Kustomization dependencies.
+ */
 export class FluxCDAddOn extends addons.FluxCDAddOn {
     constructor(private readonly repo: FluxGitRepo) {
         super();

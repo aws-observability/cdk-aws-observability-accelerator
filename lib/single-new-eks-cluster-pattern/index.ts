@@ -1,5 +1,5 @@
+import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
-import { clusterAutoscalerChartVersion } from '../common/construct-utils';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 
@@ -11,13 +11,13 @@ export default class SingleNewEksPattern {
         const region = process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
         
         const addOns: Array<blueprints.ClusterAddOn> = [
-            new blueprints.addons.ClusterAutoScalerAddOn({ version: clusterAutoscalerChartVersion })
+            clusterAutoscaler(scope)
         ];
 
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .enableControlPlaneLogging()
             .addOns(...addOns)
             .build(scope, stackId);

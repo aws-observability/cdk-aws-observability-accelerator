@@ -32,8 +32,8 @@ beforeAll(() => {
 
 afterAll(() => jest.restoreAllMocks());
 
-async function synthesize(Pattern: new (scope: App, id: string) => unknown): Promise<Template> {
-    const context = JSON.parse(readFileSync('cdk.json', 'utf8')).context;
+async function synthesize(Pattern: new (scope: App, id: string) => unknown, overrides: Record<string, unknown> = {}): Promise<Template> {
+    const context = { ...JSON.parse(readFileSync('cdk.json', 'utf8')).context, ...overrides };
     const app = new App({ context, autoSynth: false });
     new Pattern(app, 'test');
     const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
@@ -97,6 +97,38 @@ test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async
     template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
 });
 
+test('a pinned base cluster retains the v1.9 capacity and uses the matching autoscaler', async () => {
+    const template = await synthesize(SingleNewEksPattern, { 'eks.version': '1.33' });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-Cluster', { Config: { version: '1.33' } });
+    template.hasResourceProperties('AWS::EKS::Nodegroup', { ScalingConfig: { MinSize: 1, DesiredSize: 1 } });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.51.0' });
+});
+
+test('the Fargate upgrade can begin at its deployed Kubernetes minor', async () => {
+    const template = await synthesize(NativeFargatePattern, { 'eks.version': '1.29' });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-Cluster', { Config: { version: '1.29' } });
+});
+
+test('an open-source cluster can replace its named AL2 group and enable the pinned Istio charts', async () => {
+    const template = await synthesize(OpenSourcePattern, { 'eks.nodegroup.name': 'workers-al2023', 'istio.pattern.enabled': true });
+    template.hasResourceProperties('AWS::EKS::Nodegroup', {
+        NodegroupName: 'workers-al2023', ScalingConfig: { MinSize: 1, DesiredSize: 2 }
+    });
+    for (const chart of ['base', 'istiod', 'gateway', 'cni']) {
+        template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', {
+            Chart: chart, Version: '1.32.2', Repository: 'https://blob.istio.io/istio-release/charts'
+        });
+    }
+});
+
+test('GPU workers keep their configured capacity and pinned operator', async () => {
+    const template = await synthesize(GpuPattern, { 'eks.nodegroup.name': 'gpu-al2023' });
+    template.hasResourceProperties('AWS::EKS::Nodegroup', {
+        NodegroupName: 'gpu-al2023', ScalingConfig: { MinSize: 2, DesiredSize: 2 }
+    });
+    template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'gpu-operator', Version: 'v26.3.3' });
+});
+
 test('the native pattern adds X-Ray tracing to an existing Kubernetes 1.34 cluster', async () => {
     const account = '111111111111';
     const region = 'us-west-2';
@@ -111,7 +143,7 @@ test('the native pattern adds X-Ray tracing to an existing Kubernetes 1.34 clust
     jest.spyOn(Vpc, 'fromLookup').mockImplementationOnce((scope, id) =>
         Vpc.fromVpcAttributes(scope, id, { vpcId, availabilityZones: [region + 'a', region + 'b'] }));
     const app = new App({ autoSynth: false, context: {
-        'existing.cluster.name': clusterName, 'existing.kubectl.rolename': 'kubectl-role'
+        'existing.cluster.name': clusterName, 'existing.kubectl.rolename': 'kubectl-role', 'eks.version': '1.33'
     } });
     await new ExistingNativePattern().buildAsync(app, 'imported');
     const stack = app.node.findChild('imported-observability-accelerator') as EksBlueprint;
@@ -120,6 +152,9 @@ test('the native pattern adds X-Ray tracing to an existing Kubernetes 1.34 clust
     const template = Template.fromStack(stack);
     template.resourceCountIs('AWS::EKS::Nodegroup', 0);
     template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: clusterName, AddonName: 'adot' });
+    const [certManager] = Object.keys(template.findResources('Custom::AWSCDK-EKS-HelmChart', { Properties: { Chart: 'cert-manager' } }));
+    const [adot] = Object.values(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'adot' } }));
+    expect(adot.DependsOn).toContain(certManager);
     template.hasResourceProperties('Custom::AWSCDK-EKS-KubernetesResource', {
         ClusterName: clusterName, Manifest: Match.stringLikeRegexp('otel-collector-xray')
     });

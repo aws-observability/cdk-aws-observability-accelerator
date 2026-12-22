@@ -17,7 +17,7 @@
     ]
   },
   "context": {
-    "eks-blueprints:core-addon-version-selection": "latest",
+    "eks.default.min-size": 1,
     "fluxRepository": {
       "name": "grafana-dashboards",
       "namespace": "grafana-operator",

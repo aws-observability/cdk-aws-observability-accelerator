@@ -1,5 +1,5 @@
+import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
-import { clusterAutoscalerChartVersion } from '../common/construct-utils';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import { GrafanaOperatorSecretAddon } from './grafana-operator-secret-addon';
@@ -25,7 +25,7 @@ export default class GrafanaOperatorConstruct {
         Reflect.defineMetadata("ordered", true, blueprints.addons.GrafanaOperatorAddon); //sets metadata ordered to true for GrafanaOperatorAddon
 
         const addOns: Array<blueprints.ClusterAddOn> = [
-            new blueprints.addons.ClusterAutoScalerAddOn({ version: clusterAutoscalerChartVersion }),
+            clusterAutoscaler(scope),
             new blueprints.addons.SecretsStoreAddOn(),
             new blueprints.addons.ExternalsSecretsAddOn(),
             new blueprints.addons.GrafanaOperatorAddon({
@@ -37,7 +37,7 @@ export default class GrafanaOperatorConstruct {
         return ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .enableMixedPatternAddOns()
             .addOns(...addOns);
     }

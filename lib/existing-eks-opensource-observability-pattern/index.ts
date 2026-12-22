@@ -1,3 +1,4 @@
+import { istioAddOns } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 // import { Construct } from 'constructs';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
@@ -25,6 +26,7 @@ export default class ExistingEksOpenSourceobservabilityPattern {
         const amgEndpointUrl = process.env.COA_AMG_ENDPOINT_URL;
         const sdkCluster = await blueprints.describeCluster(clusterName, region); // get cluster information using EKS APIs
         const vpcId = sdkCluster.resourcesVpcConfig?.vpcId;
+        const version = eks.KubernetesVersion.of(sdkCluster.version!);
 
         /**
          * Assumes the supplied role is registered in the target cluster for kubectl access.
@@ -32,7 +34,7 @@ export default class ExistingEksOpenSourceobservabilityPattern {
 
         const importClusterProvider = new ImportClusterProvider({
             clusterName: sdkCluster.name!,
-            version: eks.KubernetesVersion.of(sdkCluster.version!),
+            version,
             clusterEndpoint: sdkCluster.endpoint,
             openIdConnectProvider: blueprints.getResource(context =>
                 new blueprints.LookupOpenIdConnectProvider(sdkCluster.identity!.oidc!.issuer!).provide(context)),
@@ -162,18 +164,13 @@ export default class ExistingEksOpenSourceobservabilityPattern {
         ];
 
         if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-            addOns.push(
-                new blueprints.addons.IstioBaseAddOn(),
-                new blueprints.addons.IstioControlPlaneAddOn(),
-                new blueprints.addons.IstioIngressGatewayAddon(),
-                new blueprints.addons.IstioCniAddon()
-            );
+            addOns.push(...istioAddOns());
         }
 
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(version)
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .clusterProvider(importClusterProvider)

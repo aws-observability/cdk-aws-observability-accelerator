@@ -1,5 +1,5 @@
+import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
-import { clusterAutoscalerChartVersion } from '../common/construct-utils';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import * as amp from 'aws-cdk-lib/aws-aps';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -56,14 +56,14 @@ export default class AmpMonitoringConstruct {
 
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.ClusterAutoScalerAddOn({ version: clusterAutoscalerChartVersion }),
+            clusterAutoscaler(scope),
             new blueprints.addons.SecretsStoreAddOn(),
         ];
 
         return ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))

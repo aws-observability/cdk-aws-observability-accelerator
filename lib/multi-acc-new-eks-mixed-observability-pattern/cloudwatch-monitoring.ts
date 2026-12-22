@@ -1,5 +1,5 @@
+import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
-import { clusterAutoscalerChartVersion } from '../common/construct-utils';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { cloudWatchDeploymentMode } from '@aws-quickstart/eks-blueprints';
 import * as team from './teams/multi-account-monitoring'; // for teams implementation
@@ -35,7 +35,7 @@ export default class CloudWatchMonitoringConstruct {
         const addOns: Array<blueprints.ClusterAddOn> = [
             cloudWatchAdotAddOn,
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.ClusterAutoScalerAddOn({ version: clusterAutoscalerChartVersion }),
+            clusterAutoscaler(scope),
             new blueprints.addons.SecretsStoreAddOn(),
             new blueprints.addons.CloudWatchLogsAddon({
                 logGroupPrefix: `/aws/eks/${Id}`,
@@ -46,7 +46,7 @@ export default class CloudWatchMonitoringConstruct {
         return ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .enableMixedPatternAddOns()
             .addOns(...addOns)
             .teams(new team.TeamGeordi, new team.CorePlatformTeam);

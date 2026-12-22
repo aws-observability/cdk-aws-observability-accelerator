@@ -1,3 +1,4 @@
+import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as cdk from "aws-cdk-lib";
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -163,6 +164,7 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
         ];
 
         const mngProps: blueprints.MngClusterProviderProps = {
+            nodegroupName: scope.node.tryGetContext('eks.nodegroup.name'),
             instanceTypes: [new ec2.InstanceType("m5.2xlarge")],
             amiType: eks.NodegroupAmiType.AL2023_X86_64_STANDARD,
             desiredSize: 2,
@@ -173,7 +175,7 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
             .account(account)
             .region(region)
             .clusterProvider(new blueprints.MngClusterProvider(mngProps))
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .resourceProvider(GlobalResources.HostedZone, new LookupHostedZoneProvider(parentDomain))
             .resourceProvider(GlobalResources.Certificate, new blueprints.CreateCertificateProvider('secure-ingress-cert', `${subdomain}`, GlobalResources.HostedZone))
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))

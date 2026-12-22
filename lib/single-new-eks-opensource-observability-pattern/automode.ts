@@ -1,3 +1,4 @@
+import { istioAddOns, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
@@ -162,12 +163,7 @@ export default class SingleNewEksAutoModeOpenSourceObservabilityPattern {
     ];
 
     if (utils.valueFromContext(scope, "istio.pattern.enabled", false)) {
-        addOns.push(
-            new blueprints.addons.IstioBaseAddOn(),
-            new blueprints.addons.IstioControlPlaneAddOn(),
-            new blueprints.addons.IstioIngressGatewayAddon(),
-            new blueprints.addons.IstioCniAddon()
-        );
+        addOns.push(...istioAddOns());
     }
 
 
@@ -178,7 +174,7 @@ export default class SingleNewEksAutoModeOpenSourceObservabilityPattern {
     ObservabilityBuilder.builder({ isAutoModeCluster: true })
         .account(account)
         .region(region)
-        .version('auto')
+        .version(kubernetesVersion(scope))
         .withAmpProps(ampAddOnProps)
         .enableOpenSourcePatternAddOns()
         .enableControlPlaneLogging()

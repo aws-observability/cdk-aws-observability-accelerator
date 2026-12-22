@@ -1,3 +1,4 @@
+import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
@@ -16,7 +17,7 @@ export default class SingleNewEksClusterAWSNativeobservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
