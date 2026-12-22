@@ -7,6 +7,8 @@ import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { Vpc } from 'aws-cdk-lib/aws-ec2';
 import ExistingNativePattern from '../lib/existing-eks-awsnative-observability-pattern';
+import MixedPattern from '../lib/single-new-eks-mixed-observability-pattern';
+import NativePattern from '../lib/single-new-eks-awsnative-observability-pattern';
 import SingleNewEksPattern from '../lib/single-new-eks-cluster-pattern';
 import CostMonitoringPattern from '../lib/single-new-eks-cost-monitoring-pattern';
 import AutoModePattern from '../lib/single-new-eks-automode-awsnative-observability-pattern';
@@ -39,6 +41,24 @@ async function synthesize(Pattern: new (scope: App, id: string) => unknown, over
     const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
     await stack.waitForAsyncTasks();
     return Template.fromStack(stack);
+}
+
+function checkCollectors(template: Template, expectedNames: readonly string[]) {
+    const resources = Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource'));
+    const collectors = resources.flatMap(resource => {
+        const manifest = resource.Properties.Manifest;
+        // The AMP endpoint is a CloudFormation reference inside the serialized manifest.
+        const json = typeof manifest === 'string' ? manifest :
+            manifest['Fn::Join'][1].map((part: unknown) => typeof part === 'string' ? part : 'resolved-value').join('');
+        return JSON.parse(json);
+    }).filter(resource => resource.kind === 'OpenTelemetryCollector');
+    expect(collectors.map(resource => resource.metadata.name).sort()).toEqual([...expectedNames].sort());
+    for (const collector of collectors) {
+        expect(collector.apiVersion).toBe('opentelemetry.io/v1beta1');
+        expect(collector.spec.config).toEqual(expect.objectContaining({ receivers: expect.any(Object), service: expect.any(Object) }));
+        expect(JSON.stringify(collector)).not.toContain('{{');
+    }
+    return collectors;
 }
 
 test.each([
@@ -103,20 +123,7 @@ test.each([
     }]
 ])('Auto Mode emits structured v1beta1 AMP and X-Ray configurations for %s', async (_name, context) => {
     const template = await synthesize(OpenSourceAutoModePattern, context as Record<string, unknown>);
-    const resources = Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource'));
-    const collectors = resources.flatMap(resource => {
-        const manifest = resource.Properties.Manifest;
-        // The AMP endpoint is a CloudFormation reference inside the serialized manifest.
-        const json = typeof manifest === 'string' ? manifest :
-            manifest['Fn::Join'][1].map((part: unknown) => typeof part === 'string' ? part : 'resolved-value').join('');
-        return JSON.parse(json);
-    }).filter(resource => resource.kind === 'OpenTelemetryCollector');
-    expect(collectors).toHaveLength(2);
-    for (const collector of collectors) {
-        expect(collector.apiVersion).toBe('opentelemetry.io/v1beta1');
-        expect(collector.spec.config).toEqual(expect.objectContaining({ receivers: expect.any(Object), service: expect.any(Object) }));
-        expect(JSON.stringify(collector.spec.config)).not.toContain('{{');
-    }
+    const collectors = checkCollectors(template, ['otel-collector-amp', 'otel-collector-xray']);
     const metrics = collectors.find(resource => resource.metadata.name === 'otel-collector-amp').spec.config;
     expect(metrics.service.pipelines.metrics.exporters).toContain('prometheusremotewrite');
     const traces = collectors.find(resource => resource.metadata.name === 'otel-collector-xray').spec.config;
@@ -126,6 +133,24 @@ test.each([
         const jobs = metrics.receivers.prometheus.config.scrape_configs;
         expect(jobs.filter((job: { sample_limit?: number }) => job.sample_limit === 1000).length).toBeGreaterThanOrEqual(2);
     }
+});
+
+test.each([
+    ['mixed', MixedPattern, ['otel-collector-cloudwatch', 'otel-collector-xray']],
+    ['AWS-native Fargate', NativeFargatePattern, ['otel-collector-cloudwatch', 'otel-collector-xray']],
+    ['open-source Fargate', OpenSourceFargatePattern, ['otel-collector-amp', 'otel-collector-xray']]
+] as const)('%s renders every collector with the v1beta1 schema and resolved parameters', async (_name, Pattern, collectors) => {
+    const template = await synthesize(Pattern, { 'java.pattern.enabled': true, 'adotcollectormetrics.pattern.enabled': true });
+    checkCollectors(template, collectors);
+});
+
+test.each([
+    ['AWS-native', NativePattern],
+    ['AWS-native Auto Mode', AutoModePattern]
+] as const)('%s installs native CloudWatch Observability', async (_name, Pattern) => {
+    const template = await synthesize(Pattern);
+    template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'amazon-cloudwatch-observability' });
+    checkCollectors(template, []);
 });
 
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
@@ -188,6 +213,7 @@ test('the native pattern adds X-Ray tracing to an existing Kubernetes 1.34 clust
     const template = Template.fromStack(stack);
     template.resourceCountIs('AWS::EKS::Nodegroup', 0);
     template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: clusterName, AddonName: 'adot' });
+    checkCollectors(template, ['otel-collector-xray']);
     const [certManager] = Object.keys(template.findResources('Custom::AWSCDK-EKS-HelmChart', { Properties: { Chart: 'cert-manager' } }));
     const [adot] = Object.values(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'adot' } }));
     expect(adot.DependsOn).toContain(certManager);
@@ -211,6 +237,9 @@ test('Kubecost uses the existing release name, AMP workspace and IAM-backed serv
     await new CostMonitoringPattern().buildAsync(app, 'cost');
     const stack = app.node.findChild('cost-observability-accelerator') as EksBlueprint;
     const template = Template.fromStack(stack);
+    const [collector] = checkCollectors(template, ['otel-collector-amp']);
+    expect(collector.spec.config.receivers.prometheus.config.scrape_configs).toContainEqual(expect.objectContaining({ job_name: 'kubecost' }));
+    expect(collector.spec.config.service.pipelines.logs.receivers).toContain('filelog');
     const charts = template.findResources('Custom::AWSCDK-EKS-HelmChart', { Properties: {
         Chart: 'cost-analyzer', Version: '2.8.7', Release: 'kubecost-cost-analyzer'
     } });

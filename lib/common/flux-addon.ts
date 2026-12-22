@@ -7,6 +7,7 @@ import { Construct } from 'constructs';
  * Blueprints 1.19 generates v1beta2 manifests for a chart that serves v1.
  * Remove this adapter when the upstream add-on emits both v1 APIs with the same
  * manifest construct IDs and chart → GitRepository → Kustomization dependencies.
+ * Flux tracked both beta API removals in https://github.com/fluxcd/flux2/issues/5711.
  */
 export class FluxCDAddOn extends addons.FluxCDAddOn {
     constructor(private readonly repo: FluxGitRepo) {

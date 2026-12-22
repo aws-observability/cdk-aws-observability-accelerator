@@ -53,10 +53,10 @@ To use this solution, you must have [Node.js](https://nodejs.org/en/) and [npm](
 New clusters default to Kubernetes 1.35 with EKS Blueprints 1.19.0. For a cluster previously **created** by the accelerator, pin the deployed minor before the first v1.10 deployment. Patterns that **import** a cluster read its version from EKS and leave control-plane upgrades to its owner.
 
 1. Read the current version with `aws eks describe-cluster --name "$CLUSTER_NAME" --query cluster.version --output text` in the target account and Region. The v1.9 templates typically selected 1.33, or 1.29 on Fargate. EKS may already have upgraded the cluster.
-2. Set `"eks.version": "1.33"` under `context` in `cdk.json`, substituting the version you just read. Use quoted strings to preserve minors such as `1.30`. Run `make pattern <pattern-name> diff`. Review node group replacements and chart migrations in the release notes, then deploy the pinned version with `make pattern <pattern-name> deploy`. For a one-off diff you can also pass the pin on the command line, for example `npx cdk --app 'npx ts-node bin/single-new-eks-cluster.ts' diff -c eks.version=1.33`. [v1.10.0 upgrade notes](docs/releases/v1.10.0.md)
+2. Set `"eks.version": "1.33"` under `context` in `cdk.json`, substituting the version you just read. Use quoted strings to preserve minors such as `1.30`. Run `make pattern <pattern-name> diff`. Review node group replacements and chart migrations in the release notes, then deploy the pinned version with `make pattern <pattern-name> deploy`. For a one-off diff you can also pass the pin on the command line, for example `npx cdk --app 'npx ts-node bin/single-new-eks-cluster.ts' diff -c eks.version=1.33`. [v1.10.0 upgrade notes][v1.10.0-notes]
 3. Raise the pin **one minor per deployment**. From 1.33, deploy 1.34, check the EKS update, nodes, add-ons and workloads, then repeat for 1.35. From an older Fargate minor, follow every intermediate version EKS offers in your Region. Check the upgrade insights and node or Fargate pod versions before each step. [EKS cluster upgrades](https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html)
 
-The open-source, cost-monitoring, Graviton, GPU and Inferentia patterns replace their AL2 managed node group with AL2023. Before the pinned deployment, provision temporary capacity, drain the AL2 nodes respecting disruption budgets, and set `eks.nodegroup.name` to a new, unused group name. Keep that name in subsequent deployments. The release notes include the migration sequence and the Kubecost saved-report backup step. [Node group and chart migrations](docs/releases/v1.10.0.md)
+The open-source, cost-monitoring, Graviton, GPU and Inferentia patterns replace their AL2 managed node group with AL2023. Before the pinned deployment, provision temporary capacity, drain the AL2 nodes respecting disruption budgets, and set `eks.nodegroup.name` to a new, unused group name. Keep that name in subsequent deployments. The release notes include the migration sequence and the Kubecost saved-report backup step. [Node group and chart migrations][v1.10.0-notes]
 
 Automatically versioned EKS managed add-ons use the EKS-recommended default build for the cluster version and Region. To request the newest compatible build, pass `-c eks-blueprints:core-addon-version-selection=latest` to CDK.
 
@@ -256,3 +256,5 @@ See [CONTRIBUTING](./CONTRIBUTING.md#security-issue-notifications) for more info
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
+
+[v1.10.0-notes]: docs/releases/v1.10.0.md

@@ -24,6 +24,8 @@ theme:
 
 nav:
   - Home: index.md
+  - Release notes:
+      - v1.10.0: releases/v1.10.0.md
   - Amazon EKS:
     - Existing Cluster:
       - AWS Native : patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
