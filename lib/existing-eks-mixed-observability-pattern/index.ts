@@ -1,3 +1,4 @@
+import { collectorStackProps } from '../common/collector-manifest';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { cloudWatchDeploymentMode } from '@aws-quickstart/eks-blueprints';
@@ -18,6 +19,7 @@ export default class ExistingEksMixedobservabilityPattern {
         
         const sdkCluster = await blueprints.describeCluster(clusterName, region); // get cluster information using EKS APIs
         const vpcId = sdkCluster.resourcesVpcConfig?.vpcId;
+        const version = eks.KubernetesVersion.of(sdkCluster.version!);
 
         /**
          * Assumes the supplied role is registered in the target cluster for kubectl access.
@@ -25,7 +27,7 @@ export default class ExistingEksMixedobservabilityPattern {
 
         const importClusterProvider = new ImportClusterProvider({
             clusterName: sdkCluster.name!,
-            version: eks.KubernetesVersion.of(sdkCluster.version!),
+            version,
             clusterEndpoint: sdkCluster.endpoint,
             openIdConnectProvider: blueprints.getResource(context =>
                 new blueprints.LookupOpenIdConnectProvider(sdkCluster.identity!.oidc!.issuer!).provide(context)),
@@ -53,11 +55,11 @@ export default class ExistingEksMixedobservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(version)
             .enableMixedPatternAddOns()
             .clusterProvider(importClusterProvider)
             .resourceProvider(blueprints.GlobalResources.Vpc, new blueprints.VpcProvider(vpcId)) // this is required with import cluster provider
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }

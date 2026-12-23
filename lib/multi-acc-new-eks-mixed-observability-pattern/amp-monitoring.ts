@@ -1,3 +1,5 @@
+import { collectorStackProps } from '../common/collector-manifest';
+import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import * as amp from 'aws-cdk-lib/aws-aps';
@@ -15,7 +17,7 @@ export default class AmpMonitoringConstruct {
         const region = contextRegion! || process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
 
         this.create(scope, account, region)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 
     create(scope: Construct, contextAccount?: string, contextRegion?: string ) {
@@ -55,14 +57,14 @@ export default class AmpMonitoringConstruct {
 
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.ClusterAutoScalerAddOn(),
+            clusterAutoscaler(scope),
             new blueprints.addons.SecretsStoreAddOn(),
         ];
 
         return ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))

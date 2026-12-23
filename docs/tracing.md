@@ -1,6 +1,6 @@
 # Tracing on Amazon EKS
 
-[Distributed tracing](https://aws-observability.github.io/observability-best-practices/signals/traces/)
+[Distributed tracing](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/signals/traces.md)
 helps you have end-to-end visibility between transactions in distributed nodes.
 The `eks-monitoring` module is configured  by default to collect traces into
 [AWS X-Ray](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html).

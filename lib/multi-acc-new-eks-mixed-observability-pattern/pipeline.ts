@@ -1,3 +1,5 @@
+import { collectorStackProps } from '../common/collector-manifest';
+import { kubernetesVersion } from '../common/cluster-config';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { utils } from '@aws-quickstart/eks-blueprints';
 import * as cdk from 'aws-cdk-lib';
@@ -116,7 +118,7 @@ export class PipelineMultiEnvMonitoring {
             stackBuilder: blueprintAmp
                 .name(PROD1_ENV_ID)
                 .clone(context.prodEnv1.region, context.prodEnv1.account)
-                .version('auto')
+                .version(kubernetesVersion(scope))
                 .addOns(new blueprints.NestedStackAddOn({
                     builder: CreateIAMRoleNestedStack.builder(AMPAccessRoleStackProps),
                     id: "amp-ds-trustrole-nested-stack"
@@ -193,6 +195,7 @@ export class PipelineMultiEnvMonitoring {
         pipeline.stage(monStage);
 
         pipeline.build(scope, "multi-account-COA-pipeline", {
+            ...collectorStackProps,
             env: context.pipelineEnv
         });
 

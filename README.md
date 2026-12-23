@@ -48,11 +48,23 @@ Before proceeding, make sure [AWS CLI](https://docs.aws.amazon.com/cli/latest/us
 
 To use this solution, you must have [Node.js](https://nodejs.org/en/) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed. You will also use `make` and `brew` to simplify build and other common actions.
 
+### Upgrading from v1.9
+
+New clusters default to Kubernetes 1.35 with EKS Blueprints 1.19.0. For a cluster previously **created** by the accelerator, pin the deployed minor before the first v1.10 deployment. Patterns that **import** a cluster read its version from EKS and leave control-plane upgrades to its owner.
+
+1. Read the current version with `aws eks describe-cluster --name "$CLUSTER_NAME" --query cluster.version --output text` in the target account and Region. The v1.9 templates typically selected 1.33, or 1.29 on Fargate. EKS may already have upgraded the cluster.
+2. Set `"eks.version": "1.33"` under `context` in `cdk.json`, substituting the version you just read. Use quoted strings to preserve minors such as `1.30`. Run `make pattern <pattern-name> diff`. Review node group replacements and chart migrations in the release notes, then deploy the pinned version with `make pattern <pattern-name> deploy`. For a one-off diff you can also pass the pin on the command line, for example `npx cdk --app 'npx ts-node bin/single-new-eks-cluster.ts' diff -c eks.version=1.33`. [v1.10.0 upgrade notes][v1.10.0-notes]
+3. Raise the pin **one minor per deployment**. From 1.33, deploy 1.34, check the EKS update, nodes, add-ons and workloads, then repeat for 1.35. From an older Fargate minor, follow every intermediate version EKS offers in your Region. Check the upgrade insights and node or Fargate pod versions before each step. [EKS cluster upgrades](https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html)
+
+The open-source, cost-monitoring, Graviton, GPU and Inferentia patterns replace their AL2 managed node group with AL2023. Before the pinned deployment, provision temporary capacity, drain the AL2 nodes respecting disruption budgets, and set `eks.nodegroup.name` to a new, unused group name. Keep that name in subsequent deployments. The release notes include the migration sequence and the Kubecost saved-report backup step. [Node group and chart migrations][v1.10.0-notes]
+
+Automatically versioned EKS managed add-ons use the EKS-recommended default build for the cluster version and Region. To request the newest compatible build, pass `-c eks-blueprints:core-addon-version-selection=latest` to CDK.
+
 ## Workstation Setup Options
 
 ### DevContainer Setup
 
-Users can choose this option, if you dont want to run this solution on a mac or ubuntu machine. Please use the dev container configuration in the `.devcontainer` folder with [devpod](devpod.sh) or any other dev container environment to create a development environment with dependencies such as Node, NPM, aws-cli, aws-cdk, kubectl, helm dependencies for your local development with `cdk-aws-observability-accelerator` solution. 
+Users can choose this option, if you dont want to run this solution on a mac or ubuntu machine. Please use the dev container configuration in the `.devcontainer` folder with [DevPod](https://devpod.sh/) or any other dev container environment to create a development environment with dependencies such as Node, NPM, aws-cli, aws-cdk, kubectl, helm dependencies for your local development with `cdk-aws-observability-accelerator` solution. 
 
 ### Ubuntu Setup
 
@@ -77,7 +89,7 @@ sudo apt install make
 Install Node.js and npm using the NodeSource binary distributions.
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - &&\
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - &&\
 sudo apt-get install -y nodejs
 ```
 
@@ -91,7 +103,7 @@ Check the installed version of Node.js:
 node -v
 ```
 
-The output should be `v20.x.x`.
+The output should be `v24.x.x`.
 
 Check the installed version of npm:
 
@@ -99,15 +111,7 @@ Check the installed version of npm:
 npm -v
 ```
 
-The output should be a version greater than `10.1.x`.
-
-If your npm version is not `10.1.x` or above, update npm with the following command:
-
-```bash
-sudo npm install -g npm@latest
-```
-
-Verify the installed version by running `npm -v`.
+Use the npm version bundled with Node.js 24.
 
 5. Install brew on ubuntu by following instructions as detailed in [docs.brew.sh](https://docs.brew.sh/Homebrew-on-Linux)
 
@@ -131,39 +135,14 @@ Post completing the above, continue from Step: [Repo setup](#repo-setup)
 
 Follow the below steps to setup and leverage `cdk-aws-observability-accelerator` in your local Mac laptop.
 
-1. Install `make` and `node` using brew
+Install GNU Make and Node.js 24 with Homebrew. Node.js includes npm.
 
 ```sh
-brew install make
-brew install node
+brew install make node@24
+export PATH="$(brew --prefix node@24)/bin:$PATH"
+node --version
+npm --version
 ```
-
-2. Install `npm`
-
-```sh
-sudo npm install -g n
-sudo n stable
-```
-
-3. Make sure the following pre-requisites are met:
-
-- Node version is a current stable node version 20.x.x
-
-```bash
-$ node -v
-v20.8.0
-```
-
-Update (provided Node version manager is installed): `n stable`. May require `sudo`.
-
-- NPM version must be 10.1 or above:
-
-```bash
-$ npm -v
-10.1.0
-```
-
-Updating npm: `sudo n stable` where stable can also be a specific version above 10.1. May require `sudo`.
 
 ## Repo setup
 
@@ -277,3 +256,5 @@ See [CONTRIBUTING](./CONTRIBUTING.md#security-issue-notifications) for more info
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
+
+[v1.10.0-notes]: docs/releases/v1.10.0.md

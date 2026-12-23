@@ -14,7 +14,7 @@ Amazon Managed Grafana is a managed service for Grafana, a popular open-source a
 
 This pattern deploys an Amazon EKS cluster and a node group that includes instance types featuring NVIDIA GPUs.
 
-The AMI type of the node group is `AL2_x86_64_GPU AMI`, which uses the [Amazon EKS-optimized Linux AMI with GPU support](https://aws.amazon.com/marketplace/pp/prodview-nwwwodawoxndm). In addition to the standard Amazon EKS-optimized AMI configuration, the GPU AMI includes the NVIDIA drivers.
+The node group uses the EKS-optimized AL2023 NVIDIA AMI (`AL2023_x86_64_NVIDIA`). It includes the NVIDIA driver and container toolkit. The GPU Operator supplies the Kubernetes device plugin and monitoring components. [EKS accelerated AMIs](https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html)
 
 The [NVIDIA Data Center GPU Manager](https://docs.nvidia.com/data-center-gpu-manager-dcgm/index.html) (DCGM) is a suite of tools for managing and monitoring NVIDIA datacenter GPUs in cluster environments. It includes health monitoring, diagnostics, system alerts and governance policies.
 GPU metrics are exposed to Amazon Managed Service for Prometheus by the [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter), that uses the Go bindings to collect GPU telemetry data from DCGM and then exposes the metrics for Amazon Managed Service for Prometheus to pull from, using an http endpoint (`/metrics`).

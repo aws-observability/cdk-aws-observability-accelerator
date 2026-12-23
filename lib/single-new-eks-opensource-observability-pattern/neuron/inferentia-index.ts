@@ -1,3 +1,6 @@
+import { collectorStackProps } from '../../common/collector-manifest';
+import { kubernetesVersion } from '../../common/cluster-config';
+import { FluxCDAddOn } from '../../common/flux-addon';
 import { Construct } from 'constructs';
 import { utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -59,7 +62,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
                 logRetentionDays: 30
             }),
             new blueprints.addons.XrayAdotAddOn(),
-            new blueprints.addons.FluxCDAddOn({"repositories": [fluxRepository]}),
+            new FluxCDAddOn(fluxRepository),
             new GrafanaOperatorSecretAddon(),
             new blueprints.addons.VpcCniAddOn(),
             new blueprints.NeuronDevicePluginAddOn(),
@@ -69,7 +72,7 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .withAmpProps(ampAddOnProps)
             .enableOpenSourcePatternAddOns()
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
@@ -80,19 +83,20 @@ export default class SingleNewEksNeuronOpenSourceObservabilityPattern {
                         "Type": "generic-neuron-cluster"
                     },
                     managedNodeGroups: [
-                        addNeuronNodeGroup(neuronNodeGroup),
+                        addNeuronNodeGroup(neuronNodeGroup, scope.node.tryGetContext('eks.nodegroup.name')),
                     ]
                 })
             )
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }
 
-function addNeuronNodeGroup(neuronNodeGroupProps: NeuronNodeGroupProps): blueprints.ManagedNodeGroup {
+function addNeuronNodeGroup(neuronNodeGroupProps: NeuronNodeGroupProps, nodegroupName?: string): blueprints.ManagedNodeGroup {
     return {
+        nodegroupName,
         id: "mng-linux-neuron-01",
-        amiType: eks.NodegroupAmiType.AL2_X86_64_GPU,
+        amiType: eks.NodegroupAmiType.AL2023_X86_64_NEURON,
         instanceTypes: [new ec2.InstanceType(`${neuronNodeGroupProps.instanceClass}.${neuronNodeGroupProps.instanceSize}`)],
         desiredSize: neuronNodeGroupProps.desiredSize, 
         minSize: neuronNodeGroupProps.minSize, 

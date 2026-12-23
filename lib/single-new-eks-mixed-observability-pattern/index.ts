@@ -1,3 +1,5 @@
+import { collectorStackProps } from '../common/collector-manifest';
+import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { cloudWatchDeploymentMode } from '@aws-quickstart/eks-blueprints';
@@ -30,10 +32,10 @@ export default class SingleNewEksMixedobservabilityPattern {
         ObservabilityBuilder.builder()
             .account(account)
             .region(region)
-            .version('auto')
+            .version(kubernetesVersion(scope))
             .enableMixedPatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, collectorStackProps);
     }
 }
