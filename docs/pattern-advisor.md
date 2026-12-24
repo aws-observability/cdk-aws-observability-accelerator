@@ -1,58 +1,59 @@
-# Use the pattern explorer with an AI agent
+---
+title: Connect your AI assistant
+description: Give Claude Code, Codex, Kiro, or a Kiro Crew worker the same EKS patterns and dashboard examples you can explore on this site.
+---
 
-Ask your assistant which EKS example fits, then inspect the dashboard, prerequisites, validation and cleanup steps for the returned pattern. The local Model Context Protocol (MCP) server reads the same catalog and runs the same matching rules as the website. Pattern discovery works without AWS credentials.
+# Use the pattern explorer with an AI agent
 
 ## Where the AI runs
 
-The website resolves each description locally using catalog matching rules. Model inference happens when you use an AI assistant with MCP. Your assistant’s configured model interprets the conversation. It may run on your machine or at your model provider, depending on your client. The Node server runs on your machine and provides two read-only tools over stdio. The model receives the tool results through your client.
+The website matches descriptions against the pattern catalog in your browser. In an assistant session, your client sends the conversation and tool results to its configured model. The client starts a small Node.js MCP server over standard input and output on the machine running the client or Crew worker.
 
-For example, Claude Desktop on your laptop hosts the MCP client. It starts `node /absolute/path/to/cdk-aws-observability-accelerator/tools/pattern-advisor/server.mjs` as a second process on that laptop. Claude Desktop communicates with the server over stdin and stdout, and uses its configured Claude model at Anthropic. The server identifies itself as `eks-observability-patterns`.
+<ol class="advisor-flow" aria-label="How an assistant gets EKS pattern context">
+  <li><strong>Your assistant</strong><span>Requests matching patterns</span></li>
+  <li><strong>Local MCP server</strong><span>Reads the checkout's catalog</span></li>
+  <li><strong>Your conversation</strong><span>Receives the guide and dashboard links</span></li>
+</ol>
+
+The server identifies itself as `eks-observability-patterns`. It returns pattern metadata and commands as text. Pattern discovery requires Node.js and the catalog in your checkout. AWS credentials are only needed later for operations such as deploying a stack.
 
 ## Connect a local MCP client
 
-Clone this repository and use the Node.js version in its `.nvmrc`. From the repository root, install the adapter’s dependencies.
+Clone the accelerator on the machine that will start the server. Use the Node.js version in `.nvmrc`. From the repository root, install the adapter and print the absolute path for the clients below.
 
 ```bash
 npm ci --prefix tools/pattern-advisor
+node -p "require('node:path').resolve('tools/pattern-advisor/server.mjs')"
 ```
 
 ### Claude Code
 
-From the repository root, register the server with Claude Code for this project.
+From the repository root, register the server for this checkout.
 
-```sh
+```bash
 claude mcp add --scope local --transport stdio eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
 claude mcp get eks-observability
 ```
 
-The connection status should be `Connected`. Start `claude` in this checkout and ask it to use the `eks-observability` tools. On connection, Claude Code discovers the two tool schemas. For a new Auto Mode cluster with Grafana, `recommend_patterns` returns the pattern ID. `get_pattern` then returns that pattern’s dashboard URL, guide, prerequisites and commands from `docs/patterns.json`. Claude Code adds the tool result to the conversation it supplies to its configured model. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
+Check that the status is **Connected**. Open `claude` in the checkout and use `/mcp` to inspect the tools. Claude Code launches the local Node process and sends its results to the model configured for the session. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
 
 ### Other MCP clients
 
-Add the server to a client that supports MCP over standard input and output. Set `args` to the absolute location of your checkout. For clients that use a different configuration format, choose the **stdio** transport, the **node** executable and the same file as its argument.
+For a client that launches local stdio servers, use the same command and absolute argument shown under Kiro in that client's configuration format. The client process must be able to read the checkout and start Node.js.
 
-```json
-{
-  "mcpServers": {
-    "eks-observability": {
-      "command": "node",
-      "args": ["/absolute/path/to/cdk-aws-observability-accelerator/tools/pattern-advisor/server.mjs"]
-    }
-  }
-}
-```
+## Try a pattern lookup
 
-Try asking **“I need a new EKS Auto Mode cluster with AMP and Grafana. Which pattern fits, what will its dashboard look like, and what do I need first?”** The expected ID is `single-new-eks-automode-opensource-observability`. The plan links to its dashboard example and identifies the Managed Grafana workspace and token you supply.
+> I need a new EKS Auto Mode cluster with AMP and Grafana. Use the accelerator's tools to show me the matching dashboard, what I need first, and how I can verify the deployment.
+
+`recommend_patterns` should return `single-new-eks-automode-opensource-observability`. Ask the assistant to call `get_pattern` with that ID. Look for the dashboard link, the Managed Grafana workspace and service account token prerequisite, and the verification command. You can compare the result with the [Auto Mode guide](patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md).
 
 ## Available tools
 
 | Tool | Result |
 | --- | --- |
-| `recommend_patterns` | Accepts a description or explicit cluster, compute, destination and account constraints. Returns matching IDs and a clarifying question when needed. An empty request lists the catalog. |
-| `get_pattern` | Accepts a released pattern ID. Returns its guide, preview when available, prerequisites, ownership, cost drivers and commands for an operator to run. |
-
-The browser matches requests locally. An MCP client can interpret the conversation with its configured model and pass structured constraints to the same matcher. Both paths return commands as text. Before running a command, follow the guide’s prerequisites and select the intended AWS account, Region and Kubernetes context.
+| `recommend_patterns` | Takes a description or cluster, compute, destination and account constraints. Returns matching IDs and a clarification when needed. An empty request lists the catalog. |
+| `get_pattern` | Takes a released pattern ID. Returns its guide, available dashboard preview, prerequisites, ownership, cost drivers, and commands for an operator to run. |
 
 ## Read the catalog directly
 
-The [published pattern catalog](patterns.json) includes every CDK entry point in this checkout. Clients can resolve the guide and preview paths relative to the site root. For a release-specific catalog, read `docs/patterns.json` from its Git tag.
+The [published pattern catalog](patterns.json) describes every CDK entry point in the checkout. Resolve the guide and preview paths relative to the site root. For a release-specific catalog, read `docs/patterns.json` from its Git tag.
