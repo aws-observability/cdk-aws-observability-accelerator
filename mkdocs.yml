@@ -11,7 +11,8 @@ theme:
   favicon: images/aws-favicon.png
   name: material
   font:
-    text: ember
+    text: DM Sans
+    code: IBM Plex Mono
   custom_dir: docs/overrides
   icon:
     repo: fontawesome/brands/github
@@ -19,8 +20,8 @@ theme:
     - navigation.tabs.sticky
 
   palette:
-    primary: indigo
-    accent: grey
+    primary: custom
+    accent: custom
 
 nav:
   - Home: index.md
@@ -83,6 +84,9 @@ markdown_extensions:
       permalink: true
 plugins:
   - search
+
+extra_css:
+  - assets/explorer/site.css
 
 hooks:
   - ci/pattern_catalog.py
