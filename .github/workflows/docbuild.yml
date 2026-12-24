@@ -27,6 +27,8 @@ jobs:
       - run: npm ci --prefix tools/pattern-advisor
       - run: npm test --prefix tools/pattern-advisor
       - run: mkdocs build --strict
+        env:
+          DOCS_PREVIEW_REVISION: ${{ github.event.pull_request.head.sha }}
       - run: python -m pip install 'playwright>=1.55,<2'
       - run: python -m playwright install --with-deps chromium
       - run: python ci/test_pattern_explorer.py site --screenshots screenshots
