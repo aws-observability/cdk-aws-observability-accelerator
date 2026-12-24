@@ -12,7 +12,6 @@
 .md-tabs__item { padding-inline: .68rem; }
 .md-tabs__link { opacity: .86; }
 .md-tabs__item--active { box-shadow: inset 0 -2px #a5edc7; }
-.md-nav__link:focus-visible, .md-content a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .md-main:has(.guide-cover) { background: var(--paper); }
 .md-main__inner:has(.guide-cover) { gap: .5rem; }
 .md-content:has(.guide-cover) { min-width: 0; }
@@ -76,7 +75,6 @@
 .md-footer { background-color: #123035; }.md-footer__link { border-radius: .45rem; }
 @media (min-width: 76.25em) {
   .md-main__inner:has(.guide-cover) { margin-top: 1rem; }
-  .md-sidebar--primary .md-nav__item--active > .md-nav__link[aria-current="page"] { border-left: 2px solid var(--link); padding-left: .35rem; }
   .md-sidebar--primary .md-nav__title { color: var(--ink); font-weight: 700; }
   .md-sidebar { width: 11.2rem; }.md-sidebar--secondary { width: 10rem; }
 }
@@ -108,13 +106,14 @@
 @media (max-width: 600px) { .md-typeset .advisor-flow { grid-template-columns: 1fr; } }
 
 [data-md-color-scheme="default"] {
+  --md-code-hl-keyword-color: #176a4a;
   --md-code-hl-variable-color: #53615b;
   --md-code-hl-comment-color: #53615b;
   --md-code-hl-generic-color: #53615b;
   --md-code-hl-operator-color: #53615b;
   --md-code-hl-punctuation-color: #53615b;
 }
-[data-md-color-scheme="slate"] { --md-code-hl-number-color: #ffa494; }
+[data-md-color-scheme="slate"] { --md-code-hl-number-color: #ffa494; --md-code-hl-keyword-color: #9adeb7; }
 .md-typeset .signal-cover { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(18px, 2vw, 32px); }
 .md-typeset .signal-figure { width: 100%; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; background: var(--surface); }
 .md-typeset .signal-figure > a { display: block; }
@@ -136,3 +135,7 @@
   .md-typeset .signal-figure img { max-height: 180px; }
 }
 @media print { .guide-figure-link::after, .guide-viewer { display: none; } }
+
+.md-typeset :is(.admonition, details):is(.note, .info) { border-color: var(--border-control); }
+.md-typeset :is(.note, .info) > :is(.admonition-title, summary) { background: var(--tint); }
+.md-typeset :is(.note, .info) > :is(.admonition-title, summary)::before { background-color: var(--link); }
