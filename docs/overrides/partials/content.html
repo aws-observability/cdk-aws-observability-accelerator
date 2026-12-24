@@ -26,6 +26,11 @@
         <div><dt>Compute</dt><dd>{{ guide_pattern.compute }}</dd></div>
         <div><dt>Telemetry</dt><dd>{{ guide_pattern.destination }}</dd></div>
       </dl>
+    {% elif src == 'pattern-advisor.md' %}
+      <div class="guide-assistants">
+        <a class="assistant-guide-link" href="#install-the-pattern-advisor">Install the advisor <span aria-hidden="true">↓</span></a>
+        {% with assistant_label="Assistant instructions" %}{% include "partials/assistant-links.html" %}{% endwith %}
+      </div>
     {% elif is_signal %}
       <nav class="signal-switch" aria-label="Switch signal">
         {% for file, path, label in [('metrics.md','metrics/','Metrics'),('logs.md','logs/','Logs'),('tracing.md','tracing/','Traces')] %}
