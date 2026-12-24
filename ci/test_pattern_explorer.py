@@ -36,7 +36,6 @@ def serve_site(site):
 
 def check(browser, url, screenshots):
     desktop = browser.new_context(viewport={"width": 1440, "height": 960})
-    # Keep the public analytics client outside this local test.
     desktop.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
     origin = urlsplit(url)
     desktop.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"{origin.scheme}://{origin.netloc}")
@@ -147,6 +146,15 @@ def check(browser, url, screenshots):
 def check_guides(browser, url, screenshots):
     context = browser.new_context(viewport={"width": 1440, "height": 960}, color_scheme="dark", reduced_motion="reduce")
     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+    external_requests = []
+    local_host = urlsplit(url).netloc
+
+    def record_external(request):
+        target = urlsplit(request.url)
+        if target.scheme in ("http", "https") and target.netloc != local_host:
+            external_requests.append(request.url)
+
+    context.on("request", record_external)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -168,6 +176,12 @@ def check_guides(browser, url, screenshots):
     assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('IBM Plex Mono') && f.status === 'loaded')")
     if screenshots:
         page.screenshot(path=screenshots / "signal-journey.png")
+
+    hero = page.get_by_role("navigation", name="Assistant shortcuts")
+    for name in ("Claude Code", "Codex", "Kiro", "Kiro Crew"):
+        icon = hero.get_by_role("link", name=name, exact=True)
+        expect(icon).to_have_attribute("title", name)
+        icon.locator("img").evaluate("image => image.decode()")
 
     # Check a real keyboard focus ring and the browser's text selection paint.
     focus = page.get_by_role("button", name="GPU monitoring")
@@ -244,7 +258,31 @@ def check_guides(browser, url, screenshots):
         page.get_by_role("navigation", name="Assistant setup").get_by_role("link", name=label, exact=True).click()
         expect(page).to_have_url(url + "pattern-advisor/#" + anchor)
         expect(page.locator("#" + anchor)).to_be_in_viewport()
+    advisor = page.locator(".guide-body")
+    for command in ("git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git",
+                    "cd cdk-aws-observability-accelerator", "npm ci --prefix tools/pattern-advisor", "npm test --prefix tools/pattern-advisor"):
+        expect(advisor).to_contain_text(command)
+    shortcuts = page.get_by_role("navigation", name="Assistant instructions")
+    shortcuts.get_by_role("link", name="Kiro Crew").click()
+    expect(page.locator("#kiro-crew")).to_be_in_viewport()
+    page.locator("#kiro-crew + p").get_by_role("link", name="clone and npm commands").click()
+    expect(page.locator("#install-the-pattern-advisor")).to_be_in_viewport()
+    if screenshots:
+        page.screenshot(path=screenshots / "advisor-install-mobile.png")
+
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto(url + "getting-started/")
+    page.locator(".guide-body").get_by_role("link", name="Find your EKS observability pattern").click()
+    expect(page).to_have_url(url)
+    search = page.locator("input[data-md-component=search-query]")
+    search.click()
+    search.fill("Install the pattern advisor")
+    result = page.locator(".md-search-result__link").filter(has_text="Install the pattern advisor").first
+    expect(result).to_be_visible()
+    result.click()
+    expect(page).to_have_url(re.compile(r"/pattern-advisor/(?:\?[^#]*)?(?:#.*)?$"))
     assert not errors, errors
+    assert not external_requests, external_requests
     context.close()
 
 
