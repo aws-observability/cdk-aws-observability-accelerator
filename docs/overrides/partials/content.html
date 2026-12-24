@@ -1,0 +1,58 @@
+{% include "partials/tags.html" %}
+{% include "partials/actions.html" %}
+{% set src = page.file.src_uri %}
+{% set is_pattern = src.startswith('patterns/') %}
+{% set is_signal = signal_preview %}
+<header class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
+  <div class="guide-intro">
+    <nav class="guide-path" aria-label="Breadcrumb">
+      <a href="{{ '.' | url }}">Pattern explorer</a>
+      <span aria-hidden="true">/</span>
+      {% if is_pattern and src != 'patterns/index.md' %}<a href="{{ 'patterns/' | url }}">Pattern guides</a>
+      {% elif is_signal %}<a href="{{ '.' | url }}#signals">Signal guides</a>
+      {% elif src == 'pattern-advisor.md' %}<span>AI assistants</span>
+      {% elif src == 'getting-started.md' %}<span>Getting started</span>
+      {% elif is_pattern %}<span>Pattern guides</span>
+      {% else %}<span>Project</span>{% endif %}
+    </nav>
+    {% if (guide_pattern or page.meta.title) and article_heading and page.toc.items %}
+      {% set anchor = page.toc.items[0].id %}
+      <h1 id="{{ anchor }}">{{ guide_pattern.title if guide_pattern else page.meta.title }}<a class="headerlink" href="#{{ anchor }}" title="Permanent link">¶</a></h1>
+    {% elif article_heading %}{{ article_heading }}{% else %}<h1>{{ page.title }}</h1>{% endif %}
+    {% if guide_pattern or page.meta.description %}<p class="guide-summary">{{ guide_pattern.description if guide_pattern else page.meta.description }}</p>{% endif %}
+    {% if guide_pattern %}
+      <dl class="guide-facts">
+        <div><dt>Cluster</dt><dd>{{ guide_pattern.cluster }}</dd></div>
+        <div><dt>Compute</dt><dd>{{ guide_pattern.compute }}</dd></div>
+        <div><dt>Telemetry</dt><dd>{{ guide_pattern.destination }}</dd></div>
+      </dl>
+    {% elif is_signal %}
+      <nav class="signal-switch" aria-label="Switch signal">
+        {% for file, path, label in [('metrics.md','metrics/','Metrics'),('logs.md','logs/','Logs'),('tracing.md','tracing/','Traces')] %}
+          <a href="{{ path | url }}" {% if src == file %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </div>
+  {% if signal_preview %}
+    <figure class="signal-figure">
+      <a href="{{ signal_preview.image | url }}"><img src="{{ signal_preview.thumbnail | url }}" alt="{{ signal_preview.caption }}"></a>
+      <figcaption>{{ signal_preview.caption }}</figcaption>
+    </figure>
+  {% endif %}
+</header>
+{% if guide_sections %}
+  <nav class="guide-steps" aria-label="Guide shortcuts">{% for label, anchor in guide_sections %}<a href="#{{ anchor }}">{{ label }} <span aria-hidden="true">↓</span></a>{% endfor %}</nav>
+{% endif %}
+<div class="guide-body">{{ article_body if article_heading else page.content }}</div>
+{% include "partials/source-file.html" %}
+{% include "partials/feedback.html" %}
+{% include "partials/comments.html" %}
+{% if signal_preview or '<img' in page.content %}
+<dialog class="guide-viewer" id="guide-viewer" aria-labelledby="figure-title">
+  <div class="viewer-head"><strong id="figure-title"></strong><form method="dialog"><button type="submit" aria-label="Close figure">×</button></form></div>
+  <img id="figure-image" alt="">
+  <a id="figure-source">Open original image ↗</a>
+</dialog>
+<script type="module" src="{{ 'assets/explorer/figures.mjs' | url }}"></script>
+{% endif %}
