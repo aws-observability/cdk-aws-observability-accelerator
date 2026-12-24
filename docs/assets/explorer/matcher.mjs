@@ -105,15 +105,32 @@ export function recommend(patterns, request = "", filters = {}) {
   return { status: "compare", message: "Compare the matching guides to choose a pattern.", matches };
 }
 
+export function catalogUrl(path, baseUrl, directory) {
+  const root = new URL(directory, baseUrl);
+  const destination = new URL(path, baseUrl);
+  if (!["https:", "http:"].includes(destination.protocol) ||
+      destination.origin !== root.origin || !destination.pathname.startsWith(root.pathname)) {
+    throw new TypeError("Catalog links must stay within their published directory.");
+  }
+  return destination;
+}
+
+function guideSection(guide, anchor) {
+  if (!/^[a-z0-9_-]+$/i.test(anchor)) throw new TypeError("Invalid guide section.");
+  const section = new URL(guide);
+  section.hash = anchor;
+  return section.href;
+}
+
 export function patternPlan(pattern, baseUrl) {
-  const guide = new URL(pattern.guide, baseUrl).href;
+  const guide = catalogUrl(pattern.guide, baseUrl, "patterns/");
   const base = "make pattern " + pattern.id;
   const stack = pattern.stack ? " " + pattern.stack : "";
   return {
     id: pattern.id, title: pattern.title, description: pattern.description,
     cluster: pattern.cluster, compute: pattern.compute, destination: pattern.destination, accounts: pattern.accounts,
     prerequisites: pattern.prerequisites, cost: pattern.cost, ownership: pattern.ownership,
-    guide, validation: guide + "#" + pattern.validation, teardown: guide + "#" + pattern.teardown,
+    guide: guide.href, validation: guideSection(guide, pattern.validation), teardown: guideSection(guide, pattern.teardown),
     commands: { synth: base + " synth" + stack, verify: pattern.verifyCommand, destroy: base + " destroy" + stack },
   };
 }
