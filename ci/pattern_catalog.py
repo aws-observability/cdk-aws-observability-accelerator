@@ -1,5 +1,6 @@
 """Build the explorer from the same catalog distributed to local assistants."""
 import json
+import re
 from pathlib import Path
 
 from mkdocs.exceptions import PluginError
@@ -27,13 +28,41 @@ def on_page_markdown(markdown, page, config, files):
 
 
 def on_page_context(context, page, config, nav):
+    patterns = load_patterns(config)
     if page.file.src_uri == "index.md":
-        patterns = load_patterns(config)
         for pattern in patterns:
             if preview := pattern.get("preview"):
                 preview["thumbnail"] = thumbnail_path(preview["image"]).as_posix()
         context["patterns"] = patterns
+        return context
+
+    # Keep the original heading, ID and permalink in the cover. MkDocs still
+    # indexes the complete, unmodified content for full-text search.
+    heading = re.search(r"<h1\b[^>]*>.*?</h1>", page.content, re.DOTALL)
+    if heading:
+        context["article_heading"] = heading.group()
+        context["article_body"] = page.content[:heading.start()] + page.content[heading.end():]
+    pattern = next((item for item in patterns if item["guide"] == page.url), None)
+    context["guide_pattern"] = pattern
+    if pattern:
+        context["guide_sections"] = guide_sections(page.toc, pattern)
     return context
+
+
+def guide_sections(toc, pattern):
+    def walk(items):
+        for item in items:
+            yield item.id
+            yield from walk(item.children)
+
+    ids = list(walk(toc))
+    steps = []
+    for title, prefix in (("Prerequisites", "prerequisite"), ("Deploy", "deploy"),
+                          ("Verify", pattern["validation"]), ("Teardown", pattern["teardown"])):
+        anchor = next((anchor for anchor in ids if anchor.startswith(prefix)), None)
+        if anchor:
+            steps.append((title, anchor))
+    return steps
 
 
 def thumbnail_path(image):
