@@ -26,6 +26,8 @@ npm ci --prefix tools/pattern-advisor
 node -p "require('node:path').resolve('tools/pattern-advisor/server.mjs')"
 ```
 
+[Claude Code](#claude-code) · [Codex](#codex) · [Kiro](#kiro) · [Kiro Crew](#kiro-crew)
+
 ### Claude Code
 
 From the repository root, register the server for this checkout.
@@ -36,6 +38,40 @@ claude mcp get eks-observability
 ```
 
 Check that the status is **Connected**. Open `claude` in the checkout and use `/mcp` to inspect the tools. Claude Code launches the local Node process and sends its results to the model configured for the session. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
+
+### Codex
+
+From the repository root, register the local command in Codex.
+
+```bash
+codex mcp add eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
+codex mcp get eks-observability
+```
+
+Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores this registration in your user configuration. Keep the checkout at that path while using the server. [Codex MCP guide](https://developers.openai.com/codex/mcp/)
+
+### Kiro
+
+Open the checkout in the Kiro IDE. In the workspace's `.kiro/settings/mcp.json`, add `eks-observability` under `mcpServers`. Replace the sample path below with the absolute path printed above and merge the entry with any existing servers.
+
+```json
+{
+  "mcpServers": {
+    "eks-observability": {
+      "command": "node",
+      "args": ["/absolute/path/to/cdk-aws-observability-accelerator/tools/pattern-advisor/server.mjs"]
+    }
+  }
+}
+```
+
+Use Kiro's MCP Servers panel to check the connection and inspect the tool list. If the IDE cannot find `node`, set `command` to the absolute path of the Node executable. [Kiro MCP configuration](https://kiro.dev/docs/mcp/configuration/)
+
+### Kiro Crew
+
+Install the checkout and adapter on the **Crew gateway host**. In the Crew dashboard's MCP panel, add a stdio server named `eks-observability` with command `node` and one argument, the absolute path to `server.mjs` on that host. Crew stores its own additions in `~/.kiro/crew/mcp.json`.
+
+Start a new chat and ask the conductor to delegate the pattern lookup to its worker. For a specific bot, add the server to the bot's worker in **Abilities → Added to** and start a new chat with that bot. Ask the worker to list the available advisor tools before trying the prompt below. [Kiro Crew MCP configuration](https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md) · [Which Crew agents receive a server](https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/agent-mcp-and-skill-reach.md)
 
 ### Other MCP clients
 
