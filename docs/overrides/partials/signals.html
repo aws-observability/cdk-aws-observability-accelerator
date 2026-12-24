@@ -1,0 +1,54 @@
+<section class="signal-section" id="signals" aria-labelledby="signal-title">
+  <div class="explorer-wrap">
+    <div class="signal-heading">
+      <div><p class="eyebrow">Observability on EKS</p>
+        <h2 id="signal-title" tabindex="-1">One request, three signals.</h2>
+        <p>A checkout takes 482 ms. See the latency change, read the event, and find where the request spent its time.</p>
+      </div>
+      <button type="button" class="motion-control" id="signal-motion" hidden>Pause animation</button>
+    </div>
+    <div class="signal-board">
+      <div class="signal-request">
+        <span class="request-symbol" aria-hidden="true">→</span>
+        <strong>GET /checkout</strong><span>Example request</span>
+      </div>
+      <div class="request-rail" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      <div class="signal-lanes">
+        <a class="signal-lane metric-lane" href="{{ 'metrics/' | url }}">
+          <div class="lane-heading"><h3>Metrics</h3><span aria-hidden="true">↗</span></div>
+          <p>Did latency rise?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Request duration</span><strong>482 ms</strong></div>
+            <div class="metric-bars">
+              {% for height in [15,21,19,16,27,23,33,20,29,26,35,25,32,39,29,23,34,36,52,68,94,72,48,33,25,28,19,26] %}
+                <i style="--level: {{ height }}%" {% if height == 94 %}class="peak"{% endif %}></i>
+              {% endfor %}
+            </div>
+          </div>
+          <span class="signal-description">The highlighted request peaks at 482 milliseconds.</span>
+          <span class="lane-action">Explore metrics <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="signal-lane log-lane" href="{{ 'logs/' | url }}">
+          <div class="lane-heading"><h3>Logs</h3><span aria-hidden="true">↗</span></div>
+          <p>What did checkout record?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Application event</span><strong>INFO</strong></div>
+            <div class="log-fields"><code><b>route</b> /checkout</code><code><b>status</b> 200</code><code><b>duration_ms</b> 482</code></div>
+          </div>
+          <span class="signal-description">The checkout log records HTTP status 200 and a duration of 482 milliseconds.</span>
+          <span class="lane-action">Explore logs <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="signal-lane trace-lane" href="{{ 'tracing/' | url }}">
+          <div class="lane-heading"><h3>Traces</h3><span aria-hidden="true">↗</span></div>
+          <p>Which operation took the time?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Span waterfall</span><strong>482 ms</strong></div>
+            <div class="trace-spans"><span>checkout<i></i></span><span>inventory<i></i></span><span>payment<i></i></span></div>
+          </div>
+          <span class="signal-description">Inventory and payment are child operations of checkout. Payment is the longer child span.</span>
+          <span class="lane-action">Explore traces <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
