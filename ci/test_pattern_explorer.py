@@ -101,6 +101,9 @@ def check(browser, url, screenshots):
             page.locator("#preview-image").evaluate("img => img.decode()")
         else:
             expect(page.locator("#preview-empty")).to_be_visible()
+    page.locator(".md-tabs").get_by_role("link", name="Pattern guides").click()
+    expect(page).to_have_url(url + "patterns/")
+    expect(page.locator("article table tbody a")).to_have_count(16)
     page.goto(guide_url)
     expect(page.locator("#verify-the-resources")).to_be_visible()
     page.goto(url + "#repo-setup")
