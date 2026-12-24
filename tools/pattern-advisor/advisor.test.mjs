@@ -23,6 +23,15 @@ test("every CDK entry point is discoverable by its exact ID", async () => {
   }
 });
 
+test("plan links are confined to the project guides and their published sections", () => {
+  const pattern = patterns[0];
+  const plan = patternPlan(pattern, site);
+  assert.equal(new URL(plan.validation).hash, "#" + pattern.validation);
+  assert.equal(new URL(plan.teardown).origin, new URL(site).origin);
+  assert.throws(() => patternPlan({ ...pattern, guide: "/another-project/" }, site), TypeError);
+  assert.throws(() => patternPlan({ ...pattern, validation: "unknown section" }, site), TypeError);
+});
+
 test("plain language finds the right cluster, compute, and dashboard", () => {
   for (const [request, id] of [
     [prompt, auto],
