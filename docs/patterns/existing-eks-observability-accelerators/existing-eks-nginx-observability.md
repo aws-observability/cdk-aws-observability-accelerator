@@ -168,7 +168,7 @@ make pattern existing-eks-opensource-observability deploy
 
 In this section we will deploy sample application and extract metrics using AWS OpenTelemetry collector.
 
-1. Add NGINX ingress controller add-on into [lib/existing-eks-opensource-observability-pattern/index.ts](../../../lib/existing-eks-opensource-observability-pattern/index.ts) in add-on array.
+1. Add NGINX ingress controller add-on into [lib/existing-eks-opensource-observability-pattern/index.ts](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-opensource-observability-pattern/index.ts) in add-on array.
 ```
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.CloudWatchLogsAddon({
