@@ -1,5 +1,6 @@
 ---
 title: Set up the accelerator
+description: Set up your checkout, install the CDK toolchain, and prepare an AWS environment for your first pattern.
 ---
 
 --8<-- "README.md"
