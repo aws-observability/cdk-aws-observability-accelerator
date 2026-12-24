@@ -4,9 +4,9 @@
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
-[Find your EKS observability pattern](https://aws-observability.github.io/cdk-aws-observability-accelerator/). Describe your setup to preview a dashboard, compare CDK patterns, and get the guide and commands. Local AI assistants can use the same catalog through the [pattern advisor](https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/).
+[Find your EKS observability pattern][pattern-explorer]. Describe your setup to preview a dashboard, compare CDK patterns, and get the guide and commands. Local AI assistants can use the same catalog through the [pattern advisor][advisor-guide].
 
-[![EKS pattern explorer with an Auto Mode request and a matching Grafana dashboard][explorer-preview]](https://aws-observability.github.io/cdk-aws-observability-accelerator/)
+[![EKS pattern explorer with an Auto Mode request and a matching Grafana dashboard][explorer-preview]][pattern-explorer]
 
 The AWS Observability Accelerator for CDK is a set of opinionated modules
 to help you set up observability for your AWS environments with AWS Native services and AWS-managed observability services such as Amazon Managed Service for Prometheus,Amazon Managed Grafana, AWS Distro for OpenTelemetry (ADOT) and Amazon CloudWatch.
@@ -263,3 +263,5 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 [explorer-preview]: docs/images/pattern-explorer.webp
 [native-architecture]: docs/images/cloud-native-arch.png
 [oss-architecture]: docs/images/oss-architecture.png
+[pattern-explorer]: https://aws-observability.github.io/cdk-aws-observability-accelerator/
+[advisor-guide]: https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/
