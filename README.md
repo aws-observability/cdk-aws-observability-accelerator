@@ -253,7 +253,7 @@ new SingleNewEksOpenSourceobservabilityPattern(app, 'single-new-eks-opensource')
 
 ## Security
 
-See [CONTRIBUTING](./CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
