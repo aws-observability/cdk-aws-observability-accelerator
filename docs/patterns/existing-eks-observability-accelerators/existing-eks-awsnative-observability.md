@@ -31,15 +31,9 @@ You will also need:
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
-!!! note If control plane logging is not enabled in the existing cluster, edit 
-`lib/existing-eks-awsnative-observability-pattern/index.ts` to include `.enableControlPlaneLogging()` as shown below:
-```typescript
-    ObservabilityBuilder.builder()
-        // some properties
-        .enableControlPlaneLogging()
-        // other properties
-        .build(scope, stackId);
-```
+
+!!! note "Control plane logs"
+    This pattern imports your cluster. [Check which control plane log types its owner enabled](../../logs.md#inspect-the-control-plane) before looking for events in CloudWatch.
 
 
 1. Edit `~/.cdk.json` by setting the name of your existing cluster:
