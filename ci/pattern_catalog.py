@@ -46,6 +46,13 @@ def on_page_markdown(markdown, page, config, files):
     return "\n".join(sections)
 
 
+def on_template_context(context, template_name, config):
+    # The review ZIP serves 404.html directly from the extracted site root.
+    if template_name == "404.html" and os.environ.get("DOCS_PREVIEW_REVISION"):
+        context["base_url"] = "."
+    return context
+
+
 def on_page_context(context, page, config, nav):
     patterns = load_patterns(config)
     if page.file.src_uri == "index.md":
