@@ -20,8 +20,12 @@
             <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
           </div>
-          <p class="matching-note">Matched in your browser. <a href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant ↗</a><span aria-hidden="true"> · </span><a href="#signals">Explore the signals ↓</a></p>
+          <p class="matching-note">Matched in your browser. <a href="#signals">Explore the signals ↓</a></p>
         </form>
+        <div class="hero-assistants">
+          <a class="assistant-guide-link" href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant <span aria-hidden="true">↗</span></a>
+          {% with assistant_label="Assistant shortcuts" %}{% include "partials/assistant-links.html" %}{% endwith %}
+        </div>
         <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
       </div>
       <div class="preview-stage">
@@ -66,11 +70,7 @@
     <div class="explorer-wrap assistant-layout">
       <div><h2 id="assistant-title">Take a pattern into your assistant.</h2>
         <p>Ask about prerequisites, dashboards and validation using the same catalog.</p></div>
-      <nav aria-label="Assistant setup">
-        {% for label, anchor in [('Claude Code','claude-code'),('Codex','codex'),('Kiro','kiro'),('Kiro Crew','kiro-crew')] %}
-        <a href="{{ 'pattern-advisor/' | url }}#{{ anchor }}">{{ label }} <span aria-hidden="true">↗</span></a>
-        {% endfor %}
-      </nav>
+      {% with assistant_label="Assistant setup" %}{% include "partials/assistant-links.html" %}{% endwith %}
     </div>
   </aside>
   <dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
