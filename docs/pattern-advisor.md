@@ -2,6 +2,12 @@
 
 Ask your assistant which EKS example fits, then inspect the dashboard, prerequisites, validation and cleanup steps for the returned pattern. The local Model Context Protocol (MCP) server reads the same catalog and runs the same matching rules as the website. Pattern discovery works without AWS credentials.
 
+## Where the AI runs
+
+The website resolves each description locally using catalog matching rules. Model inference happens when you use an AI assistant with MCP. Your assistant’s configured model interprets the conversation. It may run on your machine or at your model provider, depending on your client. The Node server runs on your machine and provides two read-only tools over stdio. The model receives the tool results through your client.
+
+For example, Claude Desktop on your laptop hosts the MCP client. It starts `node /absolute/path/to/cdk-aws-observability-accelerator/tools/pattern-advisor/server.mjs` as a second process on that laptop. Claude Desktop communicates with the server over stdin and stdout, and uses its configured Claude model at Anthropic. The server identifies itself as `eks-observability-patterns`.
+
 ## Connect a local MCP client
 
 Clone this repository and use the Node.js version in its `.nvmrc`. From the repository root, install the adapter’s dependencies.
