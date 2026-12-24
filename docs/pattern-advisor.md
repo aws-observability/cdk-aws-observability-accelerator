@@ -56,7 +56,9 @@ node -p "require('node:path').resolve('tools/pattern-advisor/server.mjs')"
 
 ### Claude Code
 
-From the repository root, register the server for this checkout.
+Check that `claude --version` works in this terminal. On macOS with Homebrew, install the client with `brew install --cask claude-code`. The installer guide also covers Linux and Windows. [Claude Code installation](https://code.claude.com/docs/en/setup)
+
+After [installing the advisor](#install-the-pattern-advisor), run these commands from the repository root to register this checkout.
 
 ```bash
 claude mcp add --scope local --transport stdio eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
@@ -67,7 +69,14 @@ Check that the status is **Connected**. Open `claude` in the checkout and use `/
 
 ### Codex
 
-From the repository root, register the local command in Codex.
+If you need the CLI, install Codex with npm and verify the executable. [Codex CLI installation](https://github.com/openai/codex#quickstart)
+
+```bash
+npm install -g @openai/codex
+codex --version
+```
+
+After [installing the advisor](#install-the-pattern-advisor), run these commands from the repository root to register it with Codex.
 
 ```bash
 codex mcp add eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
@@ -78,7 +87,9 @@ Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores 
 
 ### Kiro
 
-Open the checkout in the Kiro IDE. In the workspace's `.kiro/settings/mcp.json`, add `eks-observability` under `mcpServers`. Replace the sample path below with the absolute path printed above and merge the entry with any existing servers.
+Install the Kiro IDE for your operating system and open the [accelerator checkout](#install-the-pattern-advisor) as a workspace. [Kiro downloads](https://kiro.dev/downloads/)
+
+In the workspace's `.kiro/settings/mcp.json`, add `eks-observability` under `mcpServers`. Replace the sample path below with the server path printed during installation and merge the entry with any existing servers.
 
 ```json
 {
@@ -95,7 +106,9 @@ Use Kiro's MCP Servers panel to check the connection and inspect the tool list. 
 
 ### Kiro Crew
 
-Install the checkout and adapter on the **Crew gateway host**. In the Crew dashboard's MCP panel, add a stdio server named `eks-observability` with command `node` and one argument, the absolute path to `server.mjs` on that host. Crew stores its own additions in `~/.kiro/crew/mcp.json`.
+Install and start Kiro Crew, then run the [clone and npm commands](#install-the-pattern-advisor) on the **Crew gateway host**. [Kiro Crew installation](https://kiro.dev/docs/crew/installation/)
+
+In the Crew dashboard's MCP panel, add a stdio server named `eks-observability` with command `node` and one argument, the absolute path to `server.mjs` on that host. Crew stores its own additions in `~/.kiro/crew/mcp.json`.
 
 Start a new chat and ask the conductor to delegate the pattern lookup to its worker. For a specific bot, add the server to the bot's worker in **Abilities → Added to** and start a new chat with that bot. Ask the worker to list the available advisor tools before trying the prompt below. [Kiro Crew MCP configuration](https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md) · [Which Crew agents receive a server](https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/agent-mcp-and-skill-reach.md)
 
