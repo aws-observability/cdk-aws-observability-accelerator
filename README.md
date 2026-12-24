@@ -4,6 +4,7 @@
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
+<!-- --8<-- [start:site-overview] -->
 [Find your EKS observability pattern][pattern-explorer]. Describe your setup to preview a dashboard, compare CDK patterns, and get the guide and commands. Local AI assistants can use the same catalog through the [pattern advisor][advisor-guide].
 
 [![EKS pattern explorer with an Auto Mode request and a matching Grafana dashboard][explorer-preview]][pattern-explorer]
@@ -258,6 +259,8 @@ See [CONTRIBUTING](https://github.com/aws-observability/cdk-aws-observability-ac
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
+
+<!-- --8<-- [end:site-overview] -->
 
 [v1.10.0-notes]: docs/releases/v1.10.0.md
 [explorer-preview]: docs/images/pattern-explorer.webp
