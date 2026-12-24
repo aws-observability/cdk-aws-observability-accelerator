@@ -62,6 +62,17 @@
     </div>
     <button id="more-patterns" class="more-button" type="button" hidden>Show all patterns ↓</button>
   </section>
+  <aside class="assistant-band" aria-labelledby="assistant-title">
+    <div class="explorer-wrap assistant-layout">
+      <div><h2 id="assistant-title">Take a pattern into your assistant.</h2>
+        <p>Ask about prerequisites, dashboards and validation using the same catalog.</p></div>
+      <nav aria-label="Assistant setup">
+        {% for label, anchor in [('Claude Code','claude-code'),('Codex','codex'),('Kiro','kiro'),('Kiro Crew','kiro-crew')] %}
+        <a href="{{ 'pattern-advisor/' | url }}#{{ anchor }}">{{ label }} <span aria-hidden="true">↗</span></a>
+        {% endfor %}
+      </nav>
+    </div>
+  </aside>
   <dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
     <div class="dialog-header"><p class="eyebrow">Pattern details</p><button type="button" data-close aria-label="Close pattern details">×</button></div>
     <h2 id="plan-title"></h2><p id="plan-description"></p><div class="plan-meta"><p class="plan-traits" id="plan-traits"></p><button type="button" id="plan-preview" hidden>See dashboard ↗</button></div>
