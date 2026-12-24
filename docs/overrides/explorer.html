@@ -1,0 +1,74 @@
+{% extends "main.html" %}
+{% set first = patterns[0] %}
+
+{% block container %}
+<div id="pattern-explorer" class="explorer" data-md-component="content" data-base="{{ '.' | url }}">
+  <section class="explorer-hero" aria-labelledby="eks-observability-pattern-explorer">
+    <div class="explorer-wrap hero-layout">
+      <div class="hero-intro">
+        <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> Amazon EKS <span aria-hidden="true">/</span> Pattern explorer</p>
+        <h1 id="eks-observability-pattern-explorer" tabindex="-1">Find your<br><em>observability</em> pattern.</h1>
+        <p class="hero-description">Describe your EKS setup. Preview the dashboard and get the CDK pattern that fits.</p>
+        <form class="intent-form" id="intent-form" hidden>
+          <label for="pattern-intent">Describe your setup</label>
+          <div class="intent-box">
+            <textarea id="pattern-intent" rows="2" maxlength="1200" placeholder="I need a new Auto Mode cluster with AMP and Grafana…"></textarea>
+            <button class="find-button" type="submit">Find patterns <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="example-intents" aria-label="Example requests">
+            <button type="button" data-request="A new EKS Auto Mode cluster with AMP and Grafana">Auto Mode + Grafana</button>
+            <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
+            <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+          </div>
+        </form>
+        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
+      </div>
+      <div class="preview-stage">
+        <figure class="dashboard-frame" id="dashboard-frame">
+          <figcaption class="frame-bar"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Dashboard preview</span><button type="button" id="expand-preview" hidden aria-label="Expand dashboard preview">⤢</button></figcaption>
+          <div class="dashboard-image">
+            <img id="preview-image" src="{{ first.preview.thumbnail | url }}" width="1080" height="610" alt="{{ first.preview.title }} example dashboard">
+            <div class="preview-empty" id="preview-empty" hidden></div>
+          </div>
+          <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading"><div><p class="eyebrow">Pattern catalog</p><h2 id="catalog-title" tabindex="-1">Explore the patterns</h2></div><a class="agent-link" href="{{ 'pattern-advisor/' | url }}">Use with an AI agent <span aria-hidden="true">↗</span></a></div>
+    <form id="catalog-filters" class="catalog-filters" hidden>
+      {% for key, label, any in [('cluster','Cluster','All clusters'),('compute','Compute','All compute'),('destination','Telemetry','All destinations'),('accounts','Accounts','All accounts')] %}
+      <div class="filter-field"><label for="filter-{{ key }}">{{ label }}</label><select id="filter-{{ key }}" name="{{ key }}"><option value="">{{ any }}</option>
+        {% for value in patterns | map(attribute=key) | unique | sort %}<option>{{ value }}</option>{% endfor %}
+      </select></div>
+      {% endfor %}
+      <button type="reset" class="clear-button">Clear filters</button>
+    </form>
+    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} patterns</p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
+    <div class="pattern-grid" id="pattern-grid">
+      {% for pattern in patterns %}
+      <article class="pattern-card" data-id="{{ pattern.id }}">
+        <div class="card-meta"><span class="family-dot" data-family="{{ pattern.destination }}" aria-hidden="true"></span>{{ pattern.destination }}<span class="account-pill">{{ pattern.cluster }} cluster</span></div>
+        <h3><a href="{{ pattern.guide | url }}">{{ pattern.title }}</a></h3>
+        <p>{{ pattern.description }}</p>
+        <div class="card-footer"><span>{{ pattern.compute }}{% if pattern.accounts == 'Multiple' %} · Multi-account{% endif %}</span><a class="plan-link" href="{{ pattern.guide | url }}" data-plan="{{ pattern.id }}">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      {% endfor %}
+    </div>
+    <button id="more-patterns" class="more-button" type="button" hidden>Show all patterns ↓</button>
+  </section>
+  <dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
+    <div class="dialog-header"><p class="eyebrow">Pattern details</p><button type="button" data-close aria-label="Close pattern details">×</button></div>
+    <h2 id="plan-title"></h2><p id="plan-description"></p><div class="plan-meta"><p class="plan-traits" id="plan-traits"></p><button type="button" id="plan-preview" hidden>See dashboard ↗</button></div>
+    <dl id="plan-facts"></dl><div id="plan-commands"></div>
+    <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a></div>
+  </dialog>
+  <dialog id="preview-dialog" class="explorer-dialog lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">
+  </dialog>
+  <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
+  <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
+</div>
+{% endblock %}
