@@ -25,6 +25,12 @@ Add a `filter` line before `sort` to match text your application actually emitte
 
 ### Inspect the control plane
 
+For an imported EKS cluster, its owner configures control plane logging. Set `CLUSTER_NAME` to the existing cluster name and run this read-only check in its AWS Region to see which log types are enabled.
+
+```bash
+aws eks describe-cluster --name "$CLUSTER_NAME" --query 'cluster.logging.clusterLogging'
+```
+
 When EKS control plane logging is enabled, select `/aws/eks/<cluster-name>/cluster` and inspect the streams for the enabled log types. Audit events and application stdout go to different groups. [EKS control plane logging](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html)
 
 ## Viewing Logs in Grafana
