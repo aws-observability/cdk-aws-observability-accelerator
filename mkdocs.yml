@@ -10,9 +10,7 @@ theme:
   logo: images/aws-logo.png
   favicon: images/aws-favicon.png
   name: material
-  font:
-    text: DM Sans
-    code: IBM Plex Mono
+  font: false
   custom_dir: docs/overrides
   icon:
     repo: fontawesome/brands/github
