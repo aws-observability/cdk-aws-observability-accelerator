@@ -1,0 +1,17 @@
+AWS Observability Accelerator for CDK
+Website preview
+
+Extract the entire ZIP to a folder. In a terminal, open that folder (the one
+containing index.html) and run:
+
+    python3 -m http.server 8000 --bind 127.0.0.1
+
+On Windows, you can use:
+
+    py -m http.server 8000 --bind 127.0.0.1
+
+Open http://127.0.0.1:8000/ in your browser. Press Ctrl+C to stop the server.
+
+The pattern explorer, diagrams, fonts, and assistant icons are included.
+Use the assistant guide at /pattern-advisor/ if you also want to connect your
+own client. Viewing the site requires no AWS credentials or Node.js setup.
