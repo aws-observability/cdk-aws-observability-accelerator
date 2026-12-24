@@ -34,7 +34,7 @@ def serve_site(site):
 
 def check(browser, url, screenshots):
     desktop = browser.new_context(viewport={"width": 1440, "height": 960})
-    # The public site's analytics client is outside this local test.
+    # Keep the public analytics client outside this local test.
     desktop.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
     origin = urlsplit(url)
     desktop.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"{origin.scheme}://{origin.netloc}")
@@ -142,6 +142,96 @@ def check(browser, url, screenshots):
     offline.close()
 
 
+def check_guides(browser, url, screenshots):
+    context = browser.new_context(viewport={"width": 1440, "height": 960}, color_scheme="dark", reduced_motion="reduce")
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url + "#signals")
+    body = page.locator("body")
+    expect(body).to_have_attribute("data-md-color-scheme", "slate")
+    expect(page.get_by_role("button", name="Play animation")).to_be_visible()
+    marker = page.locator(".request-rail b")
+    expect(marker).to_have_css("animation-play-state", "paused")
+    page.emulate_media(reduced_motion="no-preference", color_scheme="light")
+    expect(body).to_have_attribute("data-md-color-scheme", "default")
+    expect(marker).to_have_css("animation-play-state", "running")
+    page.get_by_role("button", name="Pause animation").click()
+    expect(marker).to_have_css("animation-play-state", "paused")
+    page.get_by_role("button", name="Play animation").press("Enter")
+    expect(marker).to_have_css("animation-play-state", "running")
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('DM Sans') && f.status === 'loaded')")
+    assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('IBM Plex Mono') && f.status === 'loaded')")
+    if screenshots:
+        page.screenshot(path=screenshots / "signal-journey.png")
+
+    # Native Material stores an explicit choice and resubscribes to OS updates in System mode.
+    page.locator("label[title='Following system theme. Switch to light']").click()
+    page.emulate_media(color_scheme="dark")
+    expect(body).to_have_attribute("data-md-color-scheme", "default")
+    page.locator(".metric-lane").click()
+    expect(page).to_have_url(url + "metrics/")
+    expect(body).to_have_attribute("data-md-color-scheme", "default")
+    expect(page.get_by_role("heading", name="Explore metrics", exact=False).first).to_be_visible()
+    page.locator("label[title='Light theme. Switch to dark']").click()
+    page.reload()
+    expect(body).to_have_attribute("data-md-color-scheme", "slate")
+    page.emulate_media(color_scheme="light")
+    expect(body).to_have_attribute("data-md-color-scheme", "slate")
+
+    switcher = page.get_by_role("navigation", name="Switch signal")
+    for label, route in (("Logs", "logs/"), ("Traces", "tracing/"), ("Metrics", "metrics/")):
+        switcher.get_by_role("link", name=label, exact=True).click()
+        expect(page).to_have_url(url + route)
+        expect(switcher.get_by_role("link", name=label)).to_have_attribute("aria-current", "page")
+        figure = page.locator(".signal-figure a")
+        figure.press("Enter")
+        viewer = page.get_by_role("dialog", name=figure.locator("img").get_attribute("alt"))
+        expect(viewer).to_be_visible()
+        viewer.locator("img").evaluate("image => image.decode()")
+        page.keyboard.press("Escape")
+        expect(figure).to_be_focused()
+    if screenshots:
+        page.screenshot(path=screenshots / "metrics-dark.png")
+    page.locator("label[title='Dark theme. Follow system']").click()
+    expect(body).to_have_attribute("data-md-color-scheme", "default")
+
+    pattern = "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/"
+    page.goto(url + pattern)
+    expect(page.locator(".guide-facts")).to_contain_text("Auto Mode")
+    for shortcut in page.locator(".guide-steps a").all():
+        expect(page.locator(shortcut.get_attribute("href"))).to_be_attached()
+    image_link = page.get_by_role("link", name="Enlarge: Architecture", exact=True).first
+    image_link.click()
+    expect(page.get_by_role("dialog", name="Architecture", exact=True).get_by_role("link", name="Open original image")).to_have_attribute("href", re.compile(r"CDK_Architecture_diagram\.png$"))
+    page.get_by_role("button", name="Close figure").click()
+    expect(image_link).to_be_focused()
+    if screenshots:
+        page.screenshot(path=screenshots / "pattern-guide-light.png")
+
+    gifs = []
+    page.on("request", lambda request: gifs.append(request.url) if request.url.endswith(".gif") else None)
+    page.goto(url + "patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/")
+    animation = page.get_by_role("link", name="Play animation: Multi-account EKS observability architecture")
+    expect(animation).to_be_visible()
+    assert not gifs, gifs
+    with page.expect_request(re.compile(r"architecture-dark-v2\.gif$")):
+        animation.click()
+    expect(page.get_by_role("dialog", name="Multi-account EKS observability architecture")).to_be_visible()
+    page.keyboard.press("Escape")
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    for label, anchor in (("Claude Code", "claude-code"), ("Codex", "codex"), ("Kiro", "kiro"), ("Kiro Crew", "kiro-crew")):
+        page.goto(url)
+        page.get_by_role("navigation", name="Assistant setup").get_by_role("link", name=label, exact=True).click()
+        expect(page).to_have_url(url + "pattern-advisor/#" + anchor)
+        expect(page.locator("#" + anchor)).to_be_in_viewport()
+    assert not errors, errors
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("site", type=Path)
@@ -152,6 +242,7 @@ if __name__ == "__main__":
         browser = playwright.chromium.launch(executable_path=args.browser_executable)
         try:
             check(browser, url, args.screenshots)
-            print("Desktop, mobile navigation, live previews, pattern plans, and the JavaScript-free catalog passed.")
+            check_guides(browser, url, args.screenshots)
+            print("Pattern journeys, all three themes, signal guides, motion controls, figures and assistant handoffs passed.")
         finally:
             browser.close()
