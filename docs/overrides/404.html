@@ -1,0 +1,12 @@
+{% extends "main.html" %}
+{% block content %}
+  <header class="guide-cover">
+    <p class="guide-path">HTTP 404</p>
+    <h1>Page not found</h1>
+    <p class="guide-summary">Find a walkthrough for your cluster or describe your setup in the explorer.</p>
+    <nav class="guide-steps" aria-label="Continue browsing">
+      <a href="{{ '.' | url }}">Open pattern explorer</a>
+      <a href="{{ 'patterns/' | url }}">Browse pattern guides</a>
+    </nav>
+  </header>
+{% endblock %}
