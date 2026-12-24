@@ -169,6 +169,20 @@ def check_guides(browser, url, screenshots):
     if screenshots:
         page.screenshot(path=screenshots / "signal-journey.png")
 
+    # Check a real keyboard focus ring and the browser's text selection paint.
+    focus = page.get_by_role("button", name="GPU monitoring")
+    focus.focus()
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Tab")
+    expect(focus).to_be_focused()
+    ring = focus.evaluate("el => getComputedStyle(el).outlineColor")
+    selection = page.locator("h1").evaluate("el => getComputedStyle(el, '::selection').backgroundColor")
+    for color in (ring, selection):
+        channels = re.fullmatch(r"rgb\((\d+), (\d+), (\d+)\)", color)
+        assert channels, color
+        red, green, blue = map(int, channels.groups())
+        assert green > red and green > blue, color
+
     # Native Material stores an explicit choice and resubscribes to OS updates in System mode.
     page.locator("label[title='Following system theme. Switch to light']").click()
     page.emulate_media(color_scheme="dark")
