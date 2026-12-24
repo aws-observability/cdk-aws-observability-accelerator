@@ -18,5 +18,4 @@ The core team include the following people:
 We welcome the wider open source community and thank [those who contribute](https://github.com/aws-observability/cdk-aws-observability-accelerator/graphs/contributors)
 to this project.
 
-Note that all information published on this site is available via the
-Apache 2.0 license.
+See the [project license](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/LICENSE) for the MIT No Attribution terms. The [font notices](assets/fonts/LICENSE.txt) accompany the typefaces used on this site.
