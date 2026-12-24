@@ -1,0 +1,18 @@
+{
+  "name": "eks-observability-pattern-advisor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local MCP interface to the EKS observability pattern explorer",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test advisor.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  }
+}
