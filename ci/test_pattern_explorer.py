@@ -1,6 +1,7 @@
 """Exercise the actual Pages build from a project subpath using Chromium."""
 import argparse
 import json
+import re
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -33,7 +34,7 @@ def serve_site(site):
 
 def check(browser, url, screenshots):
     desktop = browser.new_context(viewport={"width": 1440, "height": 960})
-    # The public site's analytics and hosted fonts are outside this local test.
+    # The public site's analytics client is outside this local test.
     desktop.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
     origin = urlsplit(url)
     desktop.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"{origin.scheme}://{origin.netloc}")
@@ -134,6 +135,10 @@ def check(browser, url, screenshots):
     page.goto(url)
     expect(page.locator(".pattern-card:visible")).to_have_count(16)
     expect(page.get_by_text("Browse the 16 patterns")).to_be_visible()
+    expect(page.locator(".signal-lane")).to_have_count(3)
+    expect(page.get_by_role("button", name="Pause animation")).to_have_count(0)
+    page.locator(".log-lane").click()
+    expect(page.locator(".signal-figure a")).to_have_attribute("href", re.compile(r"mixed-log-results\.png$"))
     offline.close()
 
 
