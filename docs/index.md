@@ -1,3 +1,11 @@
---8<-- "README.md"
+---
+title: Pattern explorer
+template: explorer.html
+hide:
+  - navigation
+  - toc
+---
 
-[v1.10.0-notes]: releases/v1.10.0.md
+# EKS observability pattern explorer
+
+Choose a CDK pattern for a new or existing Amazon EKS cluster. Compare compute options, telemetry destinations, dashboard examples, prerequisites and teardown. You can also [set up the accelerator](getting-started.md) or [use the pattern advisor with a local agent](pattern-advisor.md).
