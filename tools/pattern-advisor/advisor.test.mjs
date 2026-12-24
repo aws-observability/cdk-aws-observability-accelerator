@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { patternPlan, recommend } from "../../docs/assets/explorer/matcher.mjs";
+
+const { patterns } = JSON.parse(await readFile(new URL("../../docs/patterns.json", import.meta.url), "utf8"));
+const auto = "single-new-eks-automode-opensource-observability";
+const prompt = "I need a new Auto Mode cluster with AMP and Grafana";
+const site = "https://aws-observability.github.io/cdk-aws-observability-accelerator/";
+
+test("every CDK entry point is discoverable by its exact ID", async () => {
+  const files = await readdir(new URL("../../bin/", import.meta.url));
+  assert.deepEqual(patterns.map(p => p.id).sort(), files.filter(f => f.endsWith(".ts")).map(f => f.slice(0,-3)).sort());
+  for (const pattern of patterns) {
+    assert.deepEqual(recommend(patterns, pattern.id).matches, [pattern]);
+    const plan = patternPlan(pattern, site);
+    assert.ok(plan.guide.startsWith(site + "patterns/"));
+    assert.ok(plan.commands.synth.startsWith("make pattern " + pattern.id + " synth"));
+    assert.ok(plan.commands.destroy.startsWith("make pattern " + pattern.id + " destroy"));
+  }
+});
+
+test("plain language finds the right cluster, compute, and dashboard", () => {
+  for (const [request, id] of [
+    [prompt, auto],
+    ["I already have an EKS cluster and want CloudWatch", "existing-eks-awsnative-observability"],
+    ["NVIDIA GPU monitoring with Grafana", "single-new-eks-gpu-opensource-observability"],
+    ["Show Kubernetes cost allocation", "single-new-eks-cost-monitoring"],
+    ["Prometheus and CloudWatch across multiple accounts", "multi-acc-new-eks-mixed-observability"],
+    ["new cluster on Fargate without Grafana", "single-new-eks-awsnative-fargate-observability"],
+    ["a new cluster with OpenTelemetry to CloudWatch", "single-new-eks-mixed-observability"],
+  ]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, "match", request);
+    assert.equal(answer.matches[0].id, id);
+    assert.ok(answer.matches[0].preview);
+  }
+});
+
+test("clarifies broad requests and honors answers and explicit exclusions", () => {
+  const ask = recommend(patterns, "I need EKS monitoring");
+  assert.equal(ask.dimension, "cluster");
+  assert.deepEqual(ask.options, ["Existing", "New"]);
+  assert.equal(recommend(patterns, "EKS monitoring", { cluster: "Existing", destination: "CloudWatch" }).matches[0].id, "existing-eks-awsnative-observability");
+  assert.equal(recommend(patterns, prompt, { cluster: "Existing" }).status, "unsupported");
+  assert.equal(recommend(patterns, "new cluster without observability").matches[0].preview, undefined);
+});
+
+test("unreleased features and unsupported combinations have no recommendation", () => {
+  for (const request of ["Trainium with Grafana", "AWS Lambda with CloudWatch", "managed Prometheus scraping on EKS", "new Auto Mode with Kubecost", "existing EKS Fargate", "single-new-eks-invented"]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, "unsupported", request);
+    assert.deepEqual(answer.matches, []);
+  }
+  assert.equal(recommend(patterns, "tell me a joke").status, "unrecognized");
+});
+
+test("a real stdio MCP client gets the browser result and a read-only plan", async t => {
+  const client = new Client({ name: "explorer-integration-test", version: "1.0.0" });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("server.mjs", import.meta.url))] }));
+  t.after(() => client.close());
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ["get_pattern", "recommend_patterns"]);
+  assert.ok(tools.every(tool => tool.annotations.readOnlyHint));
+  const answer = await client.callTool({ name: "recommend_patterns", arguments: { request: prompt } });
+  assert.equal(answer.structuredContent.status, "match");
+  assert.equal(answer.structuredContent.matches[0].id, recommend(patterns, prompt).matches[0].id);
+  const plan = await client.callTool({ name: "get_pattern", arguments: { id: auto } });
+  const pattern = patterns.find(entry => entry.id === auto);
+  assert.deepEqual(plan.structuredContent, { ...patternPlan(pattern, site), dashboard: new URL(pattern.preview.image, site).href });
+  const invalid = await client.callTool({ name: "get_pattern", arguments: { id: "invented-stack" } });
+  assert.ok(invalid.isError);
+});
