@@ -20,8 +20,12 @@
   --surface: #fff;
   --tint: #e8f3ed;
   --link: #12644f;
+  --focus: #087051;
+  --tap: #09764e22;
+  --selection-bg: #b6edcc;
+  --selection-ink: #13382a;
   --border-control: #a8bdb4;
-  --md-primary-fg-color: #102b30;
+  --md-primary-fg-color: #123b32;
   --md-accent-fg-color: #00745b;
   --md-typeset-a-color: #006e57;
   --ink: #132d32;
@@ -35,11 +39,15 @@
   color-scheme: dark;
   --ink: #e3f2ed;
   --muted: #b1c5bf;
-  --paper: #0d1b20;
-  --surface: #14282d;
+  --paper: #10201c;
+  --surface: #172c26;
   --line: #354c50;
   --border-control: #58736f;
   --link: #a1edc8;
+  --focus: #a7f1c9;
+  --tap: #9aebbd33;
+  --selection-bg: #285d49;
+  --selection-ink: #f3fff6;
   --tint: #203d37;
   --md-default-bg-color: var(--paper);
   --md-default-fg-color: var(--ink);
@@ -49,7 +57,34 @@
   --md-code-bg-color: #192d32;
   --md-code-fg-color: #e0f2eb;
 }
-.md-header, .md-tabs { background: #0c2228; color: #f4fbf8; }
+/* Material resolves several palette aliases on the body when switching schemes. */
+[data-md-color-scheme] {
+  --md-hue: 162deg;
+  --md-primary-fg-color--light: #406d60;
+  --md-primary-fg-color--dark: #0e392d;
+  --md-typeset-a-color: var(--link);
+  --md-accent-fg-color: var(--link);
+  --md-accent-fg-color--transparent: var(--tap);
+  --md-typeset-mark-color: var(--selection-bg);
+  --md-code-hl-color: var(--link);
+  --md-code-hl-color--light: var(--tap);
+  accent-color: var(--link);
+}
+::selection { color: var(--selection-ink); background: var(--selection-bg); }
+.md-header, .md-tabs, .md-footer, .explorer-hero, .assistant-band, .signal-board, .lightbox { --focus: #a7f1c9; --tap: #9aebbd33; }
+body :is(a, button, input, select, textarea, summary, label, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highlight-color: var(--tap); }
+.md-typeset mark, .md-search-result mark { color: var(--selection-ink); background: var(--selection-bg); }
+.md-sidebar .md-nav__link:is(:hover, :focus-visible, :active) { color: var(--link); background-color: var(--tint); border-radius: .22rem; }
+.md-sidebar .md-nav__item a.md-nav__link--active { color: var(--link); background: var(--tint); border-inline-start: 2px solid var(--link); padding-inline-start: .34rem; border-radius: .16rem; }
+@media screen and (max-width: 76.234375em) {
+  [data-md-color-scheme] .md-nav--primary > .md-nav__title[for="__drawer"] { background: #123b32; color: #effbf3; }
+  .md-nav--primary .md-nav__title[for]:hover { color: var(--link); }
+}
+.md-header, .md-tabs { background: #102a23; color: #f4fbf8; }
 .md-header { border-bottom: 1px solid #ffffff16; box-shadow: none; }
 .md-header__inner, .md-tabs__inner { max-width: 66rem; }
 .md-header__title { font-weight: 650; letter-spacing: -.035em; }
@@ -63,13 +98,13 @@
 .md-typeset code, .md-typeset pre>code { border-radius: .3rem; }
 .md-nav__link--active { font-weight: 700; }
 .md-search__form { border-radius: .4rem; }
-.md-footer-meta { background: #0c2228; }
+.md-footer-meta { background: #102a23; }
 .md-footer-meta .md-copyright { color: #b6c6c3; }
 .md-main__inner:has(.explorer) { margin: 0; max-width: none; width: 100%; }
 .explorer { width: 100%; min-width: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.5; }
 .explorer *, .explorer *::before, .explorer *::after { box-sizing: border-box; }
 .explorer [hidden] { display: none !important; }
-.explorer :is(a,button,select,textarea):focus-visible { outline: 3px solid #348bff; outline-offset: 4px; }
+.explorer :is(a,button,select,textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .explorer button, .explorer a { touch-action: manipulation; }
 .explorer button { cursor: pointer; }
 .explorer h1, .explorer h2, .explorer h3, .explorer p, .explorer figure, .explorer dl { margin: 0; }
@@ -83,9 +118,9 @@
   background-color: #0a232a;
   background-image: radial-gradient(ellipse at 84% 39%, var(--preview-glow,#165a52) 0, transparent 53%), linear-gradient(110deg,#0b2227 20%,#0c3036 76%,#0d2f34);
 }
-.explorer[data-destination="CloudWatch"] { --preview-glow: #205478; }
+.explorer[data-destination="CloudWatch"] { --preview-glow: #17574f; }
 .explorer[data-destination="Kubecost + AMP"] { --preview-glow: #465d3e; }
-.explorer[data-destination="ADOT + CloudWatch"] { --preview-glow: #485371; }
+.explorer[data-destination="ADOT + CloudWatch"] { --preview-glow: #365951; }
 .explorer-hero::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   width: 68%; height: 190%; top: -57%; right: -21%; border-radius: 50%;
