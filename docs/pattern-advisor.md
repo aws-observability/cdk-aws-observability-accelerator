@@ -16,6 +16,19 @@ Clone this repository and use the Node.js version in its `.nvmrc`. From the repo
 npm ci --prefix tools/pattern-advisor
 ```
 
+### Claude Code
+
+From the repository root, register the server with Claude Code for this project.
+
+```sh
+claude mcp add --scope local --transport stdio eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
+claude mcp get eks-observability
+```
+
+The connection status should be `Connected`. Start `claude` in this checkout and ask it to use the `eks-observability` tools. On connection, Claude Code discovers the two tool schemas. For a new Auto Mode cluster with Grafana, `recommend_patterns` returns the pattern ID. `get_pattern` then returns that pattern’s dashboard URL, guide, prerequisites and commands from `docs/patterns.json`. Claude Code adds the tool result to the conversation it supplies to its configured model. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
+
+### Other MCP clients
+
 Add the server to a client that supports MCP over standard input and output. Set `args` to the absolute location of your checkout. For clients that use a different configuration format, choose the **stdio** transport, the **node** executable and the same file as its argument.
 
 ```json
