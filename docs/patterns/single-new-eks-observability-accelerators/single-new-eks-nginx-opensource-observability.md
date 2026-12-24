@@ -63,7 +63,7 @@ Once completed the rest of the _Deploying_ steps, you can move on with the deplo
 
 In this section we will deploy sample application and extract metrics using AWS OpenTelemetry collector.
 
-1. Add NGINX ingress controller add-on into [lib/single-new-eks-opensource-observability-pattern/index.ts](../../../lib/single-new-eks-opensource-observability-pattern/index.ts) in add-on array.
+1. Add NGINX ingress controller add-on into [lib/single-new-eks-opensource-observability-pattern/index.ts](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/index.ts) in add-on array.
 ```
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.CloudWatchLogsAddon({
