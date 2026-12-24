@@ -1,81 +1,47 @@
+---
+title: Explore logs
+description: Find a workload event in CloudWatch Logs Insights, then run the same query from Grafana.
+---
+
 # Viewing Logs
-
-By default, we deploy a FluentBit daemon set in the cluster to collect worker logs for all namespaces. Logs are collected and exported to Amazon CloudWatch Logs, which enables you to centralize the logs from all of your systems, applications, and AWS services that you use, in a single, highly scalable service.
-
-Further configuration options are available in the module documentation. This guide shows how you can leverage either CloudWatch Logs or Amazon Managed Grafana for your cluster and application logs.
 
 ## Viewing Logs in CloudWatch Logs Insights
 
-Navigate to CloudWatch, then go to "Logs Insights"
+Start with the AWS account, Region, and time range where the workload ran. Open **CloudWatch → Logs Insights**, choose the workload's log group, and run this query. Each row shows when the event occurred and which stream emitted it.
 
-In the dropdown, select any of the logs that begin with "/aws/eks/single-new-eks-mixed-observability-accelerator" and run a query.
+```text
+fields @timestamp, @logStream, @message
+| sort @timestamp desc
+| limit 50
+```
 
-Example with "kubesystem" log group:
+The [mixed observability pattern](patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md) illustrates workload log groups under `/aws/eks/`. The [ADOT container logs walkthrough](patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) configures a collector to send container events to the stack's log group. Select the group created by the pattern you deployed.
 
-![logs-query](./patterns/images/mixed-query.png)
+[![Events returned by a Logs Insights query for an EKS workload](patterns/images/mixed-log-results.png)](patterns/images/mixed-log-results.png)
 
-Then you can view the results of your query:
+### Find an application event
 
-![logs-results](./patterns/images/mixed-log-results.png)
+Add a `filter` line before `sort` to match text your application actually emitted, for example `| filter @message like /checkout/`. If the request includes a trace ID in its logs, search for that exact value. A stream with no matching rows can still be ingesting other events. Remove the filter and expand the time range to check.
 
-You can also find control plane logs in CloudWatch with Control Plane logs visible under the `/cluster` log group:
+### Inspect the control plane
 
-![control-plane-logs](./patterns/images/control-plane-logs.png)
-
-You can then filter by patterns within the logs to find specific events like so:
-![control-plane-insights](./patterns/images/control-plane-insights.png)
+When EKS control plane logging is enabled, select `/aws/eks/<cluster-name>/cluster` and inspect the streams for the enabled log types. Audit events and application stdout go to different groups. [EKS control plane logging](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html)
 
 ## Viewing Logs in Grafana
 
 ### Using CloudWatch Logs as data source in Grafana
 
-Follow [the documentation](https://docs.aws.amazon.com/grafana/latest/userguide/using-amazon-cloudwatch-in-AMG.html)
-to enable Amazon CloudWatch as a data source. Make sure to provide permissions.
-
-All logs are delivered in the following CloudWatch Log groups naming pattern:
-`/aws/eks/$PATTERN`.
-Log streams follow `{container-name}.{pod-name}`. In Grafana, querying and analyzing logs is done with [CloudWatch Logs Insights](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html)
+Open **Explore**, select the **CloudWatch** data source, choose **Logs**, and select the same Region, group and time interval. Paste the first query and compare the timestamps with CloudWatch. The Grafana data source role needs permission to query the selected groups. [CloudWatch data source in Amazon Managed Grafana](https://docs.aws.amazon.com/grafana/latest/userguide/using-amazon-cloudwatch-in-AMG.html)
 
 ### Example - ADOT collector logs
 
-Select one or many log groups and run the following query. The example below,
-queries AWS Distro for OpenTelemetry (ADOT) logs
-
-```console
-fields @timestamp, log
-| order @timestamp desc
-| limit 100
-```
-
-![logs-1](./patterns/images/logs-1.png)
+In a group that contains collector output, select the collector's log stream or filter its stream name. Inspect `@message` for exporter errors during the interval when [metrics](metrics.md) or [traces](tracing.md) stopped appearing.
 
 ### Example - Using time series visualizations
 
-[CloudWatch Logs syntax](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html)
-provide powerful functions to extract data from your logs. The `stats()`
-function allows you to calculate aggregate statistics with log field values.
-This is useful to have visualization on non-metric data from your applications.
+Graph the number of matching events per five minutes. Narrow the log groups and time window to control bytes scanned. The result limit controls rows returned. [Logs Insights query syntax](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html) · [CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/)
 
-In the example below, we use the following query to graph the number of metrics
-collected by the ADOT collector
-
-```console
-fields @timestamp, log
-| parse log /"#metrics": (?<metrics_count>\d+)}/
-| stats avg(metrics_count) by bin(5m)
-| limit 100
+```text
+filter @message like /checkout/
+| stats count(*) as events by bin(5m)
 ```
-
-!!! tip
-    You can add logs in your dashboards with logs panel types or time series
-    depending on your query results type.
-
-![logs-2](./patterns/images/logs-2.png)
-
-!!! warning
-    Querying CloudWatch logs will incur costs per GB scanned. Use small time
-    windows and limits in your queries. Checkout the CloudWatch
-    [pricing page](https://aws.amazon.com/cloudwatch/pricing/) for more info.
-
-
-
