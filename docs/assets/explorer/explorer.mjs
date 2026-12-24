@@ -1,4 +1,4 @@
-import { patternPlan, recommend } from "./matcher.mjs";
+import { catalogUrl, patternPlan, recommend } from "./matcher.mjs";
 
 const root = document.getElementById("pattern-explorer");
 const get = id => document.getElementById(id);
@@ -24,7 +24,7 @@ function showPreview(pattern, context) {
   get("expand-preview").hidden = !preview;
   get("preview-empty").hidden = Boolean(preview);
   if (preview) {
-    const src = new URL(preview.thumbnail, base).href;
+    const src = catalogUrl(preview.thumbnail, base, "assets/explorer/previews/").href;
     if (image.src !== src) image.src = src;
     image.alt = preview.title + " example dashboard";
   } else {
@@ -35,7 +35,7 @@ function showPreview(pattern, context) {
   if (get("preview-context").textContent !== context) get("preview-context").textContent = context;
   root.dataset.destination = pattern?.destination || "";
   get("preview-guide").hidden = !pattern;
-  if (pattern) get("preview-guide").href = new URL(pattern.guide, base).href;
+  if (pattern) get("preview-guide").href = catalogUrl(pattern.guide, base, "patterns/").href;
 }
 
 function update() {
@@ -186,7 +186,7 @@ for (const link of root.querySelectorAll("[data-plan]")) {
 function openDashboard(preview) {
   if (!preview) return;
   get("lightbox-title").textContent = preview.title;
-  get("full-image").src = new URL(preview.image, base).href;
+  get("full-image").src = catalogUrl(preview.image, base, "patterns/images/").href;
   get("full-image").alt = preview.title + " example dashboard";
   previewDialog.showModal();
 }
