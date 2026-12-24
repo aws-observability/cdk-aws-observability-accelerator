@@ -83,3 +83,6 @@ markdown_extensions:
       permalink: true
 plugins:
   - search
+
+hooks:
+  - ci/pattern_catalog.py
