@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from check_site_links import validate_pages
+
 
 @contextmanager
 def serve_site(site):
@@ -239,6 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("--browser-executable")
     args = parser.parse_args()
     with serve_site(args.site) as url, sync_playwright() as playwright:
+        validate_pages(args.site, url)
         browser = playwright.chromium.launch(executable_path=args.browser_executable)
         try:
             check(browser, url, args.screenshots)
