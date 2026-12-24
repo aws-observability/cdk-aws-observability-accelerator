@@ -27,6 +27,21 @@ jobs:
       - run: npm ci --prefix tools/pattern-advisor
       - run: npm test --prefix tools/pattern-advisor
       - run: mkdocs build --strict
+      - run: python -m pip install 'playwright>=1.55,<2'
+      - run: python -m playwright install --with-deps chromium
+      - run: python ci/test_pattern_explorer.py site --screenshots screenshots
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: pattern-explorer-screenshots
+          path: screenshots/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: observability-accelerator-site
+          path: site/
+          retention-days: 7
 
   deploy:
     name: Publish documentation
