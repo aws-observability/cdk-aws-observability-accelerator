@@ -76,6 +76,8 @@
 .find-button { flex: none; min-height: 40px; padding: 10px 14px; background: #124c43; color: white; border-radius: 8px; font-size: 13px; font-weight: 680; white-space: nowrap; }
 .find-button:hover { background: #08664f; }
 .find-button span { margin-left: 5px; color: #aeffcc; }
+.explorer .matching-note { margin-top: 9px; font-size: 12px; color: #b8d2c9; }
+.matching-note a { color: #c1ffdf; text-decoration: underline; text-underline-offset: 3px; }
 .example-intents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
 .example-intents button, .static-browse { padding: 5px 9px; border: 1px solid #65978d80; border-radius: 20px; color: #d9ece5; font-size: 11.5px; }
 .example-intents button:hover, .example-intents button:focus-visible { background: #ffffff14; border-color: #aceaca; }
