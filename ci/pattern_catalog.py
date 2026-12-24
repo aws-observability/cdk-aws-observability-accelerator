@@ -1,5 +1,6 @@
 """Build the explorer from the same catalog distributed to local assistants."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -19,6 +20,17 @@ def load_patterns(config):
 
 
 def on_page_markdown(markdown, page, config, files):
+    if page.file.src_uri == "pattern-advisor.md":
+        revision = os.environ.get("DOCS_PREVIEW_REVISION", "")
+        if revision:
+            if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                raise PluginError("DOCS_PREVIEW_REVISION must be a full Git commit ID")
+            checkout = (
+                "For this preview, select the exact source revision used to build this site "
+                "before running npm.\n\n```bash\n"
+                f"git fetch origin {revision}\ngit switch --detach FETCH_HEAD\n```"
+            )
+            return markdown.replace("<!-- advisor-preview-checkout -->", checkout)
     if page.file.src_uri != "patterns/index.md":
         return markdown
     patterns = load_patterns(config)
