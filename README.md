@@ -34,11 +34,11 @@ AWS Observability Accelerator for CDK provides patterns with:
 
 ## Single EKS Cluster AWS Native Observability Accelerator
 
-![AWSNative-Architecture](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/docs/images/cloud-native-arch.png?raw=true)
+![AWSNative-Architecture][native-architecture]
 
 ## Single EKS Cluster Open Source Observability Accelerator
 
-![OpenSource-Architecture](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/docs/images/oss-architecture.png?raw=true)
+![OpenSource-Architecture][oss-architecture]
 
 ## Patterns
 
@@ -261,3 +261,5 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 [v1.10.0-notes]: docs/releases/v1.10.0.md
 [explorer-preview]: docs/images/pattern-explorer.webp
+[native-architecture]: docs/images/cloud-native-arch.png
+[oss-architecture]: docs/images/oss-architecture.png
