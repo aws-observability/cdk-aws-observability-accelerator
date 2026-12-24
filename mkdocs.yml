@@ -19,12 +19,31 @@ theme:
     - navigation.tabs.sticky
     - navigation.top
     - navigation.tracking
+    - navigation.footer
     - search.highlight
     - content.code.copy
 
   palette:
-    primary: custom
-    accent: custom
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/monitor
+        name: Following system theme. Switch to light
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/white-balance-sunny
+        name: Light theme. Switch to dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark theme. Follow system
 
 nav:
   - Pattern explorer: index.md
@@ -92,6 +111,8 @@ plugins:
 
 extra_css:
   - assets/explorer/site.css
+  - assets/explorer/guides.css
+  - assets/explorer/signals.css
 
 hooks:
   - ci/pattern_catalog.py
