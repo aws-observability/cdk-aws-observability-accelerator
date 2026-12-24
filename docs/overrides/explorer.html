@@ -20,7 +20,7 @@
             <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
           </div>
-          <p class="matching-note">Matched in your browser. <a href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant ↗</a></p>
+          <p class="matching-note">Matched in your browser. <a href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant ↗</a><span aria-hidden="true"> · </span><a href="#signals">Explore the signals ↓</a></p>
         </form>
         <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
       </div>
@@ -36,6 +36,8 @@
       </div>
     </div>
   </section>
+
+  {% include "partials/signals.html" %}
 
   <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
     <div class="catalog-heading"><div><p class="eyebrow">Pattern catalog</p><h2 id="catalog-title" tabindex="-1">Explore the patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse all guides <span aria-hidden="true">↗</span></a></div>
@@ -70,6 +72,7 @@
     <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">
   </dialog>
   <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
+  <script type="module" src="{{ 'assets/explorer/signals.mjs' | url }}"></script>
   <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
 </div>
 {% endblock %}
