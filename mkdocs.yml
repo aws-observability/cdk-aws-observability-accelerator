@@ -32,6 +32,7 @@ nav:
   - Pattern explorer: index.md
   - Getting started: getting-started.md
   - Pattern guides:
+    - Browse all guides: patterns/index.md
     - Existing Cluster:
       - AWS Native : patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
       - Mixed : patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
