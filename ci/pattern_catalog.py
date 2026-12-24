@@ -10,6 +10,22 @@ def load_patterns(config):
     return json.loads((Path(config.docs_dir) / "patterns.json").read_text())["patterns"]
 
 
+def on_page_markdown(markdown, page, config, files):
+    if page.file.src_uri != "patterns/index.md":
+        return markdown
+    patterns = load_patterns(config)
+    sections = [markdown]
+    for cluster, heading in (("Existing", "Existing clusters"), ("New", "New clusters")):
+        sections.extend([f"## {heading}", "", "| Pattern guide | Compute | Telemetry |",
+                         "| --- | --- | --- |"])
+        for pattern in patterns:
+            if pattern["cluster"] == cluster:
+                guide = pattern["guide"].removeprefix("patterns/").rstrip("/") + ".md"
+                sections.append(f"| [{pattern['title']}]({guide}) | {pattern['compute']} | {pattern['destination']} |")
+        sections.append("")
+    return "\n".join(sections)
+
+
 def on_page_context(context, page, config, nav):
     if page.file.src_uri == "index.md":
         patterns = load_patterns(config)
