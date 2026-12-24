@@ -3,7 +3,7 @@ docs_dir: "docs"
 copyright: "Copyright &copy; Amazon 2022"
 site_author: "AWS"
 site_url: "https://aws-observability.github.io/cdk-aws-observability-accelerator/"
-repo_name: "aws-observability/cdk-aws-observability-accelerator"
+repo_name: GitHub
 repo_url: "https://github.com/aws-observability/cdk-aws-observability-accelerator"
 
 theme:
@@ -17,17 +17,21 @@ theme:
   icon:
     repo: fontawesome/brands/github
   features:
+    - navigation.tabs
     - navigation.tabs.sticky
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - content.code.copy
 
   palette:
     primary: custom
     accent: custom
 
 nav:
-  - Home: index.md
-  - Release notes:
-      - v1.10.0: releases/v1.10.0.md
-  - Amazon EKS:
+  - Pattern explorer: index.md
+  - Getting started: getting-started.md
+  - Pattern guides:
     - Existing Cluster:
       - AWS Native : patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
       - Mixed : patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
@@ -55,12 +59,14 @@ nav:
       - OSS ADOT Container Logs: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
       - Cost Monitoring: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
       - OSS Neuron with Inferentia: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+    - Cluster foundation: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
     - Logs: logs.md
     - Tracing: tracing.md
-  - Supporting Examples:
-    - EKS Cluster: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
-  - Support & Feedback: support.md
-  - Contributors: contributors.md
+  - Use with an agent: pattern-advisor.md
+  - Project:
+    - Release notes: releases/v1.10.0.md
+    - Support & feedback: support.md
+    - Contributors: contributors.md
 
 markdown_extensions:
   - admonition
