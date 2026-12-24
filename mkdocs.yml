@@ -2,7 +2,7 @@ site_name: AWS Observability Accelerator for CDK
 docs_dir: "docs"
 exclude_docs: |
   /overrides/
-copyright: "Copyright &copy; Amazon 2022"
+copyright: "Copyright &copy; Amazon.com, Inc. or its affiliates."
 site_author: "AWS"
 site_url: "https://aws-observability.github.io/cdk-aws-observability-accelerator/"
 repo_name: GitHub
