@@ -20,6 +20,7 @@
             <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
           </div>
+          <p class="matching-note">Matched in your browser. <a href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant ↗</a></p>
         </form>
         <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
       </div>
@@ -37,7 +38,7 @@
   </section>
 
   <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
-    <div class="catalog-heading"><div><p class="eyebrow">Pattern catalog</p><h2 id="catalog-title" tabindex="-1">Explore the patterns</h2></div><a class="agent-link" href="{{ 'pattern-advisor/' | url }}">Use with an AI agent <span aria-hidden="true">↗</span></a></div>
+    <div class="catalog-heading"><div><p class="eyebrow">Pattern catalog</p><h2 id="catalog-title" tabindex="-1">Explore the patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse all guides <span aria-hidden="true">↗</span></a></div>
     <form id="catalog-filters" class="catalog-filters" hidden>
       {% for key, label, any in [('cluster','Cluster','All clusters'),('compute','Compute','All compute'),('destination','Telemetry','All destinations'),('accounts','Accounts','All accounts')] %}
       <div class="filter-field"><label for="filter-{{ key }}">{{ label }}</label><select id="filter-{{ key }}" name="{{ key }}"><option value="">{{ any }}</option>
