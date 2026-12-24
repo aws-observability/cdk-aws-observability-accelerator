@@ -3,6 +3,12 @@
 {% block extrahead %}
 
 <script>
+  (() => {
+    const published = new URL({{ config.site_url | tojson }});
+    if (location.origin !== published.origin || !location.pathname.startsWith(published.pathname)) {
+      document.documentElement.dataset.sitePreview = "";
+      return;
+    }
     (function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})(
       'cwr',
       '1244d427-de32-4423-b7fe-3d6903e95178',
@@ -19,6 +25,7 @@
         enableXRay: false
       }
     );
-  </script>
+  })();
+</script>
 
-  {% endblock %}
+{% endblock %}
