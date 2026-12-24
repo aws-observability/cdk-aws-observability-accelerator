@@ -4,7 +4,7 @@
 
 The following figure illustrates the architecture of the pattern we will be deploying for Multi-Account Multi-Region Mixed Observability (M3) Accelerator using both AWS native tooling such as: CloudWatch ContainerInsights, CloudWatch logs and Open source tooling such as AWS Distro for Open Telemetry (ADOT), Amazon Managed Service for Prometheus (AMP), Amazon Managed Grafana :
 
-![Architecture](../images/multi-acc-new-eks-mixed-observability-pattern-architecture-dark-v2.gif)
+[![Multi-account EKS observability architecture](../images/architecture-dark-preview.webp)](../images/multi-acc-new-eks-mixed-observability-pattern-architecture-dark-v2.gif)
 
 ## Objective
 
@@ -65,7 +65,7 @@ cd cdk-aws-observability-accelerator
 >
 > Here is a sample usage of this document using RUNME:
 
-![runme-sample](../images/multi-acc-new-eks-mixed-observability-pattern-runme-v2.gif)
+[![Running the multi-account example in Runme](../images/runme-preview.webp)](../images/multi-acc-new-eks-mixed-observability-pattern-runme-v2.gif)
 
 ---
 
