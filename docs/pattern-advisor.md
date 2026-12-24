@@ -19,14 +19,40 @@ The server identifies itself as `eks-observability-patterns`. It returns pattern
 
 ## Connect a local MCP client
 
-Clone the accelerator on the machine that will start the server. Use the Node.js version in `.nvmrc`. From the repository root, install the adapter and print the absolute path for the clients below.
+### Install the pattern advisor
+
+On the computer that runs your assistant, open a terminal with Git and Node.js 24 available. For Kiro Crew, use a terminal on the Crew gateway host. Clone the repository and enter the checkout.
 
 ```bash
-npm ci --prefix tools/pattern-advisor
-node -p "require('node:path').resolve('tools/pattern-advisor/server.mjs')"
+git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-[Claude Code](#claude-code) · [Codex](#codex) · [Kiro](#kiro) · [Kiro Crew](#kiro-crew)
+<!-- advisor-preview-checkout -->
+
+If you use nvm, these commands install and select the Node.js version in `.nvmrc`. You can also install Node.js 24 using the official installer. [Node.js downloads](https://nodejs.org/en/download/)
+
+```bash
+nvm install
+nvm use
+```
+
+The official Linux x64 Node.js 24 binary requires glibc 2.28 or later. On an older host, run the client and advisor together in a supported development environment. [Node.js platform support](https://github.com/nodejs/node/blob/v24.x/BUILDING.md#platform-list)
+
+From the checkout, install the advisor's locked dependencies and run its connection test. The test opens a real MCP connection and asks for a pattern.
+
+```bash
+node --version
+npm ci --prefix tools/pattern-advisor
+npm test --prefix tools/pattern-advisor
+```
+
+For clients that ask for an executable and arguments, print the absolute paths on this machine. Use the first output as the command and the second as its single argument.
+
+```bash
+node -p "process.execPath"
+node -p "require('node:path').resolve('tools/pattern-advisor/server.mjs')"
+```
 
 ### Claude Code
 
