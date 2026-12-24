@@ -7,6 +7,13 @@ from mkdocs.exceptions import PluginError
 from PIL import Image
 
 
+SIGNAL_PREVIEWS = {
+    "metrics.md": ("patterns/images/automode-nodes.png", "Auto Mode nodes in Grafana"),
+    "logs.md": ("patterns/images/mixed-log-results.png", "Workload events in Logs Insights"),
+    "tracing.md": ("patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-xray.png", "X-Ray in Grafana"),
+}
+
+
 def load_patterns(config):
     return json.loads((Path(config.docs_dir) / "patterns.json").read_text())["patterns"]
 
@@ -42,6 +49,9 @@ def on_page_context(context, page, config, nav):
     if heading:
         context["article_heading"] = heading.group()
         context["article_body"] = page.content[:heading.start()] + page.content[heading.end():]
+    if preview := SIGNAL_PREVIEWS.get(page.file.src_uri):
+        image, caption = preview
+        context["signal_preview"] = dict(image=image, caption=caption, thumbnail=thumbnail_path(image).as_posix())
     pattern = next((item for item in patterns if item["guide"] == page.url), None)
     context["guide_pattern"] = pattern
     if pattern:
@@ -78,7 +88,7 @@ def on_post_build(config):
     if len(ids) != len(set(ids)) or set(ids) != entrypoints:
         raise PluginError("patterns.json must describe every bin/*.ts entry point exactly once")
 
-    sources = {}
+    sources = {site / thumbnail_path(image): docs / image for image, _ in SIGNAL_PREVIEWS.values()}
     for pattern in patterns:
         guide = site / pattern["guide"] / "index.html"
         if not guide.is_file():
