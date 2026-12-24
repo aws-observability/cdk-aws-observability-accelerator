@@ -1,0 +1,119 @@
+// Shared by the static website and the local MCP server.
+const vocabulary = {
+  cluster: {
+    New: /\b(new|greenfield|from scratch|creat(?:e|ing) (?:an? )?(?:eks )?cluster)\b/i,
+    Existing: /\b(existing|import(?:ed)?|already (?:have|run|running|operate)|current cluster|my cluster|our cluster)\b/i,
+  },
+  compute: {
+    "Auto Mode": /\bauto[- ]?mode\b/i,
+    Fargate: /\b(fargate|serverless)\b/i,
+    "NVIDIA GPU": /\b(nvidia|gpu|gpus|dcgm)\b/i,
+    Inferentia: /\b(inferentia|inf[12]|neuron)\b/i,
+    Graviton: /\b(graviton|arm64|arm-based|arm)\b/i,
+    EC2: /\b(ec2|managed node groups?|worker nodes?)\b/i,
+  },
+  destination: {
+    CloudWatch: /\b(cloud\s?watch|aws[- ]native|container insights)\b/i,
+    "AMP + Grafana": /\b(amp|prometheus|grafana|open[- ]source|oss)\b/i,
+    "ADOT + CloudWatch": /\b(mixed|hybrid telemetry|adot (?:to|with) cloudwatch|opentelemetry (?:to|with) cloudwatch)\b/i,
+    "Kubecost + AMP": /\b(kubecost|cost monitoring|cost allocation|costs?|spend)\b/i,
+    "Cluster only": /\b(cluster only|bare cluster|cluster foundation|without observability|no add[- ]?ons)\b/i,
+  },
+  accounts: {
+    Multiple: /\b(multi(?:ple)?[- ]accounts?|cross[- ]account|multi[- ]region|several accounts)\b/i,
+    Single: /\b(single[- ]account|one account)\b/i,
+  },
+};
+
+const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|trainium|trn[123]|cloudwatch omni|omni|network flow monitor|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
+const generic = /\b(eks|kubernetes|cluster|metrics|logs|traces|monitoring|observability|pattern)\b/i;
+
+export const dimensions = {
+  cluster: "cluster", compute: "compute", destination: "destination", accounts: "accounts",
+};
+
+export function choices(patterns, key) {
+  return [...new Set(patterns.map(pattern => pattern[key]))].sort();
+}
+
+function isNegated(text, match) {
+  return /\b(?:not|without|avoid(?:ing)?|exclude|no|don't (?:want|need|use))\s+(?:(?:a|an|any|using|the)\s+)?$/i.test(text.slice(0, match.index));
+}
+
+function accepts(pattern, key, value) {
+  if (key === "compute" && value === "EC2" && pattern.compute === "Existing nodes") return true;
+  return pattern[key] === value;
+}
+
+function parse(text) {
+  const include = {};
+  const exclude = {};
+  for (const [key, options] of Object.entries(vocabulary)) {
+    include[key] = [];
+    exclude[key] = [];
+    for (const [value, phrase] of Object.entries(options)) {
+      const match = phrase.exec(text);
+      if (match) (isNegated(text, match) ? exclude : include)[key].push(value);
+    }
+  }
+  const destinations = include.destination;
+  if (destinations.includes("Kubecost + AMP")) include.destination = ["Kubecost + AMP"];
+  else if (destinations.includes("ADOT + CloudWatch")) include.destination = ["ADOT + CloudWatch"];
+  else if (include.accounts.includes("Multiple") && destinations.length) {
+    include.destination = destinations.map(v => ["CloudWatch", "AMP + Grafana"].includes(v) ? "AMP + CloudWatch" : v);
+  }
+  if (include.compute.length > 1) include.compute = include.compute.filter(v => v !== "EC2");
+  return { include, exclude };
+}
+
+const questions = {
+  cluster: "Are you creating a new cluster or using an existing one?",
+  destination: "Where do you want to explore your telemetry?",
+  compute: "Which compute option does your workload use?",
+  accounts: "Does your setup span multiple AWS accounts?",
+};
+
+export function recommend(patterns, request = "", filters = {}) {
+  const text = request.trim();
+  const exact = patterns.find(pattern => pattern.id === text);
+  const { include, exclude } = parse(exact ? "" : text);
+  if (!exact && /^(?:single-new-eks-|existing-eks-|multi-acc-new-eks-)\S+$/.test(text)) {
+    return { status: "unsupported", message: "That pattern ID is not in the released catalog.", matches: [] };
+  }
+  const unsupportedTerm = unsupported.exec(text);
+  if (!exact && unsupportedTerm && !isNegated(text, unsupportedTerm)) {
+    return { status: "unsupported", message: "The released catalog has no qualified pattern for “" + unsupportedTerm[0] + "”.", matches: [] };
+  }
+  const understood = Object.values(include).some(v => v.length) || Object.values(exclude).some(v => v.length);
+  if (text && !exact && !understood && !generic.test(text)) {
+    return { status: "unrecognized", message: "I couldn’t identify an EKS setup in that description. Choose a filter or describe your cluster and telemetry destination.", matches: [] };
+  }
+  const matches = (exact ? [exact] : patterns).filter(pattern => Object.keys(dimensions).every(key => {
+    if (filters[key] && !accepts(pattern, key, filters[key])) return false;
+    const positive = include[key];
+    return (!positive.length || positive.some(value => accepts(pattern, key, value))) &&
+      !exclude[key].some(value => accepts(pattern, key, value));
+  }));
+  if (!matches.length) {
+    return { status: "unsupported", message: "No released pattern matches this combination. Change a requirement or browse the full catalog.", matches };
+  }
+  if (matches.length === 1) return { status: "match", message: "One pattern fits your setup.", matches };
+  for (const dimension of Object.keys(questions)) {
+    const options = choices(matches, dimension);
+    if (options.length > 1) return { status: "clarify", message: questions[dimension], dimension, options, matches };
+  }
+  return { status: "compare", message: "Compare the matching guides to choose a pattern.", matches };
+}
+
+export function patternPlan(pattern, baseUrl) {
+  const guide = new URL(pattern.guide, baseUrl).href;
+  const base = "make pattern " + pattern.id;
+  const stack = pattern.stack ? " " + pattern.stack : "";
+  return {
+    id: pattern.id, title: pattern.title, description: pattern.description,
+    cluster: pattern.cluster, compute: pattern.compute, destination: pattern.destination, accounts: pattern.accounts,
+    prerequisites: pattern.prerequisites, cost: pattern.cost, ownership: pattern.ownership,
+    guide, validation: guide + "#" + pattern.validation, teardown: guide + "#" + pattern.teardown,
+    commands: { synth: base + " synth" + stack, verify: pattern.verifyCommand, destroy: base + " destroy" + stack },
+  };
+}
