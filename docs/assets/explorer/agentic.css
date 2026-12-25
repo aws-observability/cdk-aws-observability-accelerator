@@ -23,7 +23,7 @@
 .span-tree { min-width: 0; padding: clamp(14px, 1.6vw, 22px); border: 1px solid #42615c; border-radius: 12px; background: #112c2e; }
 .span-tree-head { display: flex; align-items: center; gap: 9px; font: 12px var(--mono); color: #c0d6cf; }
 .span-tree-head strong { color: #edfff7; font-weight: 600; }
-.span-tree-head > span:last-child { margin-left: auto; color: #a0efc6; }
+.span-tree-head > span:last-child { margin-left: auto; color: #a0efc6; white-space: nowrap; }
 .span-tree-note { margin: 8px 0 12px; color: #b5c9c2; font-size: 12px; }
 .explorer .span-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .span-row {
@@ -41,7 +41,7 @@
 .span-name code { color: #f6fffb; font: 600 12px/1.35 var(--mono); overflow-wrap: anywhere; background: none; padding: 0; }
 .span-name small { color: #b5c9c2; font-size: 11px; }
 .span-kind { flex: none; padding: 0 5px; border: 1px solid var(--signal); border-radius: 4px; color: var(--signal); font: 10px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
-.span-time { color: var(--signal); font: 11px/1.6 var(--mono); text-align: end; }
+.span-time { color: var(--signal); font: 11px/1.6 var(--mono); text-align: end; white-space: nowrap; }
 .span-bar { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 3px; background: #abcfc114; }
 .span-bar i {
   position: absolute; top: 0; bottom: 0; left: var(--start); width: max(var(--width), 3px); border-radius: 3px;
@@ -105,6 +105,8 @@
 @media (max-width: 720px) {
   .agentic-heading { align-items: start; flex-direction: column; gap: 13px; }
   .agentic-paths { grid-template-columns: 1fr; }
+  .more-title { flex-basis: 100%; }
+  .span-row { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 375px) {
   .agentic-section .explorer-wrap { padding-inline: 12px; }
