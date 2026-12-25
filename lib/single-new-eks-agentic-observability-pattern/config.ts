@@ -21,7 +21,10 @@ export interface LangfuseOptions {
     readonly mode: LangfuseMode;
     /** Base URL of an external Langfuse deployment (https). Ignored when self-hosted. */
     readonly baseUrl?: string;
-    /** AWS Secrets Manager secret holding `{"publicKey": "pk-lf-...", "secretKey": "sk-lf-..."}`. */
+    /**
+     * AWS Secrets Manager secret holding `{"publicKey": "pk-lf-...", "secretKey": "sk-lf-..."}`.
+     * Required when external; a self-hosted stack defaults to `<stack name>/langfuse-api-keys`.
+     */
     readonly secretName: string;
 }
 
@@ -42,7 +45,6 @@ export const AGENT_NAMESPACE = 'agents';
 export const GATEWAY_NAMESPACE = 'llm-gateway';
 export const LANGFUSE_NAMESPACE = 'langfuse';
 export const DEFAULT_BEDROCK_MODEL_ID = 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
-export const DEFAULT_LANGFUSE_SECRET_NAME = 'coa/agentic-observability/langfuse-api-keys';
 
 export const defaultAgentObservabilityOptions: AgentObservabilityOptions = {
     modelMode: 'fixture',
@@ -51,7 +53,7 @@ export const defaultAgentObservabilityOptions: AgentObservabilityOptions = {
     environment: 'dev',
     agentReplicas: 1,
     bedrock: { modelId: DEFAULT_BEDROCK_MODEL_ID, maxTokens: 256 },
-    langfuse: { mode: 'self-hosted', secretName: DEFAULT_LANGFUSE_SECRET_NAME }
+    langfuse: { mode: 'self-hosted', secretName: '' }
 };
 
 function oneOf<T extends string>(key: string, value: unknown, allowed: readonly T[]): T {
@@ -68,8 +70,11 @@ function boundedInteger(key: string, value: unknown, min: number, max: number): 
     return value;
 }
 
-/** Read and validate `agentObservability` from CDK context, filling in the documented defaults. */
-export function agentObservabilityOptions(scope: Construct): AgentObservabilityOptions {
+/**
+ * Read and validate `agentObservability` from CDK context, filling in the documented defaults.
+ * `stackName` names the generated Langfuse secret so several stacks can share an account.
+ */
+export function agentObservabilityOptions(scope: Construct, stackName = 'agentic-observability'): AgentObservabilityOptions {
     const raw = utils.valueFromContext(scope, 'agentObservability', {}) ?? {};
     // `-c agentObservability='{...}'` arrives as a JSON string; cdk.json supplies an object.
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -93,7 +98,7 @@ export function agentObservabilityOptions(scope: Construct): AgentObservabilityO
         langfuse: {
             mode: oneOf('langfuse.mode', langfuse.mode, ['self-hosted', 'external'] as const),
             baseUrl: langfuse.baseUrl,
-            secretName: String(langfuse.secretName)
+            secretName: String(langfuse.secretName || `${stackName}/langfuse-api-keys`)
         }
     };
     if (!/^[a-z0-9.-]+\.[a-z0-9.:_-]+$/i.test(options.bedrock.modelId)) {
@@ -101,6 +106,9 @@ export function agentObservabilityOptions(scope: Construct): AgentObservabilityO
     }
     if (options.langfuse.mode === 'external' && !/^https:\/\/[^/]+/.test(options.langfuse.baseUrl ?? '')) {
         throw new Error('agentObservability.langfuse.baseUrl must be an https:// URL when langfuse.mode is external.');
+    }
+    if (options.langfuse.mode === 'external' && !langfuse.secretName) {
+        throw new Error('agentObservability.langfuse.secretName must name the Secrets Manager secret of the external Langfuse project.');
     }
     return options;
 }
