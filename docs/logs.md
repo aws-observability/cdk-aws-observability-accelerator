@@ -52,3 +52,7 @@ Graph the number of matching events per five minutes. Narrow the log groups and 
 filter @message like /checkout/
 | stats count(*) as events by bin(5m)
 ```
+
+## Investigate an AI workload
+
+For a model server you operate, use its application logs to place queueing, inference and errors on the same timeline as pod events. For an agent on AgentCore, use the session identifier and the time window to find related Runtime logs and tool spans. A timestamp alone does not establish which tool call failed. [Self-managed AI](self-managed-ai.md) · [Standalone AgentCore](agentcore.md)
