@@ -32,3 +32,19 @@ def test_responses_and_streams_are_identical_across_runs():
     usage = json.loads(first[-2][len("data: "):])["usage"]
     assert usage == fixture_model.completion_body(request)["usage"]
     assert usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"]
+
+
+def test_the_http_api_matches_the_chat_completions_shape():
+    from fastapi.testclient import TestClient
+
+    client = TestClient(fixture_model.app)
+    body = client.post("/v1/chat/completions", json={"model": "m", "messages": QUESTION}).json()
+    assert body["object"] == "chat.completion" and body["choices"][0]["finish_reason"] == "tool_calls"
+    stream = client.post("/v1/chat/completions", json={"model": "m", "messages": QUESTION, "stream": True})
+    assert stream.headers["content-type"].startswith("text/event-stream")
+    assert client.get("/healthz").json() == {"status": "ok"}
+
+
+def test_unknown_questions_fall_back_to_a_fixed_topic():
+    assert runbook.choose_topic("hello") == runbook.DEFAULT_TOPIC
+    assert runbook.lookup("nope").startswith("Unknown topic")
