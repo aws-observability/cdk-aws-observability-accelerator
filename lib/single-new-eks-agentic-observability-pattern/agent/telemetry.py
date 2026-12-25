@@ -59,3 +59,14 @@ def _truthy(value: str | None) -> bool:
 def capture_content_enabled(env: Mapping[str, str] = os.environ) -> bool:
     """Prompt and response bodies are recorded only when CAPTURE_CONTENT is true."""
     return _truthy(env.get("CAPTURE_CONTENT"))
+
+
+def build_resource(env: Mapping[str, str] = os.environ) -> Resource:
+    """Resource attributes every destination receives."""
+    return Resource.create(
+        {
+            "service.name": env.get("OTEL_SERVICE_NAME") or DEFAULT_SERVICE_NAME,
+            "service.namespace": env.get("SERVICE_NAMESPACE", "agents"),
+            "deployment.environment.name": env.get("DEPLOYMENT_ENVIRONMENT") or DEFAULT_ENVIRONMENT,
+        }
+    )
