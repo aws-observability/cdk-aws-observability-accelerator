@@ -101,6 +101,9 @@ export function cloudWatchAgentEnv(destination: ResolvedCloudWatchDestination, r
             `service.name=${destination.serviceName}`,
             `deployment.environment.name=${destination.environmentName}`,
             `aws.log.group.names=${destination.logGroupName}`,
+            // Kubernetes expands $(POD_NAME) from the downward-API variable defined earlier in the
+            // container env, so every span records the replica that served the turn.
+            'k8s.pod.name=$(POD_NAME)',
         ].join(','),
         OTEL_EXPORTER_OTLP_TRACES_HEADERS: `x-aws-log-group=${destination.logGroupName},x-aws-log-stream=${destination.logStreamName}`,
         OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
