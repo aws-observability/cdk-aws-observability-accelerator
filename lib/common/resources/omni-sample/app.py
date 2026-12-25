@@ -32,3 +32,17 @@ requests_handled = metrics.get_meter("omni-sample").create_counter(
 )
 
 
+def respond(start_response, status, payload):
+    body = json.dumps(payload).encode()
+    start_response(status, [("Content-Type", "application/json"), ("Content-Length", str(len(body)))])
+    return [body]
+
+
+def backend(environ, start_response):
+    if environ.get("PATH_INFO") != "/api/item":
+        return respond(start_response, "404 Not Found", {"error": "not found"})
+    requests_handled.add(1, {"sample.route": "/api/item"})
+    log.info("backend served item widget")
+    return respond(start_response, "200 OK", {"item": "widget", "served_by": os.environ.get("HOSTNAME", "")})
+
+
