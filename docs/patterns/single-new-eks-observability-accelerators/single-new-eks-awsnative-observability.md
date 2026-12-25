@@ -114,6 +114,12 @@ To see which workloads exchange traffic, with bytes transferred, TCP retransmiss
 enable CloudWatch Network Flow Monitor with the `networkFlowMonitor` context option. It is off by default. See
 [Pod-to-pod network observability with CloudWatch Network Flow Monitor](single-new-eks-awsnative-network-flow-monitor.md).
 
+## Onboard a service into CloudWatch Omni (optional)
+
+To see one namespace of this cluster in an existing Amazon CloudWatch Omni space, with its service map, dependency,
+metrics, logs and matching traces, follow [Onboard an EKS service into an existing CloudWatch Omni space](./single-new-eks-awsnative-omni-onboarding.md).
+It is off by default and enabled with the `omniOnboarding` context option.
+
 ## Viewing Logs
 
 Refer to "Using CloudWatch Logs Insights to Query Logs in [Logging](../../logs.md).

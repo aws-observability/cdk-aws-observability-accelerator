@@ -61,6 +61,11 @@
     "networkFlowMonitor": {
       "enabled": false
     },
+    "omniOnboarding": {
+      "enabled": false,
+      "namespace": "omni-sample",
+      "environmentName": "omni-sample"
+    },
     "existing.cluster.name": "single-new-eks-observability-accelerator",
     "existing.kubectl.rolename": "YOUR_KUBECTL_ROLE"
   }

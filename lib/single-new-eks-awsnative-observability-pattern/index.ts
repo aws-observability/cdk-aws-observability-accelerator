@@ -4,6 +4,7 @@ import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import { NetworkFlowMonitorAddOn, networkFlowMonitorOptions } from '../common/network-flow-monitor-addon';
+import { omniOnboardingAddOns } from '../common/omni-sample-app-addon';
 
 export default class SingleNewEksClusterAWSNativeobservabilityPattern {
     constructor(scope: Construct, id: string) {
@@ -25,11 +26,16 @@ export default class SingleNewEksClusterAWSNativeobservabilityPattern {
             );
         }
 
-        ObservabilityBuilder.builder()
+        // The Container Insights mode is applied first so opt-in Omni onboarding can layer its settings on top.
+        const builder = ObservabilityBuilder.builder()
+            .withCloudWatchInsightsProps(cloudWatchInsightsProps(scope));
+        // Opt-in Omni onboarding configures the CloudWatch add-on before the native add-ons are created.
+        addOns.push(...omniOnboardingAddOns(scope, builder, account, region));
+
+        builder
             .account(account)
             .region(region)
             .version(kubernetesVersion(scope))
-            .withCloudWatchInsightsProps(cloudWatchInsightsProps(scope))
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
