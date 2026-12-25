@@ -11,10 +11,11 @@ the gateway's spans join the agent's trace.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import socket
-import uuid
+import time
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
@@ -29,6 +30,7 @@ from strands import Agent, tool  # noqa: E402
 from strands.models.openai import OpenAIModel  # noqa: E402
 
 import runbook  # noqa: E402
+import sessions  # noqa: E402
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("agent")
@@ -129,14 +131,23 @@ def healthz() -> dict[str, str]:
 
 @app.post("/invoke", response_model=InvokeResponse)
 def invoke(request: InvokeRequest) -> InvokeResponse:
-    session_id = request.session_id or str(uuid.uuid4())
-    agent = build_agent(session_id)
+    # A null session_id starts a new conversation; any replica can serve a later turn
+    # because the client sends the same opaque ID back.
     try:
-        result = agent(request.prompt)
-    except Exception as error:  # the trace keeps the details; the caller gets a generic error
-        logger.exception("agent invocation failed")
-        raise HTTPException(status_code=502, detail=f"agent invocation failed: {type(error).__name__}") from error
+        session_id, is_new = sessions.resolve_session_id(request.session_id)
+    except sessions.InvalidSessionId as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    started = time.perf_counter()
+    with sessions.turn(session_id):
+        agent = build_agent(session_id)
+        try:
+            result = agent(request.prompt)
+        except Exception as error:  # the trace keeps the details; the caller gets a generic error
+            logger.exception("agent invocation failed")
+            raise HTTPException(status_code=502, detail=f"agent invocation failed: {type(error).__name__}") from error
     span = agent.trace_span
     trace_id = format(span.get_span_context().trace_id, "032x") if span is not None else ""
+    logger.info(json.dumps(sessions.turn_log_record(
+        session_id, trace_id, POD_NAME, is_new, (time.perf_counter() - started) * 1000)))
     return InvokeResponse(answer=str(result).strip(), trace_id=trace_id, session_id=session_id, pod=POD_NAME)
 
