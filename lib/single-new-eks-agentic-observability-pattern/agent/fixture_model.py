@@ -22,3 +22,15 @@ FIXTURE_MODEL = "fixture-model"
 CREATED = 1_767_225_600  # fixed timestamp keeps responses byte-for-byte stable
 
 app = FastAPI(title="Fixture model", version="1.0.0")
+
+
+def _text(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(part.get("text", "") for part in content if isinstance(part, dict))
+    return ""
+
+
+def _count_words(messages: list[dict[str, Any]]) -> int:
+    return sum(len(_text(message.get("content")).split()) for message in messages)
