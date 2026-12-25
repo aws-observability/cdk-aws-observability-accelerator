@@ -9,11 +9,7 @@ description: Give Claude Code, Codex, Kiro, or a Kiro Crew worker the same EKS p
 
 The website matches descriptions against the pattern catalog in your browser. In an assistant session, your client sends the conversation and tool results to its configured model. The client starts a small Node.js MCP server over standard input and output on the machine running the client or Crew worker.
 
-<ol class="advisor-flow" aria-label="How an assistant gets EKS pattern context">
-  <li><strong>Your assistant</strong><span>Requests matching patterns</span></li>
-  <li><strong>Local MCP server</strong><span>Reads the checkout's catalog</span></li>
-  <li><strong>Your conversation</strong><span>Receives the guide and dashboard links</span></li>
-</ol>
+![How an assistant gets EKS pattern context](images/architecture/assistant-workflow.svg)
 
 The server identifies itself as `eks-observability-patterns`. It returns pattern metadata and commands as text. Pattern discovery requires Node.js and the catalog in your checkout. AWS credentials are only needed later for operations such as deploying a stack.
 
