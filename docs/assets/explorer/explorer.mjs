@@ -86,6 +86,18 @@ function update() {
   }
   const context = !active ? "Example from the catalog" : count > 1 ? "One matching example" : "Your pattern preview";
   showPreview(result.matches[0], context);
+  showFeature(active ? result.features?.[0] : undefined);
+}
+
+// Requests such as "pod-to-pod network traffic" match an opt-in feature of a pattern.
+function showFeature(feature) {
+  const callout = get("preview-feature");
+  callout.hidden = !feature;
+  if (!feature) return;
+  const link = get("preview-feature-link");
+  link.href = catalogUrl(feature.guide, base, "patterns/").href;
+  link.firstChild.textContent = feature.title + " ";
+  get("preview-feature-summary").textContent = feature.summary;
 }
 
 function showResults() {
