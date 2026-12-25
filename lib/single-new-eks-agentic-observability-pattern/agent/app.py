@@ -48,3 +48,13 @@ if MODEL_MODE not in DEFAULT_MODEL_IDS:
 MODEL_ID = os.getenv("MODEL_ID") or DEFAULT_MODEL_IDS[MODEL_MODE]
 MAX_TOKENS = int(os.getenv("MODEL_MAX_TOKENS", "256"))
 POD_NAME = os.getenv("POD_NAME") or socket.gethostname()
+
+
+@tool
+def lookup_eks_runbook(topic: str) -> str:
+    """Look up the read-only EKS runbook entry for a topic.
+
+    Args:
+        topic: One of pod-crashloop, image-pull, pending-pod or dns.
+    """
+    return runbook.lookup(topic)
