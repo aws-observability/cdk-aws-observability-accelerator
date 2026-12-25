@@ -24,3 +24,17 @@ export interface NetworkFlowMonitorOptions {
     /** Monitor name. Defaults to `<cluster name>-monitor`. */
     readonly monitorName?: string;
 }
+
+/**
+ * Reads the `networkFlowMonitor` context object from cdk.json, or the JSON string passed with
+ * `-c networkFlowMonitor='{"enabled":true}'`.
+ */
+export function networkFlowMonitorOptions(scope: Construct): NetworkFlowMonitorOptions {
+    const value = scope.node.tryGetContext('networkFlowMonitor');
+    if (value === undefined || value === null) return { enabled: false };
+    const options = typeof value === 'string' ? JSON.parse(value) : value;
+    if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+        throw new Error('Set networkFlowMonitor to an object, for example {"enabled": true}.');
+    }
+    return { ...options, enabled: options.enabled === true || options.enabled === 'true' };
+}
