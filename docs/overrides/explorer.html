@@ -8,7 +8,7 @@
       <div class="hero-intro">
         <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> Amazon EKS <span aria-hidden="true">/</span> Pattern explorer</p>
         <h1 id="eks-observability-pattern-explorer" tabindex="-1">Find your<br><em>observability</em> pattern.</h1>
-        <p class="hero-description">Describe your EKS setup. Preview the dashboard and get the CDK pattern that fits.</p>
+        <p class="hero-description">Describe your EKS setup. Preview its dashboard, then take the matching CDK pattern into your AI assistant.</p>
         <form class="intent-form" id="intent-form" hidden>
           <label for="pattern-intent">Describe your setup</label>
           <div class="intent-box">
@@ -23,7 +23,7 @@
           <p class="matching-note">Matched in your browser. <a href="#signals">Explore the signals ↓</a></p>
         </form>
         <div class="hero-assistants">
-          <a class="assistant-guide-link" href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant <span aria-hidden="true">↗</span></a>
+          <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
           {% with assistant_label="Assistant shortcuts" %}{% include "partials/assistant-links.html" %}{% endwith %}
         </div>
         <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
@@ -68,8 +68,8 @@
   </section>
   <aside class="assistant-band" aria-labelledby="assistant-title">
     <div class="explorer-wrap assistant-layout">
-      <div><h2 id="assistant-title">Take a pattern into your assistant.</h2>
-        <p>Ask about prerequisites, dashboards and validation using the same catalog.</p></div>
+      <div><h2 id="assistant-title">Try an agentic walkthrough.</h2>
+        <p>Copy a prompt from a guide. Your assistant uses the local pattern advisor to find prerequisites, explain dashboard choices and plan verification.</p></div>
       {% with assistant_label="Assistant setup" %}{% include "partials/assistant-links.html" %}{% endwith %}
     </div>
   </aside>
@@ -77,7 +77,7 @@
     <div class="dialog-header"><p class="eyebrow">Pattern details</p><button type="button" data-close aria-label="Close pattern details">×</button></div>
     <h2 id="plan-title"></h2><p id="plan-description"></p><div class="plan-meta"><p class="plan-traits" id="plan-traits"></p><button type="button" id="plan-preview" hidden>See dashboard ↗</button></div>
     <dl id="plan-facts"></dl><div id="plan-commands"></div>
-    <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a></div>
+    <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a><a id="plan-assistant">Ask about this pattern ↗</a></div>
   </dialog>
   <dialog id="preview-dialog" class="explorer-dialog lightbox" aria-labelledby="lightbox-title">
     <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">

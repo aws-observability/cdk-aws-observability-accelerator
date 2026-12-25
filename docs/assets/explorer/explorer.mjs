@@ -35,7 +35,16 @@ function showPreview(pattern, context) {
   if (get("preview-context").textContent !== context) get("preview-context").textContent = context;
   root.dataset.destination = pattern?.destination || "";
   get("preview-guide").hidden = !pattern;
-  if (pattern) get("preview-guide").href = catalogUrl(pattern.guide, base, "patterns/").href;
+  const handoff = get("preview-assistant");
+  if (pattern) {
+    const guide = catalogUrl(pattern.guide, base, "patterns/");
+    get("preview-guide").href = guide.href;
+    guide.hash = "assistant-workflow";
+    handoff.href = guide.href;
+  } else {
+    handoff.href = new URL("pattern-advisor/#try-a-pattern-lookup", base).href;
+  }
+  handoff.firstElementChild.textContent = pattern ? "Ask about this pattern" : "Ask an AI assistant";
 }
 
 function update() {
@@ -131,6 +140,7 @@ function openPlan(pattern) {
   get("plan-guide").href = plan.guide;
   get("plan-validation").href = plan.validation;
   get("plan-teardown").href = plan.teardown;
+  get("plan-assistant").href = plan.guide + "#assistant-workflow";
   planDialog.showModal();
 }
 
