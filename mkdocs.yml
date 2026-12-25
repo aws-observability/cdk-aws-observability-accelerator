@@ -81,6 +81,8 @@ nav:
       - ADOT container logs: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
       - Cost monitoring: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
       - Inferentia and Neuron: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+      - AI agents with Langfuse: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+      - Agent sessions in CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
     - Cluster foundation: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
   - Signal guides:
     - Metrics: metrics.md
