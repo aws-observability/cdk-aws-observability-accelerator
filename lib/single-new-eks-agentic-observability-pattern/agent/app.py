@@ -1,0 +1,50 @@
+"""Sample Strands agent served over HTTP for the agentic observability patterns.
+
+``POST /invoke`` runs one agent turn: the model asks for the read-only
+``lookup_eks_runbook`` tool, then answers from its result. Every model call goes to an
+OpenAI-compatible gateway (Bifrost) with the W3C ``traceparent`` of the active span, so
+the gateway's spans join the agent's trace.
+
+``MODEL_MODE=fixture`` (default) asks the gateway for the deterministic fixture model;
+``MODEL_MODE=bifrost`` asks for an Amazon Bedrock model with a bounded ``max_tokens``.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import socket
+import uuid
+from contextlib import asynccontextmanager
+from typing import Any, AsyncIterator
+
+import telemetry
+
+telemetry.configure()
+
+import httpx2  # noqa: E402  (telemetry must be configured before Strands is imported)
+from fastapi import FastAPI, HTTPException  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+from strands import Agent, tool  # noqa: E402
+from strands.models.openai import OpenAIModel  # noqa: E402
+
+import runbook  # noqa: E402
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+logger = logging.getLogger("agent")
+
+AGENT_NAME = os.getenv("AGENT_NAME", "eks-sample-agent")
+MODEL_MODE = os.getenv("MODEL_MODE", "fixture").strip().lower()
+GATEWAY_URL = os.getenv("MODEL_GATEWAY_URL", "http://bifrost.llm-gateway.svc.cluster.local:8080").rstrip("/")
+DEFAULT_MODEL_IDS = {"fixture": "openai/fixture-model", "bifrost": "bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0"}
+SYSTEM_PROMPT = (
+    "You are a read-only Amazon EKS troubleshooting assistant. Always call lookup_eks_runbook once "
+    "with the most relevant topic, then answer in at most three sentences using only its result."
+)
+
+if MODEL_MODE not in DEFAULT_MODEL_IDS:
+    raise ValueError(f"MODEL_MODE must be one of {sorted(DEFAULT_MODEL_IDS)}, got {MODEL_MODE!r}")
+
+MODEL_ID = os.getenv("MODEL_ID") or DEFAULT_MODEL_IDS[MODEL_MODE]
+MAX_TOKENS = int(os.getenv("MODEL_MAX_TOKENS", "256"))
+POD_NAME = os.getenv("POD_NAME") or socket.gethostname()
