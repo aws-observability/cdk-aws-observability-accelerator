@@ -217,6 +217,30 @@ def check(browser, url, screenshots):
     page.goto(url)
     expect(page.locator(".pattern-card:visible")).to_have_count(16)
     expect(page.get_by_text("Browse the 16 patterns")).to_be_visible()
+    direct_map = page.locator("#preview-map")
+    expect(direct_map).to_have_attribute("href", re.compile(r"patterns/.+/#architecture$"))
+    launch = page.get_by_role("navigation", name="Choose a starting point")
+    for name, path in (("Launch a pattern", "patterns/"), ("Explore signals", "#signals"),
+                       ("Use an AI assistant", "pattern-advisor/"), ("Set up CDK", "getting-started/")):
+        link = launch.get_by_role("link", name=re.compile(name))
+        expect(link).to_be_visible()
+        assert link.evaluate("a => a.href") == url + path
+    native = page.locator(".map-example-native")
+    opened = page.locator(".map-example-open")
+    expect(native).to_be_visible()
+    expect(opened).to_be_hidden()
+    page.locator("label[for='map-choice-open']").click()
+    expect(native).to_be_hidden()
+    expect(opened).to_be_visible()
+    page.locator("#map-choice-open").press("ArrowRight")
+    expect(native).to_be_visible()
+    expect(opened).to_be_visible()
+    if screenshots:
+        page.set_viewport_size({"width": 1440, "height": 960})
+        page.locator("#architecture").scroll_into_view_if_needed()
+        for drawing in page.locator(".map-comparison img").all():
+            drawing.evaluate("img => img.decode()")
+        page.screenshot(path=screenshots / "architecture-comparison.png")
     expect(page.locator(".signal-lane")).to_have_count(3)
     expect(page.get_by_role("button", name="Pause animation")).to_have_count(0)
     page.locator(".log-lane").click()
