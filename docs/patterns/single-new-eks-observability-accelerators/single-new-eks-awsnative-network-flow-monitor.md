@@ -206,3 +206,38 @@ aws networkflowmonitor list-scopes     # a supplied scope is still listed
 
 To turn the feature off without destroying the cluster, set `"enabled": false` and deploy again; the same
 resources are removed.
+
+## Optional follow-up: EKS-enriched VPC Flow Logs
+
+Network Flow Monitor keeps a rolling window of top flows. For **historical** queries per pod, VPC Flow Logs can add
+Amazon EKS metadata to each record (version 12 fields), for pods on EC2 instances (EKS Auto Mode, managed node
+groups and self-managed nodes) that use the Amazon VPC CNI plugin. This stack does **not** create a flow log; it
+is a manual follow-up and has not been verified by this accelerator.
+
+The fields include `eks-cluster-arn`, `eks-pod-namespace`, `eks-pod-name`, `eks-pod-uid`, `eks-node-name`,
+`eks-label-app-kubernetes-io-name` and `eks-label-1` to `eks-label-4`. For egress traffic they describe the pod
+whose address is in `pkt-srcaddr`; for ingress traffic, the pod in `pkt-dstaddr`. When the address is not a
+pod, the value is `-`. See [Flow log records](https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html).
+
+```bash
+VPC_ID=<the cluster VPC ID>
+aws logs create-log-group --log-group-name /coa/eks-flow-logs
+aws logs put-retention-policy --log-group-name /coa/eks-flow-logs --retention-in-days 7
+aws ec2 create-flow-logs --resource-type VPC --resource-ids $VPC_ID --traffic-type ALL \
+  --log-destination-type cloud-watch-logs --log-group-name /coa/eks-flow-logs \
+  --deliver-logs-permission-arn <IAM role that VPC Flow Logs can assume to write to CloudWatch Logs> \
+  --max-aggregation-interval 60 \
+  --log-format '${version} ${interface-id} ${pkt-srcaddr} ${pkt-dstaddr} ${dstport} ${protocol} ${bytes} ${action} ${flow-direction} ${eks-cluster-arn} ${eks-pod-namespace} ${eks-pod-name}'
+```
+
+- **Permissions.** The principal that creates the flow log needs `ec2:CreateFlowLogs` and `iam:PassRole` for the
+  delivery role, and permission to call `eks:ListClusters` to include the EKS fields. The delivery role needs
+  the CloudWatch Logs permissions described in
+  [Publish flow logs to CloudWatch Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-cwl.html).
+- **Known flow.** After running the traffic fixture, query the log group with CloudWatch Logs Insights and
+  filter on `nfm-traffic` and the `iperf3-` pod names; delivery to CloudWatch Logs typically takes about
+  5 minutes.
+- **Volume and cost.** A VPC-wide `ALL` flow log with a 1-minute aggregation interval records every flow on
+  every network interface. The EKS metadata costs nothing extra, but standard VPC Flow Logs delivery and
+  CloudWatch Logs ingestion and storage charges apply. Keep the retention short, or log only the node subnets.
+- **Cleanup.** Delete the flow log (`aws ec2 delete-flow-logs --flow-log-ids <id>`) and then the log group.
