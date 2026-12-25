@@ -25,6 +25,10 @@
   .md-header__source .md-source__facts { gap: .22rem; }
 }
 @media screen and (max-width: 30em) {
+  .md-header__title { margin-inline: .16rem; }
+  .md-header__topic:first-child { align-items: center; }
+  .md-header__topic:first-child .md-ellipsis { white-space: normal; text-wrap: balance; font-size: clamp(12px, 3.45vw, 15px); line-height: 1.06; }
+  .md-header__inner > .md-header__button, .md-header__option .md-header__button { margin-inline: .12rem; padding-inline: .35rem; }
   .md-header__source .md-source { position: relative; padding-inline: .16rem; }
   .md-header__source .repo-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .md-header__source .md-source__icon { position: absolute; inset-inline-start: .16rem; top: .3rem; width: .72rem; height: .72rem; }
