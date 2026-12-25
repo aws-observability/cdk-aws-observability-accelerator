@@ -190,3 +190,36 @@ describe('bounded Bedrock mode', () => {
             .toContain('arn:aws:bedrock:::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0');
     });
 });
+
+describe('bring your own Langfuse and disabled telemetry', () => {
+    test('an external Langfuse project is referenced by secret name and nothing is self-hosted', async () => {
+        const template = await synthesize({ langfuse: { mode: 'external', baseUrl: 'https://cloud.langfuse.com/', secretName: 'team-a/langfuse' } });
+        template.resourceCountIs('AWS::SecretsManager::Secret', 0);
+        template.resourcePropertiesCountIs('Custom::AWSCDK-EKS-HelmChart', { Chart: 'langfuse' }, 0);
+        const otel = chartValues(template, 'bifrost').bifrost.plugins.otel.config;
+        expect(otel.collector_url).toBe('https://cloud.langfuse.com/api/public/otel/v1/traces');
+        expect(otel.insecure).toBe(false);
+        const all = manifests(template);
+        expect(find(all, 'ExternalSecret', 'langfuse-api-keys').spec.data.map((d: any) => d.remoteRef.key)).toEqual(['team-a/langfuse', 'team-a/langfuse']);
+        expect(all.find(resource => resource.metadata?.name === 'langfuse-init')).toBeUndefined();
+    });
+
+    test('telemetryDestination none deploys the agent and gateway without exporters or secrets', async () => {
+        const template = await synthesize({ telemetryDestination: 'none' });
+        template.resourcePropertiesCountIs('Custom::AWSCDK-EKS-HelmChart', { Chart: 'external-secrets' }, 0);
+        expect(chartValues(template, 'bifrost').bifrost.plugins.otel).toEqual({ enabled: false });
+        const all = manifests(template);
+        expect(find(all, 'Namespace', 'agents')).toBeDefined();
+        const env = find(all, 'Deployment', 'eks-sample-agent').spec.template.spec.containers[0].env;
+        expect(env).toContainEqual({ name: 'TELEMETRY_DESTINATION', value: 'none' });
+        expect(env.find((item: any) => item.name.startsWith('LANGFUSE_'))).toBeUndefined();
+    });
+
+    test.each([
+        [{ modelMode: 'openai' }, /modelMode must be one of fixture, bifrost/],
+        [{ langfuse: { mode: 'external', baseUrl: 'http://langfuse.example.com' } }, /must be an https:\/\/ URL/],
+        [{ bedrock: { maxTokens: 100000 } }, /bedrock.maxTokens must be an integer from 1 to 1024/]
+    ])('rejects invalid options %j', async (options, message) => {
+        await expect(synthesize(options as Record<string, unknown>)).rejects.toThrow(message);
+    });
+});
