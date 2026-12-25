@@ -24,10 +24,10 @@ Configure the existing Amazon EKS cluster with below Observability components;
 
 Ensure that you have installed the following tools on your machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 You will also need:
 
@@ -117,11 +117,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository.
+6. From the accelerator checkout, install the locked dependencies with `npm ci`.
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory.
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
   "context": {
@@ -234,7 +234,7 @@ If you want to deploy API Server dashboards along with Java observability you ca
   }
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build

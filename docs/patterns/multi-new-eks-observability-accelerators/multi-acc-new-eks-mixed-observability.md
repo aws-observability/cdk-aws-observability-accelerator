@@ -27,10 +27,10 @@ The following figure illustrates the architecture of the pattern we will be depl
 
 Ensure following tools are installed in host machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 5. [argocd](https://argo-cd.readthedocs.io/en/stable/cli_installation/)
 6. [jq](https://jqlang.github.io/jq/download/)
 
@@ -227,18 +227,16 @@ eval bash `git rev-parse --show-toplevel`/helpers/multi-acc-new-eks-mixed-observ
 
 ## Deployment
 
-1. Fork [`cdk-aws-observability-accelerator`](https://github.com/aws-observability/cdk-aws-observability-accelerator) repository to your CodePioeline source GitHub organization/user.
-2. Install the AWS CDK Toolkit globally on host machine.
+1. Fork [`cdk-aws-observability-accelerator`](https://github.com/aws-observability/cdk-aws-observability-accelerator) repository to your CodePipeline source GitHub organization/user.
+2. From the accelerator checkout, install its locked dependencies and CDK CLI.
 
 ``` bash
-npm install -g aws-cdk
+npm ci
 ```
 
-3. Install project dependencies.
+3. Build the accelerator from the checkout root.
 
 ``` bash
-cd `git rev-parse --show-toplevel`
-npm i
 make build
 ```
 
