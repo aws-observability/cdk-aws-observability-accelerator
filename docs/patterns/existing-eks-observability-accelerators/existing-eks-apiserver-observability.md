@@ -10,7 +10,7 @@ advisor_base: "existing-eks-opensource-observability"
 
 ![Kubernetes API server metrics](../../images/architecture/existing-eks-apiserver-observability.svg)
 
-[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+The CDK pattern enables the API server scrape job and adds its recording rules to the AMP workspace. [View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-opensource-observability-pattern/index.ts).
 
 ## Objective 
 
