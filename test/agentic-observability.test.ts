@@ -118,6 +118,12 @@ describe('default deployment workloads and secrets', () => {
         expect(all.filter(resource => resource.kind === 'Service').every(service => service.spec.type === 'ClusterIP')).toBe(true);
     });
 
+    test('turns on the Auto Mode network policy controller so the gateway policy is enforced', () => {
+        expect(find(all, 'ConfigMap', 'amazon-vpc-cni').data).toEqual({ 'enable-network-policy-controller': 'true' });
+        expect(find(all, 'NetworkPolicy', 'bifrost-from-agents').spec.ingress[0].from[0].namespaceSelector.matchLabels)
+            .toEqual({ 'kubernetes.io/metadata.name': 'agents' });
+    });
+
     test('keeps content capture off and reads Langfuse keys from a Secret reference', () => {
         const env = find(all, 'Deployment', 'eks-sample-agent').spec.template.spec.containers[0].env;
         const byName = Object.fromEntries(env.map((item: any) => [item.name, item]));
