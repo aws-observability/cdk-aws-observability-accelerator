@@ -122,3 +122,22 @@ export function cloudWatchInsightsProps(options: OmniOnboardingOptions): bluepri
         }
     };
 }
+
+const labels = (name: string) => ({
+    'app.kubernetes.io/name': name,
+    'app.kubernetes.io/part-of': 'omni-sample',
+    'app.kubernetes.io/managed-by': 'cdk-aws-observability-accelerator'
+});
+
+const restricted = {
+    allowPrivilegeEscalation: false,
+    readOnlyRootFilesystem: true,
+    capabilities: { drop: ['ALL'] }
+};
+
+const podSecurity = {
+    runAsNonRoot: true,
+    runAsUser: 65534,
+    runAsGroup: 65534,
+    seccompProfile: { type: 'RuntimeDefault' }
+};
