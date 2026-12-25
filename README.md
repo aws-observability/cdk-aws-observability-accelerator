@@ -6,10 +6,12 @@
 
 ## New in 2027: agentic observability
 
-Observe AI agents on Amazon EKS. Follow one request from a [Strands Agents](https://strandsagents.com/) agent through its tool and the Bifrost LLM gateway to the model, then follow a whole conversation as one session.
+Agent observability on EKS, with and without CloudWatch Omni. Follow one request from a [Strands Agents](https://strandsagents.com/) agent through its tool and the Bifrost LLM gateway to the model in Langfuse, or follow a whole conversation as one CloudWatch Omni Agent session.
 
-- **[Trace AI agents with Langfuse][agentic-guide].** A new Auto Mode pattern. The agent and Bifrost send OpenTelemetry traces straight to Langfuse, joined by W3C `traceparent`. Fixture model by default, Amazon Bedrock on request, bodies redacted by default.
-- **[Agent sessions in CloudWatch Omni][sessions-guide].** ADOT Python exports spans with an opaque `session.id` to the X-Ray OTLP endpoint, and Omni groups every turn, even across pods.
+<a href="https://aws-observability.github.io/cdk-aws-observability-accelerator/#agents"><picture><source srcset="docs/images/agentic-observability.webp" type="image/webp"><img src="docs/images/agentic-observability.gif" width="960" alt="Animated homepage showcase. The open-source path shows a model request travelling from the Strands agent through Bifrost to Amazon Bedrock, with spans going to Langfuse. The CloudWatch Omni path shows eight turns from two pods grouping into two Agent sessions by session.id."></picture></a>
+
+- **Without Omni: [trace AI agents with Langfuse][agentic-guide].** A new Auto Mode pattern. The agent and Bifrost send OpenTelemetry traces straight to Langfuse, joined by W3C `traceparent`. Fixture model by default, Amazon Bedrock on request, bodies redacted by default.
+- **With CloudWatch Omni: [agent sessions][sessions-guide].** ADOT Python exports spans with an opaque `session.id` to the X-Ray OTLP endpoint, and Omni groups every turn, even across pods.
 - **[Onboard a service into CloudWatch Omni][omni-guide]**, **[pod-to-pod flows with Network Flow Monitor][nfm-guide]** and **[OTel Container Insights][otel-guide]**: opt-in features of the AWS-native patterns.
 - Ask the [pattern explorer][pattern-explorer] "trace my AI agents on EKS" or "pod-to-pod network traffic" to get the pattern and the feature guide. Draft notes: [v1.11.0][v1.11.0-notes].
 
