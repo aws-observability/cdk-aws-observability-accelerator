@@ -148,3 +148,9 @@ test('sampleApp false removes the sample but keeps the add-on settings', async (
     expect(kubernetesObjects(template).filter(object => object.metadata?.namespace === 'omni-sample')).toHaveLength(0);
 });
 
+test('the context accepts the JSON string form passed with -c and defaults the add-on build', async () => {
+    const template = await synthesizeNative({ omniOnboarding: JSON.stringify({ enabled: true, namespace: 'checkout' }) });
+    expect(kubernetesObjects(template).some(object => object.kind === 'Namespace' && object.metadata.name === 'checkout')).toBe(true);
+    expect(cloudWatchAddOn(template).Properties.AddonVersion).toBe(DEFAULT_ADDON_VERSION);
+});
+
