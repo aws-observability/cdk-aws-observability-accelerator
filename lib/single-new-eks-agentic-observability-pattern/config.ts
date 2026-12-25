@@ -53,3 +53,17 @@ export const defaultAgentObservabilityOptions: AgentObservabilityOptions = {
     bedrock: { modelId: DEFAULT_BEDROCK_MODEL_ID, maxTokens: 256 },
     langfuse: { mode: 'self-hosted', secretName: DEFAULT_LANGFUSE_SECRET_NAME }
 };
+
+function oneOf<T extends string>(key: string, value: unknown, allowed: readonly T[]): T {
+    if (typeof value !== 'string' || !allowed.includes(value as T)) {
+        throw new Error(`agentObservability.${key} must be one of ${allowed.join(', ')}; got ${JSON.stringify(value)}.`);
+    }
+    return value as T;
+}
+
+function boundedInteger(key: string, value: unknown, min: number, max: number): number {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
+        throw new Error(`agentObservability.${key} must be an integer from ${min} to ${max}; got ${JSON.stringify(value)}.`);
+    }
+    return value;
+}
