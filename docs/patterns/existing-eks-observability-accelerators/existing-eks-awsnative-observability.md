@@ -2,8 +2,9 @@
 
 ## Architecture
 
-> [!NOTE]
-> The ADOT collector exports traces to AWS X-Ray using its Kubernetes service account and the existing cluster's OIDC provider.
+!!! note "Trace export"
+
+    The ADOT collector exports traces to AWS X-Ray using its Kubernetes service account and the existing cluster's OIDC provider.
 
 ![CloudWatch on an imported EKS cluster](../../images/architecture/existing-eks-awsnative-observability.svg)
 
