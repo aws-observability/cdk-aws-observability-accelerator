@@ -118,3 +118,37 @@ export function bifrostBedrockPolicy(modelId: string, stack: Stack): iam.PolicyD
         })]
     });
 }
+
+/**
+ * Bifrost LLM gateway. In `bifrost` model mode it is the only workload with Bedrock access,
+ * through an EKS Pod Identity association scoped to the configured model.
+ */
+export class BifrostAddOn extends HelmAddOn {
+    readonly options: BifrostAddOnProps;
+
+    constructor(props: BifrostAddOnProps) {
+        super({ ...defaultProps, ...props });
+        this.options = { ...defaultProps, ...props };
+    }
+
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const cluster = clusterInfo.cluster;
+        const stack = Stack.of(cluster);
+        // The credentials add-on creates the namespace and the OTLP Secret when present.
+        const credentials = clusterInfo.getScheduledAddOn('LangfuseCredentialsAddOn');
+        const values = blueprints.utils.cloneDeep(bifrostValues(this.options, stack.region));
+        const chart = this.addHelmChart(clusterInfo, { ...values, ...(this.options.values ?? {}) }, credentials === undefined, true);
+        if (this.options.modelMode === 'bifrost') {
+            const association = blueprints.utils.podIdentityAssociation(cluster, BIFROST_SERVICE_ACCOUNT, this.props.namespace!,
+                bifrostBedrockPolicy(this.options.bedrock.modelId, stack));
+            chart.node.addDependency(association);
+        }
+        if (credentials === undefined) {
+            return Promise.resolve(chart);
+        }
+        return credentials.then(construct => {
+            chart.node.addDependency(construct);
+            return chart;
+        });
+    }
+}
