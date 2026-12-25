@@ -36,3 +36,16 @@ def test_orchestration_and_http_framework_spans_are_not_exported(client, spans):
     names = [s.name for s in spans.get_finished_spans()]
     assert not [n for n in names if "event_loop" in n]
     assert not [s for s in spans.get_finished_spans() if s.instrumentation_scope.name == "fastapi"]
+
+
+def test_model_calls_carry_the_traceparent_of_their_chat_span(client, spans):
+    body = _invoke(client)
+    chat_ids = {_hex(s.context.span_id, 16) for s in spans.get_finished_spans() if s.name == "chat"}
+    calls = [h for h in RECEIVED_HEADERS if "traceparent" in h]
+    assert len(calls) == 2
+    for headers in calls:
+        version, trace_id, parent_id, flags = headers["traceparent"].split("-")
+        assert version == "00"
+        assert int(flags, 16) & 0x01, "the sampled flag must be set"
+        assert trace_id == body["trace_id"]
+        assert parent_id in chat_ids
