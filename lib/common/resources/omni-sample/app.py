@@ -17,3 +17,18 @@ from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from opentelemetry import metrics
 from opentelemetry.instrumentation.wsgi import OpenTelemetryMiddleware
+
+PORT = int(os.environ.get("PORT", "8080"))
+BACKEND_URL = os.environ.get("BACKEND_URL", "http://omni-backend:8080/api/item")
+
+log = logging.getLogger("omni-sample")
+logging.getLogger().setLevel(logging.INFO)
+logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
+
+requests_handled = metrics.get_meter("omni-sample").create_counter(
+    "omni_sample.requests",
+    unit="{request}",
+    description="Requests handled by the Omni onboarding sample",
+)
+
+
