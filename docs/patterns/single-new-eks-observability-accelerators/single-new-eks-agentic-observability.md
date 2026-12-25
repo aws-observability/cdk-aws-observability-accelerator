@@ -56,7 +56,7 @@ What the pattern sets up:
 | Langfuse | Langfuse Helm chart `2.4.1` (Langfuse v4) and ClickHouse operator chart `0.0.9`, on encrypted gp3 volumes (`auto-ebs-sc`) |
 | Bedrock access | An EKS Pod Identity association for the `bifrost` service account. The role allows only `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` on the configured inference profile and its foundation model |
 | Credentials | Secrets Manager secrets synced by External Secrets Operator. Its role can read only this stack's Langfuse secrets |
-| Network | All Services are `ClusterIP`. NetworkPolicies let only the `agents` namespace reach Bifrost, and only Bifrost reach the fixture model |
+| Network | All Services are `ClusterIP`. NetworkPolicies let only the `agents` namespace reach Bifrost, and only Bifrost reach the fixture model. The pattern turns on the EKS Auto Mode network policy controller (the `amazon-vpc-cni` ConfigMap in `kube-system`) so the policies are enforced |
 | Pods | Explicit requests and limits, non-root, read-only root file system, all capabilities dropped |
 | Application Signals | The CloudWatch Observability add-on's auto-monitor excludes the `agents`, `llm-gateway` and `langfuse` namespaces, because those workloads send their own traces |
 
@@ -292,7 +292,7 @@ The agent does not send requests by itself. You pay for Bedrock only when you ca
 
 **The agent returns `502`.** Check `kubectl -n llm-gateway logs deploy/bifrost`. In Bedrock mode an `AccessDenied` error means the model ID in the request does not match `bedrock.modelId`. The gateway role allows only that model.
 
-**A request to Bifrost from another namespace hangs.** That is the NetworkPolicy. Only pods in the `agents` namespace can reach the gateway.
+**A request to Bifrost from another namespace hangs.** That is the NetworkPolicy. Only pods in the `agents` namespace can reach the gateway. EKS Auto Mode enforces NetworkPolicies only while `enable-network-policy-controller: "true"` is set in the `amazon-vpc-cni` ConfigMap in `kube-system`. Check it with `kubectl -n kube-system get configmap amazon-vpc-cni -o yaml`.
 
 ## Teardown
 
