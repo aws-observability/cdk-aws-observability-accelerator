@@ -23,7 +23,7 @@ test('the CloudWatch destination sets the documented ADOT variables for Amazon E
         OTEL_PYTHON_DISTRO: 'aws_distro',
         OTEL_PYTHON_CONFIGURATOR: 'aws_configurator',
         OTEL_SERVICE_NAME: 'eks-sample-agent',
-        OTEL_RESOURCE_ATTRIBUTES: 'service.name=eks-sample-agent,deployment.environment.name=dev,aws.log.group.names=/agentic-observability/eks-sample-agent/spans',
+        OTEL_RESOURCE_ATTRIBUTES: 'service.name=eks-sample-agent,deployment.environment.name=dev,aws.log.group.names=/agentic-observability/eks-sample-agent/spans,k8s.pod.name=$(POD_NAME)',
         OTEL_EXPORTER_OTLP_TRACES_HEADERS: 'x-aws-log-group=/agentic-observability/eks-sample-agent/spans,x-aws-log-stream=eks-sample-agent',
         OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
         OTEL_TRACES_EXPORTER: 'otlp',
