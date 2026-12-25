@@ -1,3 +1,10 @@
+---
+title: "Pod-to-pod flows with Network Flow Monitor"
+description: "Turn on Network Flow Monitor in the AWS-native pattern and find pod-to-pod flows, retransmissions and timeouts."
+advisor_base: "single-new-eks-awsnative-observability"
+advisor_context: '{"networkFlowMonitor":{"enabled":true}}'
+---
+
 # Pod-to-pod network observability with CloudWatch Network Flow Monitor
 
 This optional feature of the [AWS-native pattern](single-new-eks-awsnative-observability.md) turns on
@@ -22,6 +29,8 @@ The stack adds:
   (`AWS::EKS::Cluster`) and its remote resource is the cluster's Region (`AWS::Region`).
 
 ## Architecture
+
+![Pod-to-pod flows in Network Flow Monitor](../../images/architecture/single-new-eks-awsnative-network-flow-monitor.svg)
 
 ```mermaid
 flowchart LR
