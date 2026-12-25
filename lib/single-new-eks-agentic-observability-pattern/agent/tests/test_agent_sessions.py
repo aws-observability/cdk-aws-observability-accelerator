@@ -69,3 +69,18 @@ def test_a_new_conversation_gets_a_fresh_session_id(client, spans, monkeypatch):
     second = _turn(client, monkeypatch, "agent-0", PROMPTS["A"][0], None)
     assert first["session_id"] != second["session_id"]
     assert first["session_id"].startswith("sess-")
+
+
+@pytest.mark.parametrize("bad", ["user@example.com", "two words here"])
+def test_a_non_opaque_session_id_is_rejected_before_any_span(client, spans, bad):
+    response = client.post("/invoke", json={"prompt": PROMPTS["A"][0], "session_id": bad})
+    assert response.status_code == 400
+    assert spans.get_finished_spans() == ()
+
+
+def test_turn_logs_carry_ids_and_timings_but_no_conversation_text(client, spans, monkeypatch, caplog):
+    with caplog.at_level(logging.INFO, logger="agent"):
+        body = _turn(client, monkeypatch, "agent-1", PROMPTS["B"][0], None)
+    records = [r.getMessage() for r in caplog.records if r.name == "agent"]
+    assert any(body["session_id"] in m and body["trace_id"] in m and "agent-1" in m for m in records)
+    assert not any(PROMPTS["B"][0] in m or body["answer"] in m for m in records)
