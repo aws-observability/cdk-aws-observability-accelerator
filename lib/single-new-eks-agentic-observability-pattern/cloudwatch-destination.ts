@@ -109,3 +109,54 @@ export function cloudWatchAgentEnv(destination: ResolvedCloudWatchDestination, r
     }
     return env;
 }
+
+export interface CloudWatchDestinationProps {
+    readonly destination: ResolvedCloudWatchDestination;
+    readonly clusterName: string;
+    readonly namespace: string;
+    readonly serviceAccountName: string;
+}
+
+/** Spans log group, Pod Identity role and association for the agent's service account. */
+export class CloudWatchAgentDestination extends Construct {
+    readonly logGroup: logs.LogGroup;
+    readonly role: iam.Role;
+
+    constructor(scope: Construct, id: string, props: CloudWatchDestinationProps) {
+        super(scope, id);
+        const { destination } = props;
+
+        // X-Ray does not create the log group; it must exist before the agent starts.
+        this.logGroup = new logs.LogGroup(this, 'SpansLogGroup', {
+            logGroupName: destination.logGroupName,
+            retention: destination.retentionDays as logs.RetentionDays,
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+        });
+
+        this.role = new iam.Role(this, 'AgentRole', {
+            description: 'Lets the sample agent pods send spans to the X-Ray OTLP endpoint',
+            assumedBy: new iam.SessionTagsPrincipal(new iam.ServicePrincipal('pods.eks.amazonaws.com')),
+            managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('AWSXrayWriteOnlyAccess')],
+        });
+        const logGroupArn = cdk.Stack.of(this).formatArn({
+            service: 'logs',
+            resource: 'log-group',
+            resourceName: destination.logGroupName,
+            arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
+        });
+        // Scoped to this log group: X-Ray writes the spans with the caller's identity.
+        this.role.addToPolicy(new iam.PolicyStatement({
+            sid: 'WriteSpansToAgentLogGroup',
+            actions: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+            resources: [logGroupArn, `${logGroupArn}:*`],
+        }));
+
+        const association = new eks.CfnPodIdentityAssociation(this, 'PodIdentityAssociation', {
+            clusterName: props.clusterName,
+            namespace: props.namespace,
+            serviceAccount: props.serviceAccountName,
+            roleArn: this.role.roleArn,
+        });
+        association.node.addDependency(this.logGroup);
+    }
+}
