@@ -43,7 +43,7 @@
       "features": [
         {
           "id": "network-flow-monitor",
-          "title": "Network Flow Monitor",
+          "title": "Pod-to-pod flows with Network Flow Monitor",
           "summary": "See which workloads exchange traffic, with bytes, TCP retransmissions and timeouts per flow.",
           "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor/",
           "terms": [
@@ -56,7 +56,7 @@
         },
         {
           "id": "omni-onboarding",
-          "title": "CloudWatch Omni onboarding",
+          "title": "EKS service onboarding to CloudWatch Omni",
           "summary": "Send one namespace's traces, metrics and logs over OTLP to the CloudWatch agent so an existing Omni space can read them.",
           "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding/",
           "terms": [
@@ -80,7 +80,7 @@
     },
     {
       "id": "single-new-eks-agentic-observability",
-      "title": "AI agents with Langfuse",
+      "title": "AI agent traces in Langfuse",
       "description": "Trace a Strands agent, its tool and its model calls through the Bifrost gateway as one Langfuse trace on Auto Mode.",
       "cluster": "New",
       "compute": "Auto Mode",
@@ -100,7 +100,7 @@
       "features": [
         {
           "id": "agent-tracing-langfuse",
-          "title": "Agent traces in Langfuse",
+          "title": "AI agent traces in Langfuse",
           "summary": "Agent, tool, gateway and model spans in one Langfuse trace, with prompt and response bodies redacted by default.",
           "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability/",
           "terms": [
@@ -114,7 +114,7 @@
         },
         {
           "id": "agent-sessions-omni",
-          "title": "Agent sessions in CloudWatch Omni",
+          "title": "AI agent sessions in CloudWatch Omni",
           "summary": "Group every turn of a conversation by session.id in CloudWatch Omni, even when different pods serve the turns.",
           "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions/",
           "terms": [
@@ -147,7 +147,7 @@
       "features": [
         {
           "id": "omni-onboarding",
-          "title": "CloudWatch Omni onboarding",
+          "title": "EKS service onboarding to CloudWatch Omni",
           "summary": "Send one namespace's traces, metrics and logs over OTLP to the CloudWatch agent so an existing Omni space can read them.",
           "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding/",
           "terms": [
