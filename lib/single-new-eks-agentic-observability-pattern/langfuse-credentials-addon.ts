@@ -39,3 +39,29 @@ export function externalSecretsPolicy(props: LangfuseCredentialsAddOnProps, regi
         resources: langfuseSecretArns(props, region, account)
     });
 }
+
+interface SecretField {
+    /** Key in the Kubernetes Secret (or template variable when a template is used). */
+    readonly key: string;
+    readonly remoteSecret: string;
+    readonly property: string;
+}
+
+/** An ExternalSecret that copies JSON fields of Secrets Manager secrets into one Kubernetes Secret. */
+export function externalSecret(name: string, namespace: string, fields: SecretField[], template?: Record<string, string>) {
+    return {
+        apiVersion: 'external-secrets.io/v1',
+        kind: 'ExternalSecret',
+        metadata: { name, namespace },
+        spec: {
+            refreshInterval: '1h',
+            secretStoreRef: { name: SECRET_STORE, kind: 'ClusterSecretStore' },
+            target: {
+                name,
+                creationPolicy: 'Owner',
+                ...(template ? { template: { engineVersion: 'v2', data: template } } : {})
+            },
+            data: fields.map(field => ({ secretKey: field.key, remoteRef: { key: field.remoteSecret, property: field.property } }))
+        }
+    };
+}
