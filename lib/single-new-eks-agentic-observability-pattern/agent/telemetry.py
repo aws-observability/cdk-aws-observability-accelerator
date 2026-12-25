@@ -113,3 +113,68 @@ def _copy_span(span: ReadableSpan, *, parent: SpanContext | None, attributes: Ma
         end_time=span.end_time,
         instrumentation_scope=span.instrumentation_scope,
     )
+
+
+class TraceShapeProcessor(SpanProcessor):
+    """Drop noise spans, re-parent their children and de-duplicate model usage.
+
+    A noise span always starts before its children, so ``on_start`` records each span's
+    parent and ``on_end`` walks past dropped ancestors to the nearest kept one. When
+    ``gateway_reports_usage`` is true the agent's ``chat`` spans keep their timing and
+    model identity but lose ``gen_ai.usage.*`` so the gateway's generation is the only
+    one Langfuse counts. Set ``OTEL_KEEP_ALL_SPANS=true`` to export the raw tree.
+    """
+
+    def __init__(self, delegate: SpanProcessor, *, keep_all: bool = False,
+                 gateway_reports_usage: bool = False, max_tracked: int = 10_000) -> None:
+        self._delegate = delegate
+        self._keep_all = keep_all
+        self._gateway_reports_usage = gateway_reports_usage
+        self._max_tracked = max_tracked
+        # span_id -> (parent SpanContext or None, is_noise)
+        self._lineage: OrderedDict[int, tuple[SpanContext | None, bool]] = OrderedDict()
+
+    def on_start(self, span, parent_context=None) -> None:
+        context = span.get_span_context()
+        self._lineage[context.span_id] = (span.parent, is_noise_span(span.name, _scope_name(span)))
+        while len(self._lineage) > self._max_tracked:
+            self._lineage.popitem(last=False)
+        self._delegate.on_start(span, parent_context=parent_context)
+
+    def _kept_parent(self, parent: SpanContext | None) -> SpanContext | None:
+        while parent is not None:
+            entry = self._lineage.get(parent.span_id)
+            if entry is None or not entry[1]:
+                return parent
+            parent = entry[0]
+        return None
+
+    def on_end(self, span: ReadableSpan) -> None:
+        try:
+            self._export(span)
+        finally:
+            # Children end before their parent, so an ended span's lineage is no longer needed.
+            self._lineage.pop(span.get_span_context().span_id, None)
+
+    def _export(self, span: ReadableSpan) -> None:
+        if self._keep_all:
+            self._delegate.on_end(span)
+            return
+        if is_noise_span(span.name, _scope_name(span)):
+            return
+        parent = self._kept_parent(span.parent)
+        original = dict(span.attributes or {})
+        attributes = original
+        if self._gateway_reports_usage and span.name == MODEL_SPAN_NAME:
+            attributes = {k: v for k, v in original.items() if not k.startswith(USAGE_PREFIX)}
+            attributes["langfuse.observation.type"] = "span"
+        if parent is span.parent and attributes is original:
+            self._delegate.on_end(span)
+        else:
+            self._delegate.on_end(_copy_span(span, parent=parent, attributes=attributes))
+
+    def shutdown(self) -> None:
+        self._delegate.shutdown()
+
+    def force_flush(self, timeout_millis: int = 30_000) -> bool:
+        return self._delegate.force_flush(timeout_millis)
