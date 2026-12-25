@@ -64,6 +64,15 @@ describe('default fixture mode with self-hosted Langfuse', () => {
         template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'amazon-cloudwatch-observability' });
     });
 
+    test('keeps Application Signals auto-monitor out of the self-instrumented namespaces', () => {
+        const addOn = Object.values(template.findResources('AWS::EKS::Addon'))
+            .find((resource: any) => resource.Properties.AddonName === 'amazon-cloudwatch-observability') as any;
+        const exclude = JSON.parse(addOn.Properties.ConfigurationValues).manager.applicationSignals.autoMonitor.exclude;
+        for (const language of ['java', 'python', 'dotnet', 'nodejs']) {
+            expect(exclude[language].namespaces).toEqual(['agents', 'llm-gateway', 'langfuse']);
+        }
+    });
+
     test('routes Bifrost to the fixture model only and grants it no AWS access', () => {
         const values = chartValues(template, 'bifrost');
         expect(Object.keys(values.bifrost.providers)).toEqual(['openai']);
