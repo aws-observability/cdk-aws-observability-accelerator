@@ -52,3 +52,29 @@ export function bifrostProviders(props: BifrostAddOnProps, region: string): Reco
         }
     };
 }
+
+/** Bifrost's OpenTelemetry plugin: OTLP/HTTP straight to Langfuse with Basic auth from a Kubernetes Secret. */
+export function bifrostOtelPlugin(props: BifrostAddOnProps): Record<string, unknown> {
+    if (!props.otlpTracesUrl) {
+        return { enabled: false };
+    }
+    return {
+        enabled: true,
+        config: {
+            service_name: 'bifrost',
+            // Bifrost posts to this URL as is, so it must include /v1/traces.
+            collector_url: props.otlpTracesUrl,
+            trace_type: 'genai_extension',
+            protocol: 'http',
+            // Plain HTTP only for the in-cluster Langfuse service; external Langfuse uses TLS.
+            insecure: props.otlpTracesUrl.startsWith('http://'),
+            headers: {
+                Authorization: 'env.LANGFUSE_OTLP_AUTHORIZATION',
+                'x-langfuse-ingestion-version': '4'
+            },
+            disable_content_logging: !props.captureContent,
+            // Keep the HTTP and model-call spans; drop one span per internal plugin hook.
+            plugin_span_filter: { mode: 'include', plugins: [] }
+        }
+    };
+}
