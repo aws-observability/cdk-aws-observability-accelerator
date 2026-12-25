@@ -282,3 +282,26 @@ test('Kubecost uses the existing release name, AMP workspace and IAM-backed serv
     expect(values).toContain('kubecost-prometheus-server-amp');
     template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: 'AL2023_x86_64_STANDARD' });
 });
+
+test('the existing-cluster native pattern can dual-publish Container Insights', async () => {
+    const region = 'us-west-2';
+    const vpcId = 'vpc-0123456789abcdef0';
+    jest.replaceProperty(process, 'env', { ...process.env, COA_ACCOUNT_ID: '111111111111', COA_AWS_REGION: region });
+    jest.spyOn(importedCluster, 'describeCluster').mockResolvedValueOnce({
+        name: 'existing-cluster', version: '1.34', endpoint: 'https://eks.example.com',
+        identity: { oidc: { issuer: 'https://oidc.example.com/id/CLUSTER' } },
+        resourcesVpcConfig: { vpcId, clusterSecurityGroupId: 'sg-0123456789abcdef0' }
+    });
+    jest.spyOn(Vpc, 'fromLookup').mockImplementationOnce((scope, id) =>
+        Vpc.fromVpcAttributes(scope, id, { vpcId, availabilityZones: [region + 'a', region + 'b'] }));
+    const app = new App({ autoSynth: false, context: {
+        'existing.cluster.name': 'existing-cluster', 'existing.kubectl.rolename': 'kubectl-role',
+        cloudWatchInsightsMode: 'dual', cloudWatchInsightsAddOnVersion: otelVersion
+    } });
+    await new ExistingNativePattern().buildAsync(app, 'imported');
+    const stack = app.node.findChild('imported-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: 'existing-cluster', AddonName: 'amazon-cloudwatch-observability' });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values: dualValues });
+});
