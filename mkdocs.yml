@@ -90,7 +90,9 @@ nav:
     - Traces: tracing.md
   - Use with an agent: pattern-advisor.md
   - Project:
-    - Release notes: releases/v1.10.0.md
+    - Release notes:
+      - v1.11.0 (draft): releases/v1.11.0.md
+      - v1.10.0: releases/v1.10.0.md
     - Support & feedback: support.md
     - Contributors: contributors.md
 
