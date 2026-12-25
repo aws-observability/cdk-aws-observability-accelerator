@@ -44,7 +44,7 @@ accDescr: The Network Flow Monitor agent on each EKS node publishes pod flow met
 - **Kubernetes.** The agent needs Kubernetes 1.25 or later. EKS Container Network Observability needs agent
   add-on 1.1.0 or later. The stack rejects older pinned versions, and with the default `auto` version it
   resolves the EKS default version for the cluster (for example `v1.1.9-eksbuild.3` on Kubernetes 1.35 in
-  us-east-1 at the time of writing).
+  us-east-1 and us-west-2 in December 2026).
 - **Regions.** Network Flow Monitor is available in ap-south-1, ap-northeast-3, ap-northeast-2, ap-southeast-1,
   ap-southeast-2, ap-northeast-1, ca-central-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3, eu-north-1,
   sa-east-1, us-east-1, us-east-2, us-west-1 and us-west-2. See
