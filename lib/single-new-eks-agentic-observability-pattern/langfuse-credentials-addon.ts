@@ -121,3 +121,49 @@ export function langfuseExternalSecrets(props: LangfuseCredentialsAddOnProps) {
 export function patternNamespaces(mode: LangfuseMode): string[] {
     return mode === 'self-hosted' ? [AGENT_NAMESPACE, GATEWAY_NAMESPACE, LANGFUSE_NAMESPACE] : [AGENT_NAMESPACE, GATEWAY_NAMESPACE];
 }
+
+/**
+ * Langfuse credentials, end to end: Secrets Manager (generated when Langfuse is self-hosted,
+ * referenced by name when it is external) -> External Secrets Operator -> Kubernetes Secrets
+ * in the agent, gateway and Langfuse namespaces.
+ */
+export class LangfuseCredentialsAddOn implements blueprints.ClusterAddOn {
+    id?: string;
+
+    constructor(readonly props: LangfuseCredentialsAddOnProps) {}
+
+    @blueprints.utils.dependable(blueprints.addons.ExternalsSecretsAddOn.name)
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const cluster = clusterInfo.cluster;
+        const stack = Stack.of(cluster);
+        const group = new Construct(stack, 'LangfuseCredentials');
+        if (this.props.mode === 'self-hosted') {
+            // The public key identifies the project; only the generated secret key is sensitive.
+            const suffix = Names.uniqueId(group).slice(-8).toLowerCase();
+            new secretsmanager.Secret(group, 'ApiKeys', {
+                secretName: this.props.secretName,
+                description: 'Langfuse project API keys for the agentic observability pattern',
+                generateSecretString: {
+                    secretStringTemplate: JSON.stringify({ publicKey: `pk-lf-${suffix}` }),
+                    generateStringKey: secretKeyField('self-hosted').property, excludePunctuation: true, passwordLength: 40
+                }
+            });
+            new secretsmanager.Secret(group, 'AdminPassword', {
+                secretName: adminSecretName(this.props.secretName),
+                description: 'Initial Langfuse admin password for the agentic observability pattern',
+                generateSecretString: { secretStringTemplate: '{}', generateStringKey: 'adminPassword', excludePunctuation: true, passwordLength: 24 }
+            });
+        }
+        const namespaces = patternNamespaces(this.props.mode).map(name =>
+            new eks.KubernetesManifest(group, `Namespace-${name}`, {
+                cluster, overwrite: true,
+                manifest: [{ apiVersion: 'v1', kind: 'Namespace', metadata: { name, labels: { 'app.kubernetes.io/part-of': 'agentic-observability' } } }]
+            }));
+        const store = new eks.KubernetesManifest(group, 'SecretStore', { cluster, manifest: [secretStore(stack.region)] });
+        langfuseExternalSecrets(this.props).forEach((manifest, index) => {
+            const resource = new eks.KubernetesManifest(group, `ExternalSecret${index}`, { cluster, manifest: [manifest] });
+            resource.node.addDependency(store, ...namespaces);
+        });
+        return Promise.resolve(group);
+    }
+}
