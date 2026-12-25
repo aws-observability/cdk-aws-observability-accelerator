@@ -38,3 +38,16 @@ export function networkFlowMonitorOptions(scope: Construct): NetworkFlowMonitorO
     }
     return { ...options, enabled: options.enabled === true || options.enabled === 'true' };
 }
+
+/** Rejects agent versions older than the minimum that Container Network Observability supports. */
+export function checkAgentVersion(version: string): void {
+    if (version === 'auto' || Token.isUnresolved(version)) return;
+    const match = /^v?(\d+)\.(\d+)\.(\d+)/.exec(version);
+    if (!match) throw new Error(`Set networkFlowMonitor.addOnVersion to an EKS add-on version such as v1.1.3-eksbuild.3, not "${version}".`);
+    const actual = match.slice(1).map(Number);
+    const minimum = minimumAgentVersion.split('.').map(Number);
+    const index = actual.findIndex((part, i) => part !== minimum[i]);
+    if (index >= 0 && actual[index] < minimum[index]) {
+        throw new Error(`The aws-network-flow-monitoring-agent add-on must be ${minimumAgentVersion} or later; got ${version}.`);
+    }
+}
