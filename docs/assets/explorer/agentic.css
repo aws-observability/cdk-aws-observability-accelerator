@@ -52,3 +52,9 @@
 /* The first and last frames show the full trace, so a paused or static board is complete. */
 @keyframes span-arrives { 0%, 4% { transform: scaleX(1); opacity: 1; } 8% { transform: scaleX(0); opacity: .2; } 30%, 100% { transform: scaleX(1); opacity: 1; } }
 .span-row.kind-tool .span-bar i { box-shadow: 0 0 8px 1px #ff9fb8aa; }
+.span-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0 0; font: 10px/1.4 var(--mono); color: #b5c9c2; }
+.span-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.span-legend span::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--signal, #a0efc6); }
+.span-legend .kind-llm { --signal: #9fc9ff; }.span-legend .kind-gateway { --signal: #d4b8ff; }
+.span-legend .kind-model { --signal: #ffc794; }.span-legend .kind-tool { --signal: #ff9fb8; }
+
