@@ -88,3 +88,72 @@ describe('default fixture mode with self-hosted Langfuse', () => {
             valueFrom: { secretKeyRef: { name: 'langfuse-otlp', key: 'authorization' } } });
     });
 });
+
+describe('default deployment workloads and secrets', () => {
+    let template: Template;
+    let all: any[];
+    beforeAll(async () => {
+        template = await synthesize();
+        all = manifests(template);
+    });
+
+    test('runs the agent and the fixture model from the image asset with bounded resources', () => {
+        for (const name of ['eks-sample-agent', 'fixture-model']) {
+            const pod = find(all, 'Deployment', name).spec.template.spec;
+            expect(pod.automountServiceAccountToken).toBe(false);
+            for (const container of pod.containers) {
+                expect(container.resources.requests).toEqual(expect.objectContaining({ cpu: expect.any(String), memory: expect.any(String) }));
+                expect(container.resources.limits).toEqual(expect.objectContaining({ cpu: expect.any(String), memory: expect.any(String) }));
+                expect(container.securityContext).toEqual(expect.objectContaining({ runAsNonRoot: true, allowPrivilegeEscalation: false }));
+                expect(container.image).toContain('resolved-value');
+            }
+        }
+        expect(all.filter(resource => resource.kind === 'Service').every(service => service.spec.type === 'ClusterIP')).toBe(true);
+    });
+
+    test('keeps content capture off and reads Langfuse keys from a Secret reference', () => {
+        const env = find(all, 'Deployment', 'eks-sample-agent').spec.template.spec.containers[0].env;
+        const byName = Object.fromEntries(env.map((item: any) => [item.name, item]));
+        expect(byName.CAPTURE_CONTENT.value).toBe('false');
+        expect(byName.MODEL_MODE.value).toBe('fixture');
+        expect(byName.MODEL_ID.value).toBe('openai/fixture-model');
+        expect(byName.TELEMETRY_DESTINATION.value).toBe('langfuse');
+        expect(byName.LANGFUSE_SECRET_KEY).toEqual({ name: 'LANGFUSE_SECRET_KEY',
+            valueFrom: { secretKeyRef: { name: 'langfuse-api-keys', key: 'LANGFUSE_SECRET_KEY' } } });
+        expect(all.filter(resource => resource.kind === 'Secret')).toEqual([]);
+    });
+
+    test('generates the Langfuse keys in Secrets Manager and syncs them with ExternalSecrets', () => {
+        template.resourceCountIs('AWS::SecretsManager::Secret', 2);
+        for (const secret of Object.values(template.findResources('AWS::SecretsManager::Secret'))) {
+            expect(secret.Properties.GenerateSecretString).toBeDefined();
+            expect(secret.Properties.SecretString).toBeUndefined();
+        }
+        const externalSecrets = all.filter(resource => resource.kind === 'ExternalSecret');
+        expect(externalSecrets.map(resource => `${resource.metadata.namespace}/${resource.metadata.name}`).sort())
+            .toEqual(['agents/langfuse-api-keys', 'langfuse/langfuse-init', 'llm-gateway/langfuse-otlp']);
+        expect(find(all, 'ClusterSecretStore', 'agentic-secrets-manager').spec.provider.aws.service).toBe('SecretsManager');
+    });
+
+    test('lets the External Secrets Operator read only the Langfuse secrets', () => {
+        const policies = Object.values(template.findResources('AWS::IAM::Policy'))
+            .flatMap(policy => policy.Properties.PolicyDocument.Statement)
+            .filter((statement: any) => JSON.stringify(statement.Action).includes('secretsmanager:GetSecretValue'));
+        expect(policies).toHaveLength(1);
+        expect(policies[0].Sid).toBe('ReadLangfuseSecretsOnly');
+        const resources = policies[0].Resource.map(flatten);
+        expect(resources).toHaveLength(2);
+        expect(resources.every((arn: string) => arn.includes(':secret:coa/agentic-observability/langfuse-api-keys'))).toBe(true);
+    });
+
+    test('installs the pinned Langfuse and ClickHouse operator charts on encrypted EBS storage', () => {
+        template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'langfuse', Version: '2.4.1', Namespace: 'langfuse' });
+        template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', {
+            Chart: 'clickhouse-operator-helm', Version: '0.0.9', Repository: 'oci://ghcr.io/clickhouse/clickhouse-operator-helm'
+        });
+        const values = chartValues(template, 'langfuse');
+        expect(values.clickhouse.cluster.storage.className).toBe('auto-ebs-sc');
+        expect(values.langfuse.features.telemetryEnabled).toBe(false);
+        expect(find(all, 'StorageClass', 'auto-ebs-sc').parameters.encrypted).toBe('true');
+    });
+});
