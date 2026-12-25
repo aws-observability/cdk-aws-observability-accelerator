@@ -15,11 +15,14 @@ function response(data) {
 }
 
 server.registerTool("recommend_patterns", {
-  description: "Match a request against the shipped EKS observability patterns. Pass structured constraints when known. Ask the returned clarification when several fit.",
+  description: "Find a released EKS CDK pattern or a guide for self-managed AI, managed AI or AIOps. Guide and planned results link to documentation. Pass known constraints and ask for clarification when several stacks fit.",
   inputSchema: { request: z.string().max(1200).optional(), ...filters },
   annotations,
 }, async ({ request = "", ...constraints }) => {
   const { matches, ...result } = recommend(patterns, request, constraints);
+  if (result.resource) {
+    result.resource = { ...result.resource, guide: new URL(result.resource.guide, site).href };
+  }
   return response({ ...result, matches: matches.map(({ id, title, description }) => ({ id, title, description })) });
 });
 

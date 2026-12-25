@@ -7,11 +7,11 @@ description: Give Claude Code, Codex, Kiro, or a Kiro Crew worker the same EKS p
 
 ## Where the AI runs
 
-The website matches descriptions against the pattern catalog in your browser. In an assistant session, your client sends the conversation and tool results to its configured model. The client starts a small Node.js MCP server over standard input and output on the machine running the client or Crew worker.
+The website matches descriptions in your browser. Available Amazon EKS patterns return a dashboard and CDK commands. Requests for planned self-managed AI, Bedrock, AgentCore or AIOps patterns return the relevant roadmap. In an assistant session, your client sends the conversation and tool results to its configured model. The client starts a small Node.js MCP server over standard input and output on the machine running the client or Crew worker.
 
 ![How an assistant gets EKS pattern context](images/architecture/assistant-workflow.svg)
 
-The server identifies itself as `eks-observability-patterns`. It returns pattern metadata and commands as text. Pattern discovery requires Node.js and the catalog in your checkout. AWS credentials are only needed later for operations such as deploying a stack.
+The server identifies itself as `eks-observability-patterns`. It returns metadata and commands for released stacks. A guide or planned result includes its published URL and delivery status. Pattern discovery requires Node.js and the catalog in your checkout. AWS credentials are only needed later for operations such as deploying a stack.
 
 ## Connect a local MCP client
 
@@ -114,7 +114,7 @@ For a client that launches local stdio servers, use the same command and absolut
 
 ## Follow a guide in your assistant
 
-1. Describe your cluster on the [pattern explorer](index.md) and select **Ask about this pattern**. A guide opened directly has the same **Use this guide with an AI assistant** control.
+1. Describe your EKS workload on the [accelerator home page](index.md) and select **Ask about this pattern**. A guide opened directly has the same **Use this guide with an AI assistant** control.
 2. Copy the prompt and paste it into your configured client. A pattern prompt names the exact catalog ID and the walkthrough in your checkout. Signal prompts start with the query, log group or trace receiver relevant to the [metrics](metrics.md), [logs](logs.md) or [traces](tracing.md) guide.
 3. Use the returned guide and verification steps to decide what to run. The local advisor reads the catalog. You supply any measurements or command output you want your assistant to interpret.
 
