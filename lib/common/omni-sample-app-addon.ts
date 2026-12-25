@@ -325,12 +325,16 @@ export class OmniSampleAppAddOn implements blueprints.ClusterAddOn {
 /**
  * Applies the opt-in to an ObservabilityBuilder before enableNativePatternAddOns() and returns
  * the extra add-ons to pass to addOns(). Returns an empty list when onboarding is off.
+ * Pass the props already given to the builder (for example the Container Insights mode) as `base`
+ * so their agent configuration is kept: the builder replaces customCloudWatchAgentConfig as a whole.
  */
 export function omniOnboardingAddOns(scope: Construct, builder: blueprints.ObservabilityBuilder,
-    account: string, region: string): blueprints.ClusterAddOn[] {
+    account: string, region: string, base: blueprints.addons.CloudWatchInsightsAddOnProps = {}): blueprints.ClusterAddOn[] {
     const options = omniOnboardingOptions(scope);
     if (!options) return [];
     checkSpaceTarget(options, account, region);
-    builder.withCloudWatchInsightsProps(cloudWatchInsightsProps(options));
+    const omni = cloudWatchInsightsProps(options);
+    builder.withCloudWatchInsightsProps({ ...omni, customCloudWatchAgentConfig: {
+        ...base.customCloudWatchAgentConfig, ...omni.customCloudWatchAgentConfig } });
     return options.sampleApp ? [new OmniSampleAppAddOn(options)] : [];
 }
