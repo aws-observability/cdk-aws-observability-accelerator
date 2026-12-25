@@ -23,7 +23,7 @@ This pattern deploys an Amazon EKS cluster and a node group that includes instan
 The node group uses the EKS-optimized AL2023 NVIDIA AMI (`AL2023_x86_64_NVIDIA`). It includes the NVIDIA driver and container toolkit. The GPU Operator supplies the Kubernetes device plugin and monitoring components. [EKS accelerated AMIs](https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html)
 
 The [NVIDIA Data Center GPU Manager](https://docs.nvidia.com/data-center-gpu-manager-dcgm/index.html) (DCGM) is a suite of tools for managing and monitoring NVIDIA datacenter GPUs in cluster environments. It includes health monitoring, diagnostics, system alerts and governance policies.
-GPU metrics are exposed to Amazon Managed Service for Prometheus by the [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter), that uses the Go bindings to collect GPU telemetry data from DCGM and then exposes the metrics for Amazon Managed Service for Prometheus to pull from, using an http endpoint (`/metrics`).
+The [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter) exposes GPU telemetry at `/metrics`. The in-cluster collector scrapes the endpoint and remote writes the samples to Amazon Managed Service for Prometheus.
 
 The pattern deploys the [NVIDIA GPU Operator add-on](https://aws-quickstart.github.io/cdk-eks-blueprints/addons/gpu-operator/). The [GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/overview.html) uses the NVIDIA DCGM Exporter to expose GPU telemetry to Amazon Managed Service for Prometheus.
 
