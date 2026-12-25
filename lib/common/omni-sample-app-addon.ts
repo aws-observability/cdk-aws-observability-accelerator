@@ -315,3 +315,16 @@ export class OmniSampleAppAddOn implements blueprints.ClusterAddOn {
         return Promise.resolve(manifest);
     }
 }
+
+/**
+ * Applies the opt-in to an ObservabilityBuilder before enableNativePatternAddOns() and returns
+ * the extra add-ons to pass to addOns(). Returns an empty list when onboarding is off.
+ */
+export function omniOnboardingAddOns(scope: Construct, builder: blueprints.ObservabilityBuilder,
+    account: string, region: string): blueprints.ClusterAddOn[] {
+    const options = omniOnboardingOptions(scope);
+    if (!options) return [];
+    checkSpaceTarget(options, account, region);
+    builder.withCloudWatchInsightsProps(cloudWatchInsightsProps(options));
+    return options.sampleApp ? [new OmniSampleAppAddOn(options)] : [];
+}
