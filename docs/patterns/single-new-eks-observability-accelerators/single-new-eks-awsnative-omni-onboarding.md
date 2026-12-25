@@ -224,3 +224,33 @@ traffic (allow about five minutes for the first data).
     Expected: one series per service with `@resource.deployment.environment.name="omni-walkthrough"`, increasing
     after each traffic burst.
 
+### Check the same data from the CLI
+
+These commands read the CloudWatch stores behind the space (run in the space's account and Region). They were run
+against the live test deployment; output excerpts are in the PR.
+
+```bash
+# Spans in Transaction Search: one trace with the frontend SERVER and CLIENT spans and the backend SERVER span
+QID=$(aws logs start-query --log-group-name aws/spans --start-time $(date -d '-30 min' +%s) --end-time $(date +%s) \
+  --query-string 'filter resource.attributes.service.namespace = "omni-sample"
+    | stats count(*) as spans by resource.attributes.service.name, kind, name' --query queryId --output text)
+aws logs get-query-results --query-id "$QID"
+
+# Log records for one trace in the OTLP log group
+QID=$(aws logs start-query --log-group-name /aws/cwagent/<cluster>/otlp --start-time $(date -d '-30 min' +%s) --end-time $(date +%s) \
+  --query-string "filter traceId = '<trace-id>' | fields @timestamp, @logStream, body, resource.attributes.service.name" \
+  --query queryId --output text)
+aws logs get-query-results --query-id "$QID"
+
+# The custom counter and the span metrics that the agent computes, with PromQL
+awscurl --service monitoring --region <region> -X POST "https://monitoring.<region>.amazonaws.com/api/v1/query" \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'query=sum by ("@resource.service.name", "span.name") ({"traces.span.metrics.calls", "@resource.service.namespace"="omni-sample"})'
+```
+
+Expected: span counts for `omni-frontend` `SERVER GET /`, `omni-frontend` `CLIENT GET`, and `omni-backend`
+`SERVER GET /api/item`; the two log records `frontend received widget from backend` and `backend served item widget`
+in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/omni-backend`; and
+`traces.span.metrics.calls` series per service and span name. The agent adds `k8s.cluster.name`,
+`k8s.workload.name`, `cloud.resource_id` and node attributes to every signal.
+
