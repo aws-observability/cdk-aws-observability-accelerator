@@ -1,0 +1,11 @@
+# Bounded pod-to-pod TCP traffic for verifying Network Flow Monitor.
+# An iperf3 server Deployment and a client Job run on different nodes and exchange
+# traffic for a fixed 60 seconds at no more than 20 Mbit/s (about 150 MB in total).
+# Apply:  kubectl apply -f traffic-fixture.yaml
+# Remove: kubectl delete -f traffic-fixture.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nfm-traffic
+  labels:
+    app.kubernetes.io/part-of: nfm-traffic-fixture
