@@ -115,7 +115,11 @@ function installations() {
             const pattern = base ? base[1] : primary.get(guide);
             assert(pattern, "No CDK entry point for " + file);
             const overrides = {};
-            if (base) {
+            // Option guides name the CDK context they document, for example
+            // advisor_context: '{"networkFlowMonitor":{"enabled":true}}'.
+            const documented = body.match(/^advisor_context:\s*'(\{.*\})'\s*$/m);
+            if (documented) Object.assign(overrides, JSON.parse(documented[1]));
+            else if (base) {
                 const flags = new Set(
                     [...body.matchAll(/"([a-z]+\.pattern\.enabled)"\s*:\s*true/g)].map((m) => m[1]),
                 );
