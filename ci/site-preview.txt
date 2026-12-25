@@ -12,6 +12,8 @@ On Windows, you can use:
 
 Open http://127.0.0.1:8000/ in your browser. Press Ctrl+C to stop the server.
 
-The pattern explorer, diagrams, fonts, and assistant icons are included.
+Each pattern guide includes its architecture and a Deployment inventory. Expand
+that panel to inspect the CDK resources, Helm charts and collector pipelines.
+The diagrams, fonts, dashboard previews and assistant icons are included.
 Use the assistant guide at /pattern-advisor/ if you also want to connect your
 own client. Viewing the site requires no AWS credentials or Node.js setup.
