@@ -115,6 +115,8 @@ extra_css:
   - assets/explorer/site.css
   - assets/explorer/guides.css
   - assets/explorer/signals.css
+  - assets/explorer/architecture.css
 
 hooks:
   - ci/pattern_catalog.py
+  - ci/architecture_maps.py
