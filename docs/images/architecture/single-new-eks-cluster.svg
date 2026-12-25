@@ -50,7 +50,7 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
     </g>
   </g>
   <g fill="none">
-    <polyline points="747,225 648,225" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="scaler" data-to="pods" data-label="Cluster Autoscaler → watches pods → Pending pods" />
+    <polyline points="747,225 648,225" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="scaler" data-to="pods" data-label="Cluster Autoscaler → watches pods → Pending pods" stroke-dasharray="5 4" />
     <polyline points="211.5,260 211.5,397" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="api" data-to="logs" data-label="Kubernetes API → publish logs → CloudWatch Logs" />
     <polyline points="869,260 869,365 869,365 869,397" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="scaler" data-to="asg" data-label="Cluster Autoscaler → adjust desired capacity → EC2 Auto Scaling" stroke-dasharray="5 4" />
   </g>

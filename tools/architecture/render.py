@@ -372,7 +372,7 @@ def foundation():
     d.node(
         "scaler", "compute", (747, 190, 244, 70), "Cluster Autoscaler", "Kubernetes controller", "operator"
     )
-    d.wire("scaler", "pods", "watches pods", start="w", end="e", at=(698, 216))
+    d.wire("scaler", "pods", "watches pods", start="w", end="e", at=(698, 216), control=True)
     d.node("logs", "region", (82, 397, 259, 70), "CloudWatch Logs", "EKS control-plane log group", "cw")
     d.node("asg", "region", (738, 397, 262, 70), "EC2 Auto Scaling", "Worker node capacity", "ec2")
     d.wire("api", "logs", "publish logs", at=(265, 368))
