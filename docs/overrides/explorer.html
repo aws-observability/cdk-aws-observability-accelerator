@@ -45,6 +45,7 @@
   </section>
 
   {% include "partials/launch-areas.html" %}
+  {% include "partials/agentic.html" %}
   {% include "partials/architecture-overview.html" %}
   {% include "partials/signals.html" %}
 
@@ -97,6 +98,7 @@
   {% endfor %}
   <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
   <script type="module" src="{{ 'assets/explorer/signals.mjs' | url }}"></script>
+  <script type="module" src="{{ 'assets/explorer/agentic.mjs' | url }}"></script>
   <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
 </div>
 {% endblock %}
