@@ -46,3 +46,18 @@ export function langfuseAddOns(options: AgentObservabilityOptions, account: stri
     }
     return addOns;
 }
+
+/** Gateway and agent: the layer a pattern keeps when it only swaps the telemetry destination. */
+export function agentLayerAddOns(options: AgentObservabilityOptions): blueprints.ClusterAddOn[] {
+    const baseUrl = langfuseBaseUrl(options);
+    return [
+        new BifrostAddOn({
+            modelMode: options.modelMode,
+            bedrock: options.bedrock,
+            fixtureBaseUrl: FIXTURE_URL,
+            otlpTracesUrl: baseUrl ? `${baseUrl}/api/public/otel/v1/traces` : undefined,
+            captureContent: options.captureContent
+        }),
+        new AgentWorkloadAddOn({ options, langfuseBaseUrl: baseUrl })
+    ];
+}
