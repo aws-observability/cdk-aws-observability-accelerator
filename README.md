@@ -4,6 +4,33 @@
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
+## New in 2027: agentic observability
+
+Observe AI agents on Amazon EKS. Follow one request from a [Strands Agents](https://strandsagents.com/) agent through its tool and the Bifrost LLM gateway to the model, then follow a whole conversation as one session.
+
+- **[Trace AI agents with Langfuse][agentic-guide].** A new Auto Mode pattern. The agent and Bifrost send OpenTelemetry traces straight to Langfuse, joined by W3C `traceparent`. Fixture model by default, Amazon Bedrock on request, bodies redacted by default.
+- **[Agent sessions in CloudWatch Omni][sessions-guide].** ADOT Python exports spans with an opaque `session.id` to the X-Ray OTLP endpoint, and Omni groups every turn, even across pods.
+- **[Onboard a service into CloudWatch Omni][omni-guide]**, **[pod-to-pod flows with Network Flow Monitor][nfm-guide]** and **[OTel Container Insights][otel-guide]**: opt-in features of the AWS-native patterns.
+- Ask the [pattern explorer][pattern-explorer] "trace my AI agents on EKS" or "pod-to-pod network traffic" to get the pattern and the feature guide. Draft notes: [v1.11.0][v1.11.0-notes].
+
+[![Langfuse trace of one agent request: invoke_agent with two chat spans through Bifrost to Claude Haiku 4.5 on Amazon Bedrock, and the lookup_eks_runbook tool span][langfuse-trace]][agentic-guide]
+
+```mermaid
+flowchart LR
+%% accelerator-map
+accTitle: Agentic observability on Amazon EKS
+accDescr: The sample agent calls the model through Bifrost, and its spans go either to Langfuse or, with session.id, through the X-Ray OTLP endpoint to CloudWatch Omni Agent sessions.
+  subgraph route_a["Inference"]
+    eks_a0["Amazon EKS Strands agent"] -->|model request with traceparent| eks_a1["Amazon EKS Bifrost gateway"] -->|fixture mode or Bedrock mode| bedrock_a2["Fixture model or Amazon Bedrock"]
+  end
+  subgraph route_b["Path 1: Langfuse"]
+    eks_b0["Amazon EKS agent and Bifrost"] -->|OTLP/HTTP spans| eks_b1["Amazon EKS Langfuse"]
+  end
+  subgraph route_c["Path 2: CloudWatch Omni"]
+    eks_c0["Amazon EKS agent pods"] -->|spans with session.id| xray_c1["AWS X-Ray OTLP endpoint"] -->|spans log group| cw_c2["Amazon CloudWatch Omni Agent sessions"]
+  end
+```
+
 <!-- --8<-- [start:site-overview] -->
 [Find your EKS observability pattern][pattern-explorer]. Describe your setup to preview a dashboard, compare CDK patterns, and get the guide and commands. Local AI assistants can use the same catalog through the [pattern advisor][advisor-guide].
 
@@ -158,6 +185,13 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 <!-- --8<-- [end:site-overview] -->
 
 [v1.10.0-notes]: docs/releases/v1.10.0.md
+[v1.11.0-notes]: docs/releases/v1.11.0.md
+[agentic-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+[sessions-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
+[omni-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md
+[nfm-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md
+[otel-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md#opentelemetry-container-insights-opt-in
+[langfuse-trace]: docs/patterns/images/agentic-observability/langfuse-trace-bedrock.png
 [explorer-preview]: docs/images/pattern-explorer.webp
 [pattern-explorer]: https://aws-observability.github.io/cdk-aws-observability-accelerator/
 [advisor-guide]: https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/
