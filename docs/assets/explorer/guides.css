@@ -218,6 +218,9 @@
 .md-typeset .guide-facts { width: fit-content; max-width: 100%; gap: .42rem 1.1rem; }
 .md-typeset .guide-facts dt { font-size: .61rem; }
 .md-typeset .guide-facts dd { font-size: .79rem; }
+.guide-steps { gap: .35rem; padding-block: .64rem .38rem; }
+.guide-steps a, .signal-switch a { display: inline-flex; align-items: center; gap: .26rem; min-height: 1.65rem; padding: .18rem .58rem; }
+.signal-switch svg, .page-outline svg { display: block; width: .92rem; height: .92rem; fill: currentColor; }
 .md-typeset .guide-body > p:has(img) { max-width: none; }
 .md-typeset .guide-body h2 { font-weight: 710; letter-spacing: -.035em; text-wrap: balance; }
 .md-typeset .guide-body h3 { font-weight: 665; letter-spacing: -.018em; }
