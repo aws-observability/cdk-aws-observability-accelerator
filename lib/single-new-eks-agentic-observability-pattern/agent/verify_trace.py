@@ -89,3 +89,35 @@ def check(observations: list[dict], expected_model_calls: int) -> list[str]:
             if value not in CONTENT_PLACEHOLDERS and not (isinstance(value, list) and not value):
                 problems.append(f"{o['name']} records {field} content: {str(value)[:80]}")
     return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--trace-id", required=True)
+    parser.add_argument("--model-calls", type=int, default=2, help="model calls per request (tool call + answer)")
+    parser.add_argument("--timeout", type=int, default=120, help="seconds to wait for ingestion")
+    args = parser.parse_args()
+    public_key, secret_key = os.environ.get("LANGFUSE_PUBLIC_KEY"), os.environ.get("LANGFUSE_SECRET_KEY")
+    if not public_key or not secret_key:
+        print("Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY.", file=sys.stderr)
+        return 2
+    deadline = time.time() + args.timeout
+    while True:
+        observations = fetch_observations(args.base_url, args.trace_id, public_key, secret_key)
+        problems = check(observations, args.model_calls)
+        if not problems or time.time() > deadline:
+            break
+        time.sleep(5)
+    print(f"trace {args.trace_id}: {len(observations)} observations")
+    print_tree(observations)
+    for problem in problems:
+        print(f"FAIL: {problem}")
+    if not problems:
+        total = sum((o.get("usageDetails") or {}).get("total", 0) for o in observations)
+        print(f"PASS: agent root, tool span, {args.model_calls} gateway generations, {total} tokens counted once, content redacted")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
