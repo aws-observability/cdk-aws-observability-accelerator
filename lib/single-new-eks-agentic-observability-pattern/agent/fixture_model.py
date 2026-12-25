@@ -34,3 +34,19 @@ def _text(content: Any) -> str:
 
 def _count_words(messages: list[dict[str, Any]]) -> int:
     return sum(len(_text(message.get("content")).split()) for message in messages)
+
+
+def plan_reply(messages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return the assistant message the fixture model sends for ``messages``."""
+    tool_results = [message for message in messages if message.get("role") == "tool"]
+    if tool_results:
+        facts = _text(tool_results[-1].get("content")).strip()
+        return {"role": "assistant", "content": f"From the EKS runbook: {facts}"}
+    question = next((_text(m.get("content")) for m in reversed(messages) if m.get("role") == "user"), "")
+    arguments = json.dumps({"topic": choose_topic(question)})
+    return {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": [{"id": TOOL_CALL_ID, "type": "function",
+                        "function": {"name": TOOL_NAME, "arguments": arguments}}],
+    }
