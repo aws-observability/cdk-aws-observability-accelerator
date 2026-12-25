@@ -19,6 +19,7 @@
             <button type="button" data-request="A new EKS Auto Mode cluster with AMP and Grafana">Auto Mode + Grafana</button>
             <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+            <button type="button" data-request="Trace my AI agents on EKS">AI agents</button>
           </div>
           <p class="matching-note">Matched in your browser. <a href="#architecture">See how the telemetry flows ↓</a></p>
         </form>
@@ -37,6 +38,7 @@
           </div>
           <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><div class="frame-actions"><a id="preview-map" href="{{ first.guide | url }}#architecture">Architecture</a> <a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div></div>
           <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
+          <div class="preview-feature" id="preview-feature" aria-live="polite" hidden><span>Opt-in feature</span><p><a id="preview-feature-link" href="{{ first.guide | url }}">Feature guide <span aria-hidden="true">↗</span></a><small id="preview-feature-summary"></small></p></div>
         </figure>
       </div>
     </div>
