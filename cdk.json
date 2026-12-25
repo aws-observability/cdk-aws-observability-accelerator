@@ -58,6 +58,20 @@
       "maxSize": 3,
       "ebsSize": 512
     },
+    "agentObservability": {
+      "modelMode": "fixture",
+      "telemetryDestination": "langfuse",
+      "captureContent": false,
+      "environment": "dev",
+      "agentReplicas": 1,
+      "bedrock": {
+        "modelId": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "maxTokens": 256
+      },
+      "langfuse": {
+        "mode": "self-hosted"
+      }
+    },
     "existing.cluster.name": "single-new-eks-observability-accelerator",
     "existing.kubectl.rolename": "YOUR_KUBECTL_ROLE"
   }

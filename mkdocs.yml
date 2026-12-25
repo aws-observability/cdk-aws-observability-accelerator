@@ -54,6 +54,8 @@ nav:
       - OSS ADOT Container Logs: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
       - Cost Monitoring: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
       - OSS Neuron with Inferentia: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+      - Agentic Observability with Langfuse: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+      - Agent Sessions in CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
     - Logs: logs.md
     - Tracing: tracing.md
   - Supporting Examples:

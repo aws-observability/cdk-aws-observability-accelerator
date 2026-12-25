@@ -188,6 +188,7 @@ Patterns:
         existing-eks-mixed-observability
         existing-eks-opensource-observability
         multi-acc-new-eks-mixed-observability
+        single-new-eks-agentic-observability
         single-new-eks-automode-awsnative-observability
         single-new-eks-automode-opensource-observability
         single-new-eks-awsnative-fargate-observability
