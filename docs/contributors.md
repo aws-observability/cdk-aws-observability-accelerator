@@ -24,3 +24,7 @@ We welcome the wider open source community and thank [those who contribute](http
 to this project.
 
 See the [project license](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/LICENSE) for the MIT No Attribution terms. The [font notices](assets/fonts/LICENSE.txt) accompany the typefaces used on this site.
+
+## Update an architecture diagram
+
+Edit the topology and its connections in `tools/architecture/render.py`, then run `python3 tools/architecture/render.py` from the repository root. Commit the regenerated SVGs with the source change. Run `python3 tools/architecture/render.py --check` to verify the published artwork.
