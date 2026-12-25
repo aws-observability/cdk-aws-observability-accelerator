@@ -149,6 +149,16 @@ sleep 10; aws logs get-query-results --region $AWS_REGION --query-id $QUERY_ID
 
 Every row must show one of the two session IDs and `env` = `dev`, and the trace IDs must match the ones the client printed.
 
+### What was verified, and where
+
+| Step | Verified | How |
+| --- | --- | --- |
+| Fresh opaque ID per new conversation, client IDs propagated, non-opaque IDs rejected, `session.id` on every span of a turn, missing-session-ID symptom | Locally | `agent/tests/test_sessions.py`, `agent/tests/test_agent_sessions.py` (pytest, no network) |
+| Two replicas, two interleaved conversations, grouping by `session.id` yields exactly each conversation's turns in order, distinct trace IDs, no prompt text in spans | Locally (kind) and live | kind cluster with an OpenTelemetry Collector file sink standing in for the X-Ray endpoint; then a live Auto Mode cluster in `us-west-2` |
+| Spans reach the custom log group through `x-aws-log-group`/`x-aws-log-stream` with Pod Identity credentials, carrying `session.id`, `service.name` and `deployment.environment.name` | Live | The Logs Insights queries above returned all 8 root spans of the smoke test with the right session, `env = dev` and the serving pod |
+| Sessions listed in **Omni → Agent sessions** and drill-down into a turn | **Needs a console check** | There is no public API or CLI for the Agent sessions view; follow the walkthrough below in your space |
+| `enableTransactionSearch: true` | Synthesis only | Not deployed: it changes an account-wide setting |
+
 ## Operator walkthrough in Omni
 
 Requires a live account with an Omni space; these steps follow [Agent sessions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-agent-sessions.html) and [Monitor agents in the web UI](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-monitor-agents-in-the-web-ui.html).
