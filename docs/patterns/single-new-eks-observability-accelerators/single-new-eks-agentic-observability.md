@@ -89,3 +89,34 @@ The pattern reads the `agentObservability` object from `cdk.json`. You can overr
 | `langfuse.mode` | `self-hosted` | `external` sends to a Langfuse project you already run |
 | `langfuse.baseUrl` | | Required for `external`. An `https` URL such as `https://cloud.langfuse.com` |
 | `langfuse.secretName` | `<stack name>/langfuse-api-keys` | Secrets Manager secret with the keys. Required for `external` |
+
+## Deploying
+
+1. Clone your forked repository
+
+```sh
+git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+```
+
+2. Install the AWS CDK Toolkit globally on your machine using
+
+```bash
+npm install -g aws-cdk
+```
+
+3. Install project dependencies by running `npm install` in the main folder of this cloned repository
+
+4. Deploy the pattern. The default is fixture mode with self-hosted Langfuse, and it makes no Bedrock calls.
+
+```bash
+make build
+make pattern single-new-eks-agentic-observability deploy
+```
+
+The first deployment takes about 40 minutes. The Langfuse release waits for ClickHouse to become ready.
+
+To call Amazon Bedrock instead of the fixture model, deploy with Bedrock mode:
+
+```bash
+make pattern single-new-eks-agentic-observability deploy -c agentObservability='{"modelMode":"bifrost"}'
+```
