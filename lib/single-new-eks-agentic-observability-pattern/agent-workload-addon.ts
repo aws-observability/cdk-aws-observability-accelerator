@@ -16,3 +16,14 @@ export const GATEWAY_URL = `http://bifrost.${GATEWAY_NAMESPACE}.svc.cluster.loca
 export const FIXTURE_URL = `http://${FIXTURE_NAME}.${AGENT_NAMESPACE}.svc.cluster.local:${FIXTURE_PORT}`;
 /** Directory with the agent's Dockerfile, source and tests. */
 export const AGENT_SOURCE_DIR = path.join(__dirname, 'agent');
+
+export interface AgentWorkloadProps {
+    readonly options: AgentObservabilityOptions;
+    /** Base URL the agent exports OTLP to (Langfuse), when telemetry is enabled. */
+    readonly langfuseBaseUrl?: string;
+}
+
+/** Model ID the agent requests from Bifrost (`provider/model`). */
+export function gatewayModelId(options: AgentObservabilityOptions): string {
+    return options.modelMode === 'fixture' ? `openai/${FIXTURE_MODEL_ID}` : `bedrock/${options.bedrock.modelId}`;
+}
