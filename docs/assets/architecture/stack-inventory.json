@@ -1226,6 +1226,141 @@
         ]
       }
     ],
+    "single-new-eks-agentic-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 9,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::SSM::Parameter": 1,
+          "AWS::SecretsManager::Secret": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability"
+        ],
+        "charts": [
+          "bifrost · llm-gateway",
+          "cert-manager · cert-manager",
+          "clickhouse-operator-helm · clickhouse-operator-system",
+          "external-secrets · external-secrets",
+          "kube-state-metrics · kube-system",
+          "langfuse · langfuse",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterSecretStore · agentic-secrets-manager",
+          "ConfigMap · kube-system/amazon-vpc-cni",
+          "Deployment · agents/eks-sample-agent",
+          "Deployment · agents/fixture-model",
+          "ExternalSecret · agents/langfuse-api-keys",
+          "ExternalSecret · langfuse/langfuse-init",
+          "ExternalSecret · llm-gateway/langfuse-otlp",
+          "IngressClass · alb",
+          "Namespace · agents",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · external-secrets",
+          "Namespace · langfuse",
+          "Namespace · llm-gateway",
+          "Namespace · prometheus-node-exporter",
+          "NetworkPolicy · agents/fixture-model-from-gateway",
+          "NetworkPolicy · llm-gateway/bifrost-from-agents",
+          "Service · agents/eks-sample-agent",
+          "Service · agents/fixture-model",
+          "ServiceAccount · agents/eks-sample-agent",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "StorageClass · auto-ebs-sc"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-agentic-omni-sessions": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::EKS::PodIdentityAssociation": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 9,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::Logs::LogGroup": 1,
+          "AWS::SSM::Parameter": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 7,
+          "Custom::AWSCDKCfnJson": 1,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability"
+        ],
+        "charts": [
+          "bifrost · llm-gateway",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/amazon-vpc-cni",
+          "Deployment · agents/eks-sample-agent",
+          "Deployment · agents/fixture-model",
+          "IngressClass · alb",
+          "Namespace · agents",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "NetworkPolicy · agents/fixture-model-from-gateway",
+          "NetworkPolicy · llm-gateway/bifrost-from-agents",
+          "Service · agents/eks-sample-agent",
+          "Service · agents/fixture-model",
+          "ServiceAccount · agents/eks-sample-agent",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
     "single-new-eks-apiserver-opensource-observability": [
       {
         "scope": "Workload",
@@ -1708,6 +1843,70 @@
         ]
       }
     ],
+    "single-new-eks-awsnative-network-flow-monitor": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 5,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::EKS::PodIdentityAssociation": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::NetworkFlowMonitor::Monitor": 1,
+          "AWS::NetworkFlowMonitor::Scope": 1,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "aws-network-flow-monitoring-agent",
+          "coredns",
+          "eks-pod-identity-agent",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · amazon-network-flow-monitor",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · amazon-network-flow-monitor/aws-network-flow-monitor-agent-service-account",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
     "single-new-eks-awsnative-observability": [
       {
         "scope": "Workload",
@@ -1759,6 +1958,71 @@
           "Namespace · prometheus-node-exporter",
           "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
           "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-awsnative-omni-onboarding": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 16,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "ConfigMap · omni-sample/omni-sample-code",
+          "CronJob · omni-sample/omni-traffic",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Deployment · omni-sample/omni-backend",
+          "Deployment · omni-sample/omni-frontend",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · omni-sample",
+          "Namespace · prometheus-node-exporter",
+          "Service · omni-sample/omni-backend",
+          "Service · omni-sample/omni-frontend",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · omni-sample/omni-sample"
         ],
         "vendor": [],
         "kustomizations": [],
