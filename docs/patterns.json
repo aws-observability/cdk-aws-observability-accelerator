@@ -39,7 +39,44 @@
       "preview": {
         "image": "patterns/images/perf-mon.png",
         "title": "CloudWatch · EKS performance"
-      }
+      },
+      "features": [
+        {
+          "id": "network-flow-monitor",
+          "title": "Network Flow Monitor",
+          "summary": "See which workloads exchange traffic, with bytes, TCP retransmissions and timeouts per flow.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor/",
+          "terms": [
+            "network flow monitor(?:ing)?",
+            "container network observability",
+            "pod[- ]to[- ]pod(?: network)?(?: traffic| flows?)?",
+            "network (?:traffic|flows?|observability)",
+            "tcp retransmissions?"
+          ]
+        },
+        {
+          "id": "omni-onboarding",
+          "title": "CloudWatch Omni onboarding",
+          "summary": "Send one namespace's traces, metrics and logs over OTLP to the CloudWatch agent so an existing Omni space can read them.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding/",
+          "terms": [
+            "(?:amazon )?(?:cloudwatch )?omni(?: space| onboarding)?",
+            "onboard (?:a |my |our |one )?(?:service|namespace)s?"
+          ]
+        },
+        {
+          "id": "otel-container-insights",
+          "title": "OTel Container Insights",
+          "summary": "Switch the CloudWatch add-on to OpenTelemetry metrics that you query with PromQL, or publish both during a migration.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/#opentelemetry-container-insights-opt-in",
+          "terms": [
+            "otel container insights",
+            "opentelemetry container insights",
+            "container insights (?:with|in|on|using) (?:otel|opentelemetry)",
+            "promql"
+          ]
+        }
+      ]
     },
     {
       "id": "single-new-eks-agentic-observability",
@@ -59,7 +96,34 @@
       "preview": {
         "image": "patterns/images/agentic-observability/langfuse-trace-bedrock.png",
         "title": "Langfuse · Agent trace with Bedrock"
-      }
+      },
+      "features": [
+        {
+          "id": "agent-tracing-langfuse",
+          "title": "Agent traces in Langfuse",
+          "summary": "Agent, tool, gateway and model spans in one Langfuse trace, with prompt and response bodies redacted by default.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability/",
+          "terms": [
+            "trace (?:my |our |the )?(?:ai |llm |genai )?agents?",
+            "(?:ai|llm|genai|gen ai|strands) agents?",
+            "agentic(?: ai| observability)?",
+            "langfuse",
+            "bifrost",
+            "llm (?:gateway|calls?|traces?|observability)"
+          ]
+        },
+        {
+          "id": "agent-sessions-omni",
+          "title": "Agent sessions in CloudWatch Omni",
+          "summary": "Group every turn of a conversation by session.id in CloudWatch Omni, even when different pods serve the turns.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions/",
+          "terms": [
+            "agent sessions?(?: in (?:amazon )?(?:cloudwatch )?omni)?",
+            "(?:conversation|multi[- ]turn|chat) sessions?",
+            "session\\.id"
+          ]
+        }
+      ]
     },
     {
       "id": "existing-eks-awsnative-observability",
@@ -79,7 +143,31 @@
       "preview": {
         "image": "patterns/images/awsnative-container-insights-1.png",
         "title": "CloudWatch · Kubernetes namespaces"
-      }
+      },
+      "features": [
+        {
+          "id": "omni-onboarding",
+          "title": "CloudWatch Omni onboarding",
+          "summary": "Send one namespace's traces, metrics and logs over OTLP to the CloudWatch agent so an existing Omni space can read them.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding/",
+          "terms": [
+            "(?:amazon )?(?:cloudwatch )?omni(?: space| onboarding)?",
+            "onboard (?:a |my |our |one )?(?:service|namespace)s?"
+          ]
+        },
+        {
+          "id": "otel-container-insights",
+          "title": "OTel Container Insights",
+          "summary": "Switch the CloudWatch add-on to OpenTelemetry metrics that you query with PromQL, or publish both during a migration.",
+          "guide": "patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/#opentelemetry-container-insights-opt-in",
+          "terms": [
+            "otel container insights",
+            "opentelemetry container insights",
+            "container insights (?:with|in|on|using) (?:otel|opentelemetry)",
+            "promql"
+          ]
+        }
+      ]
     },
     {
       "id": "single-new-eks-automode-awsnative-observability",
@@ -99,7 +187,21 @@
       "preview": {
         "image": "patterns/images/automode-perfmonitoring.png",
         "title": "CloudWatch · Auto Mode performance"
-      }
+      },
+      "features": [
+        {
+          "id": "otel-container-insights",
+          "title": "OTel Container Insights",
+          "summary": "Switch the CloudWatch add-on to OpenTelemetry metrics that you query with PromQL, or publish both during a migration.",
+          "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/#opentelemetry-container-insights-opt-in",
+          "terms": [
+            "otel container insights",
+            "opentelemetry container insights",
+            "container insights (?:with|in|on|using) (?:otel|opentelemetry)",
+            "promql"
+          ]
+        }
+      ]
     },
     {
       "id": "single-new-eks-opensource-observability",
