@@ -733,6 +733,27 @@ def agent_sessions():
     return d
 
 
+def network_flows():
+    d = Diagram(
+        "Pod-to-pod flows in Network Flow Monitor",
+        "An option of the AWS-native pattern. The Network Flow Monitor agent add-on on each node publishes flow metrics with EKS Pod Identity to a scope and cluster monitor. The EKS console and the Network Flow Monitor API read them.",
+        525,
+    )
+    d.zone("region", (16, 18, 1048, 490), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 260), "EKS observability cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("compute", (58, 121, 964, 186), "Managed worker nodes", "compute", "eks", icon="ec2")
+    d.node("pods", "compute", (80, 190, 250, 70), "Workload pods", "Pod-to-pod TCP traffic")
+    d.node("nfm-agent", "compute", (440, 190, 260, 70), "Flow monitor agent", "DaemonSet add-on", "agent")
+    d.node("identity", "compute", (780, 190, 220, 70), "EKS Pod Identity", "Publish-only IAM role", "operator")
+    d.wire("pods", "nfm-agent", "observes flows", start="e", end="w", at=(395, 217))
+    d.wire("identity", "nfm-agent", "IAM role", start="w", end="e", at=(740, 217), control=True)
+    d.node("monitor", "region", (430, 400, 280, 64), "Network Flow Monitor", "Scope and cluster monitor", "cw")
+    d.node("console", "region", (810, 400, 220, 64), "EKS console", "Service map and flows", "eks")
+    d.wire("nfm-agent", "monitor", "publish flow metrics", start="s", end="n", at=(570, 352))
+    d.wire("monitor", "console", "top contributors", start="e", end="w", at=(760, 424))
+    return d
+
+
 def catalogue():
     single_prefix = "single-new-eks-"
     models = {
@@ -834,6 +855,7 @@ def catalogue():
                 "cost-monitoring-ingress-observability": cost(),
                 "agentic-observability": agentic(),
                 "agentic-omni-sessions": agent_sessions(),
+                "awsnative-network-flow-monitor": network_flows(),
             }.items()
         }
     )
