@@ -279,3 +279,11 @@ in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/
 | Trace list shows only some requests | Transaction Search indexes 1 percent of spans as trace summaries by default | All spans are stored; query `"traces.default"` or raise the indexing percentage. |
 | Metrics missing, traces present | Agent log shows HTTP 400 from the metrics endpoint | An attribute value is longer than 1024 characters; trim it. |
 
+## Cost drivers
+
+- The sample sends about 360 requests per hour (three spans, two log records and counter increments each), stored in
+  Transaction Search (`aws/spans`), the OTLP log group and CloudWatch OTel metrics, at
+  [CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/).
+- The cluster itself (EKS control plane, EC2 nodes, NAT gateway) is the main cost of the AWS-native pattern.
+- The Omni space and its capabilities are billed to the space owner and are not changed by this stack.
+
