@@ -10,3 +10,20 @@ function renderMotion() {
   control.textContent = playing ? "Pause trace animation" : "Play trace animation";
 }
 
+if (section && control) {
+  control.hidden = false;
+  control.addEventListener("click", () => {
+    playing = !playing;
+    renderMotion();
+  });
+  preference.addEventListener("change", () => {
+    playing = !preference.matches;
+    renderMotion();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    renderMotion();
+  }).observe(section);
+  document.addEventListener("visibilitychange", renderMotion);
+  renderMotion();
+}
