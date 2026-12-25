@@ -82,6 +82,8 @@ def on_template_context(context, template_name, config):
 
 def on_page_context(context, page, config, nav):
     patterns = load_patterns(config)
+    if page.file.src_uri == "patterns/index.md":
+        context["cluster_counts"] = {kind: sum(p["cluster"] == kind for p in patterns) for kind in ("Existing", "New")}
     if page.file.src_uri == "index.md":
         for pattern in patterns:
             if preview := pattern.get("preview"):
