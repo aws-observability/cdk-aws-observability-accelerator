@@ -42,3 +42,11 @@ def choose_topic(question: str) -> str:
         if any(word in lowered for word in words):
             return topic
     return DEFAULT_TOPIC
+
+
+def lookup(topic: str) -> str:
+    """Return the runbook entry for ``topic`` (or the list of topics when unknown)."""
+    key = (topic or "").strip().lower()
+    if key in RUNBOOK:
+        return RUNBOOK[key]
+    return "Unknown topic. Known topics: " + ", ".join(sorted(RUNBOOK))
