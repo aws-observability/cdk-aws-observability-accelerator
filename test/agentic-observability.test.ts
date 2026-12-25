@@ -1,0 +1,90 @@
+import { readFileSync } from 'node:fs';
+import { EksBlueprint, HelmAddOn } from '@aws-quickstart/eks-blueprints';
+import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon';
+import { App } from 'aws-cdk-lib';
+import { Match, Template } from 'aws-cdk-lib/assertions';
+import AgenticPattern from '../lib/single-new-eks-agentic-observability-pattern';
+import { bedrockResourceArns } from '../lib/single-new-eks-agentic-observability-pattern/config';
+
+beforeAll(() => {
+    HelmAddOn.validateHelmVersions = false;
+    // Use the release's offline version map so the tests need no EKS credentials.
+    jest.spyOn(CoreAddOn.prototype, 'provideVersion').mockImplementation(async function (this: CoreAddOn, version) {
+        return this.provideDefaultAutoVersion(version);
+    });
+});
+
+afterAll(() => jest.restoreAllMocks());
+
+async function synthesize(agentObservability: Record<string, unknown> = {}): Promise<Template> {
+    const context = { ...JSON.parse(readFileSync('cdk.json', 'utf8')).context, agentObservability };
+    const app = new App({ context, autoSynth: false });
+    new AgenticPattern(app, 'agentic');
+    const stack = app.node.findChild('agentic-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    return Template.fromStack(stack);
+}
+
+/** Serialized JSON with CloudFormation tokens replaced by a placeholder. */
+function flatten(value: unknown): string {
+    if (typeof value === 'string') return value;
+    const join = (value as { 'Fn::Join'?: [string, unknown[]] })['Fn::Join'];
+    if (join) return join[1].map(part => typeof part === 'string' ? part : 'resolved-value').join(join[0]);
+    return JSON.stringify(value);
+}
+
+function manifests(template: Template): any[] {
+    return Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource'))
+        .flatMap(resource => JSON.parse(flatten(resource.Properties.Manifest)));
+}
+
+function chartValues(template: Template, chart: string): any {
+    const charts = Object.values(template.findResources('Custom::AWSCDK-EKS-HelmChart', { Properties: { Chart: chart } }));
+    expect(charts).toHaveLength(1);
+    return JSON.parse(flatten(charts[0].Properties.Values));
+}
+
+function find(all: any[], kind: string, name: string): any {
+    const match = all.find(resource => resource.kind === kind && resource.metadata.name === name);
+    expect(match).toBeDefined();
+    return match;
+}
+
+describe('default fixture mode with self-hosted Langfuse', () => {
+    let template: Template;
+    let all: any[];
+    beforeAll(async () => {
+        template = await synthesize();
+        all = manifests(template);
+    });
+
+    test('builds the Auto Mode base with the AWS-native add-ons and control plane logs', () => {
+        template.hasResourceProperties('AWS::EKS::Cluster', {
+            ComputeConfig: { Enabled: true, NodePools: ['system', 'general-purpose'] },
+            Logging: { ClusterLogging: { EnabledTypes: Match.arrayWith([{ Type: 'api' }, { Type: 'audit' }]) } }
+        });
+        template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'amazon-cloudwatch-observability' });
+    });
+
+    test('routes Bifrost to the fixture model only and grants it no AWS access', () => {
+        const values = chartValues(template, 'bifrost');
+        expect(Object.keys(values.bifrost.providers)).toEqual(['openai']);
+        expect(values.bifrost.providers.openai.network_config.base_url).toBe('http://fixture-model.agents.svc.cluster.local:8000');
+        expect(values.storage.persistence.enabled).toBe(false);
+        expect(values.rbac.licenseCheck.create).toBe(false);
+        template.resourcePropertiesCountIs('AWS::EKS::PodIdentityAssociation', { ServiceAccount: 'bifrost' }, 0);
+        expect(JSON.stringify(template.toJSON())).not.toContain('bedrock:InvokeModel');
+    });
+
+    test('exports Bifrost spans to Langfuse with content off and the header from a Secret', () => {
+        const values = chartValues(template, 'bifrost');
+        const otel = values.bifrost.plugins.otel;
+        expect(otel.enabled).toBe(true);
+        expect(otel.config.collector_url).toBe('http://langfuse-web.langfuse.svc.cluster.local:3000/api/public/otel/v1/traces');
+        expect(otel.config.headers.Authorization).toBe('env.LANGFUSE_OTLP_AUTHORIZATION');
+        expect(otel.config.disable_content_logging).toBe(true);
+        expect(values.bifrost.client.disableContentLogging).toBe(true);
+        expect(values.env).toContainEqual({ name: 'LANGFUSE_OTLP_AUTHORIZATION',
+            valueFrom: { secretKeyRef: { name: 'langfuse-otlp', key: 'authorization' } } });
+    });
+});
