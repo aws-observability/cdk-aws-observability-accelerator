@@ -63,3 +63,82 @@ test('the native pattern is unchanged when Omni onboarding is absent or disabled
         .toHaveLength(0);
 });
 
+describe('with Omni onboarding enabled', () => {
+    let template: Template;
+    let objects: Record<string, any>[];
+    beforeAll(async () => {
+        template = await synthesizeNative({ omniOnboarding: { ...enabled, environmentName: 'omni-walkthrough' } });
+        objects = kubernetesObjects(template);
+    });
+    const find = (kind: string, name: string): Record<string, any> => {
+        const found = objects.find(object => object.kind === kind && object.metadata.name === name);
+        if (!found) throw new Error(`${kind}/${name} is not in the template`);
+        return found;
+    };
+
+    test('the CloudWatch add-on is pinned to 8.x with OTLP on and the sample outside Auto monitor', () => {
+        const addon = cloudWatchAddOn(template);
+        expect(addon.Properties.AddonVersion).toBe(ADDON_VERSION);
+        expect(JSON.parse(addon.Properties.ConfigurationValues)).toEqual({
+            otlp: { enabled: true },
+            manager: { applicationSignals: { autoMonitor: { exclude: { python: { namespaces: ['omni-sample'] } } } } }
+        });
+    });
+
+    test('the agent role carries the policies the OTLP endpoint needs', () => {
+        template.hasResourceProperties('AWS::IAM::Role', {
+            ManagedPolicyArns: Match.arrayWith([
+                Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([':iam::aws:policy/CloudWatchAgentServerPolicy']) ]) }),
+                Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([':iam::aws:policy/AWSXrayWriteOnlyAccess']) ]) })
+            ])
+        });
+        expect(find('ServiceAccount', 'cloudwatch-agent').metadata.annotations['eks.amazonaws.com/role-arn']).toBeDefined();
+    });
+
+    test('the namespace, two Deployments and Services, and the traffic generator are applied', () => {
+        find('Namespace', 'omni-sample');
+        for (const name of [FRONTEND, BACKEND]) {
+            expect(find('Deployment', name).metadata.namespace).toBe('omni-sample');
+            expect(find('Service', name).spec.ports).toEqual([{ name: 'http', port: 8080, targetPort: 'http' }]);
+        }
+        const traffic = find('CronJob', TRAFFIC);
+        expect(traffic.spec.concurrencyPolicy).toBe('Forbid');
+        expect(traffic.spec.jobTemplate.spec.activeDeadlineSeconds).toBeLessThanOrEqual(600);
+        expect(env(traffic.spec.jobTemplate.spec.template.spec.containers[0])).toMatchObject({ REQUESTS: '60' });
+    });
+
+    test('each service sends OTLP to the agent with a stable service and environment identity', () => {
+        for (const name of [FRONTEND, BACKEND]) {
+            const pod = find('Deployment', name).spec.template;
+            expect(pod.metadata.annotations['resource.opentelemetry.io/service.name']).toBe(name);
+            const values = env(pod.spec.containers[0]);
+            expect(values).toMatchObject({
+                OTEL_SERVICE_NAME: name,
+                OTEL_EXPORTER_OTLP_ENDPOINT: 'http://cloudwatch-agent.amazon-cloudwatch.svc.cluster.local:4318',
+                OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
+                OTEL_LOGS_EXPORTER: 'otlp',
+                OTEL_METRICS_EXPORTER: 'otlp',
+                OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: 'true'
+            });
+            expect(values.OTEL_RESOURCE_ATTRIBUTES).toContain('service.namespace=omni-sample,deployment.environment.name=omni-walkthrough');
+        }
+        expect(env(find('Deployment', FRONTEND).spec.template.spec.containers[0]).BACKEND_URL)
+            .toBe('http://omni-backend.omni-sample.svc.cluster.local:8080/api/item');
+    });
+
+    test('every sample container has limits, drops capabilities and needs no AWS credentials', () => {
+        const pods = [find('Deployment', FRONTEND), find('Deployment', BACKEND)].map(d => d.spec.template.spec)
+            .concat(find('CronJob', TRAFFIC).spec.jobTemplate.spec.template.spec);
+        for (const pod of pods) {
+            expect(pod.automountServiceAccountToken).toBe(false);
+            expect(pod.securityContext.runAsNonRoot).toBe(true);
+            for (const container of [...(pod.initContainers ?? []), ...pod.containers]) {
+                expect(container.resources.limits).toEqual({ cpu: expect.any(String), memory: expect.any(String) });
+                expect(container.securityContext).toMatchObject({ readOnlyRootFilesystem: true, capabilities: { drop: ['ALL'] } });
+            }
+        }
+        expect(find('ServiceAccount', 'omni-sample').metadata.annotations).toBeUndefined();
+        expect(find('ConfigMap', 'omni-sample-code').data['app.py']).toContain('OpenTelemetryMiddleware');
+    });
+});
+
