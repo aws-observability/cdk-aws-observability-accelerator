@@ -68,3 +68,14 @@ class QuietHandler(WSGIRequestHandler):
         pass
 
 
+def main():
+    roles = {"frontend": frontend, "backend": backend}
+    if len(sys.argv) != 2 or sys.argv[1] not in roles:
+        sys.exit("usage: app.py frontend|backend")
+    app = OpenTelemetryMiddleware(roles[sys.argv[1]])
+    log.info("%s listening on port %d", sys.argv[1], PORT)
+    make_server("0.0.0.0", PORT, app, handler_class=QuietHandler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
