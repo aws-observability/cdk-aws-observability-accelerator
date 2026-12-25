@@ -19,6 +19,7 @@ import OpenSourcePattern from '../lib/single-new-eks-opensource-observability-pa
 import GravitonPattern from '../lib/single-new-eks-opensource-observability-pattern/graviton-index';
 import GpuPattern from '../lib/single-new-eks-opensource-observability-pattern/gpu-index';
 import InferentiaPattern from '../lib/single-new-eks-opensource-observability-pattern/neuron/inferentia-index';
+import { NetworkFlowMonitorAddOn } from '../lib/common/network-flow-monitor-addon';
 
 beforeAll(() => {
     HelmAddOn.validateHelmVersions = false;
@@ -250,4 +251,12 @@ test('Kubecost uses the existing release name, AMP workspace and IAM-backed serv
     expect(values).toContain('kubecost-cost-analyzer-amp');
     expect(values).toContain('kubecost-prometheus-server-amp');
     template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: 'AL2023_x86_64_STANDARD' });
+});
+
+test('the native pattern adds no Network Flow Monitor resources by default', async () => {
+    const template = await synthesize(NativePattern);
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 0);
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Monitor', 0);
+    template.resourceCountIs('AWS::EKS::PodIdentityAssociation', 0);
+    expect(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'aws-network-flow-monitoring-agent' } })).toEqual({});
 });
