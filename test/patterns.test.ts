@@ -305,3 +305,11 @@ test('the existing-cluster native pattern can dual-publish Container Insights', 
     template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: 'existing-cluster', AddonName: 'amazon-cloudwatch-observability' });
     expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values: dualValues });
 });
+
+test.each([
+    [{ cloudWatchInsightsMode: 'OTel' }, /Set cloudWatchInsightsMode to one of classic, otel, dual \(received "OTel"\)/],
+    [{ cloudWatchInsightsMode: 'otel', cloudWatchInsightsAddOnVersion: '8.0.0' }, /Set cloudWatchInsightsAddOnVersion to an add-on version/],
+    [{ cloudWatchInsightsMode: 'dual', cloudWatchInsightsAddOnVersion: 'v6.1.9-eksbuild.1' }, /needs amazon-cloudwatch-observability 6\.2\.0 or later/]
+])('the native pattern rejects the Container Insights options %j', async (context, message) => {
+    await expect(synthesize(NativePattern, context)).rejects.toThrow(message);
+});
