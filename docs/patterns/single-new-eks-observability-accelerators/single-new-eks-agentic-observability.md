@@ -228,3 +228,40 @@ trace dfc677215fdb2b1aa414a93878098e14: 8 observations
       - [GENERATION] chat fixture-model model=fixture-model usage={'input': 73, 'output': 36, 'total': 109}
 PASS: agent root, tool span, 2 gateway generations, 166 tokens counted once, content redacted
 ```
+
+## What you see in Langfuse
+
+Open `http://127.0.0.1:13000` and sign in as `admin@agentic-observability.local`. Get the password with:
+
+```bash
+kubectl -n langfuse get secret langfuse-init -o jsonpath='{.data.adminPassword}' | base64 -d; echo
+```
+
+Open the project **EKS agents**, then **Tracing**. Each request is one trace:
+
+- `invoke_agent eks-sample-agent` is the root span, from the agent. It carries the session ID, the model mode and the pod name.
+- Each `chat` span is one model turn by the agent. Under it, Bifrost adds the `/v1/chat/completions` gateway span and the provider generation with the model name and token usage.
+- `lookup_eks_runbook` is the tool span.
+- Input and output show `[REDACTED]`.
+
+![Langfuse trace in fixture mode](../images/agentic-observability/langfuse-trace-fixture.png)
+
+In Bedrock mode the same request gives the same trace shape. The generations show the Claude Haiku 4.5 inference profile, its token usage and the cost Langfuse calculates from it. One request made two Bedrock calls, 1,557 tokens in total, about $0.002:
+
+```console
+- [SPAN] invoke_agent eks-sample-agent
+  - [SPAN] chat model=bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0
+    - [GENERATION] /v1/chat/completions model=us.anthropic.claude-haiku-4-5-20251001-v1:0
+      - [GENERATION] chat us.anthropic.claude-haiku-4-5-20251001-v1:0 ... usage={'input': 652, 'output': 60, 'total': 712}
+  - [TOOL] lookup_eks_runbook
+  - [SPAN] chat model=bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0
+    - [GENERATION] /v1/chat/completions model=us.anthropic.claude-haiku-4-5-20251001-v1:0
+      - [GENERATION] chat us.anthropic.claude-haiku-4-5-20251001-v1:0 ... usage={'input': 763, 'output': 82, 'total': 845}
+PASS: agent root, tool span, 2 gateway generations, 1557 tokens counted once, content redacted
+```
+
+![Langfuse trace in Bedrock mode](../images/agentic-observability/langfuse-trace-bedrock.png)
+
+Token usage is reported once. Bifrost reports it on the model generation, and the agent removes its own copy from the `chat` span so the trace total is not doubled. The fixture model reports deterministic token counts and has no price, so its costs show `$0.00`.
+
+To record content while you debug, deploy with `"captureContent": true`. Turn it off again before real users send prompts.
