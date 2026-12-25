@@ -175,3 +175,52 @@ kubectl -n omni-sample logs deploy/omni-frontend --tail=3
 Expected: the add-on is `ACTIVE` at your 8.x build, the DaemonSet pods are ready, both Deployments are `1/1`, and the
 frontend log shows `frontend received widget from backend`.
 
+## Find it in Omni
+
+Open `https://<domain-name>.cloudwatch-omni.global.app.aws`, choose the space, and set the time range to include the
+traffic (allow about five minutes for the first data).
+
+1. **Service and dependency.** Open **Application map**, grouped by **Application**. Find the application
+   `omni-sample` (the `service.namespace`). It contains the services `omni-frontend` and `omni-backend`, with a
+   **Calls** relationship from `omni-frontend` to `omni-backend`. Filter **Environment** by `omni-walkthrough` to
+   isolate the sample. Open `omni-frontend` and choose **Dependencies › Callees**: `omni-backend` is listed with the
+   `GET` operation.
+2. **Matching trace.** From the service, choose **Analyze traces** and open a recent trace. The Timeline shows the
+   `omni-frontend` `SERVER` span, its `CLIENT` child (`GET`, `url.full` ending in `/api/item`), and the
+   `omni-backend` `SERVER` span, all with one trace ID. The same trace in SQL:
+
+    ```sql
+    SELECT `@timestamp`, traceId, spanId, parentSpanId, kind, name,
+           resource['attributes']['service.name'] AS service,
+           resource['attributes']['deployment.environment.name'] AS environment
+    FROM "traces.default"
+    WHERE `@timestamp` >= NOW() - INTERVAL '30' MINUTE
+      AND resource['attributes']['service.namespace'] = 'omni-sample'
+    ORDER BY `@timestamp` DESC
+    LIMIT 20
+    ```
+
+    Pick one `traceId` and run `SELECT * FROM "traces.default" WHERE traceId = '<trace-id>'` to see all three spans.
+3. **Log line for the trace.** In the trace header choose **Show logs for this trace**, or query:
+
+    ```sql
+    SELECT `@timestamp`, `@logGroupName`, `@message`
+    FROM "logs.default"
+    WHERE `@timestamp` >= NOW() - INTERVAL '30' MINUTE
+      AND traceId = '<trace-id>'
+    LIMIT 20
+    ```
+
+    Expected: `frontend received widget from backend` and `backend served item widget` from
+    `/aws/cwagent/<cluster>/otlp`, carrying `service.name` and `deployment.environment.name`.
+4. **Fresh metric.** In **Explore metrics**, switch to **Code** and run:
+
+    ```promql
+    sum by ("@resource.service.name", "@resource.deployment.environment.name") (
+      {"omni_sample.requests", "@resource.service.namespace"="omni-sample"}
+    )
+    ```
+
+    Expected: one series per service with `@resource.deployment.environment.name="omni-walkthrough"`, increasing
+    after each traffic burst.
+
