@@ -265,3 +265,15 @@ PASS: agent root, tool span, 2 gateway generations, 1557 tokens counted once, co
 Token usage is reported once. Bifrost reports it on the model generation, and the agent removes its own copy from the `chat` span so the trace total is not doubled. The fixture model reports deterministic token counts and has no price, so its costs show `$0.00`.
 
 To record content while you debug, deploy with `"captureContent": true`. Turn it off again before real users send prompts.
+
+## Cost
+
+You pay for:
+
+- EKS: the cluster fee, plus Auto Mode compute for the nodes. Self-hosted Langfuse needs about 2 vCPU and 5 GiB of memory in requests, and that is most of the pattern's compute.
+- Amazon EBS: about 47 GiB of encrypted gp3 volumes for Langfuse (ClickHouse 20 GiB, keeper 5 GiB, PostgreSQL 10 GiB, Redis 2 GiB, S3-compatible store 10 GiB).
+- AWS Secrets Manager: two secrets for self-hosted Langfuse, or the one you bring.
+- CloudWatch: control plane logs and Container Insights, as in the AWS-native pattern.
+- Amazon Bedrock, in Bedrock mode only. Each request makes two model calls, a tool call and an answer. Each call generates at most `bedrock.maxTokens` tokens (256 by default). Use [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/) for your model. Fixture mode makes no Bedrock calls.
+
+The agent does not send requests by itself. You pay for Bedrock only when you call `/invoke`.
