@@ -97,3 +97,22 @@
 .inventory-types div { display: flex; justify-content: space-between; gap: .5rem; padding: .12rem 0; border-bottom: 1px solid var(--line); }
 .inventory-types dt, .inventory-types dd { margin: 0; }
 @media (max-width: 640px) { .map-keys { gap: 2px 8px; }.map-tools { align-items: flex-start; } }
+/* Static rendering of the Mermaid accelerator maps in feature guides. */
+.md-typeset figure.route-map { display: block; width: 100%; margin: 1rem 0; padding: 0; overflow: hidden; text-align: start; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.route-map figcaption { display: grid; gap: 4px; max-width: none; margin: 0; padding: 15px 19px; border-bottom: 1px solid var(--line); font: 450 13px/1.48 "DM Sans", sans-serif; color: var(--muted); text-align: start; }
+.route-map figcaption strong { font-size: 18px; font-weight: 690; color: var(--ink); line-height: 1.22; letter-spacing: -.025em; }
+.md-typeset .route-map ol { list-style: none; margin: 0; padding: 0; }
+.md-typeset .route-map li { margin: 0; }
+.md-typeset .route-list { display: grid; gap: 14px; padding: 16px 19px 18px; }
+.route-label { display: block; margin-bottom: 8px; color: var(--link); font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.md-typeset .route-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.route-node { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--border-control); border-radius: 9px; background: var(--paper); color: var(--ink); font: 600 13px/1.35 "DM Sans", sans-serif; }
+.route-node img { flex: none; width: 22px; height: 22px; border-radius: 4px; }
+.route-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--link); }
+.route-edge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font: 11px/1.4 var(--mono); }
+.route-edge::after { content: "→"; color: var(--link); font: 700 15px/1 "DM Sans", sans-serif; }
+@media (max-width: 600px) {
+  .md-typeset .route-steps { flex-direction: column; align-items: stretch; }
+  .route-edge { padding-inline-start: 14px; }
+  .route-edge::after { content: "↓"; }
+}
