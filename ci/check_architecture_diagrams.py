@@ -1,5 +1,6 @@
 """Check that the accessible SVG topology agrees with its visible geometry."""
 
+import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -55,15 +56,111 @@ def check_connections(root, path):
     return groups, edges
 
 
+def check_inventory(path, svg, groups, edges, patterns):
+    key = path.stem
+    cost = "single-new-eks-cost-monitoring-ingress-observability"
+    if key == "assistant-workflow":
+        return
+    if key == "grafana-dashboard-delivery":
+        assert {
+            ("flux", "git"),
+            ("flux", "resources"),
+            ("eso", "ssm"),
+            ("eso", "secret"),
+            ("operator", "secret"),
+            ("operator", "resources"),
+            ("operator", "amg"),
+        } <= edges, key
+        return
+    records = patterns[cost if key == "kubecost-telemetry" else key]
+    pipelines = [p for g in records for p in g["pipelines"]]
+    charts = {c for g in records for c in g["charts"]}
+    objects = {o for g in records for o in g["objects"]}
+    jobs = {j for p in pipelines for j in p["scrapeJobs"]}
+    routes = {(r, e) for p in pipelines for r in p["receivers"] for e in p["exporters"]}
+    paths = {p.split("/")[-1] for g in records for p in g["kustomizations"]}
+    if {"amp", "traces", "flux"} <= groups.keys():
+        assert {("prometheus", "prometheusremotewrite"), ("otlp", "awsxray")} <= routes, key
+        assert {
+            ("metrics", "amp"),
+            ("traces", "xray"),
+            ("amg", "amp"),
+            ("amg", "cw"),
+            ("amg", "xray"),
+            ("operator", "amg"),
+        } <= edges, key
+        assert "flux2 · flux-system" in charts and "infrastructure" in paths, key
+        assert {
+            "GitRepository · grafana-operator/grafana-dashboards",
+            "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+        } <= objects, key
+    if "extracted" in groups:
+        assert ("prometheus", "awsemf") in routes, key
+        assert {("metrics", "cwmetrics"), ("cwmetrics", "extracted")} <= edges, key
+    if key == "single-new-eks-fargate-opensource-observability":
+        profiles = {ns: p["policies"] for g in records for p in g["profiles"] for ns in p["namespaces"]}
+        assert "ConfigMap · aws-observability/aws-logging" in objects
+        assert "CloudWatchAgentServerPolicy" in profiles["grafana-operator"]
+        if "CloudWatchAgentServerPolicy" not in profiles["default"]:
+            assert "#226" in svg.get("data-summary"), key
+    if key == cost:
+        assert {"cost-analyzer · kubecost", "aws-load-balancer-controller · kube-system"} <= charts
+        gaps = [g.get("data-gap", "") for g in svg.iter(NS + "g")]
+        assert any("#225" in gap for gap in gaps) and ("alb", "svc") not in edges, key
+    if key == "kubecost-telemetry":
+        assert "kubecost" in jobs and "aws-for-fluent-bit · aws-for-fluent-bit" in charts
+        assert any(p["scrapeTargets"].get("kubecost") == ["cost.example.com:9003"] for p in pipelines)
+        assert ("svc", "collector") not in edges
+        assert any("No listener on 9003" == g.get("data-gap") for g in svg.iter(NS + "g"))
+        assert {("filelog", "awscloudwatchlogs"), ("prometheus", "prometheusremotewrite")} <= routes
+        assert {
+            ("prom", "amp"),
+            ("collector", "amp"),
+            ("files", "collector"),
+            ("files", "fluent"),
+            ("collector", "adotlogs"),
+            ("fluent", "fblogs"),
+        } <= edges
+    if "receiver" in groups:
+        assert {("source", "receiver"), ("receiver", "export"), ("export", "backend")} <= edges, key
+        if "container-logs" in key:
+            assert any(
+                p["mode"] == "deployment"
+                and "filelog" in p["receivers"]
+                and "awscloudwatchlogs" in p["exporters"]
+                for p in pipelines
+            )
+            return
+        expected = {
+            "adotmetrics": ("otel-collector-metrics", "adot"),
+            "apiserver": ("apiserver", "apiserver"),
+            "nginx": ("kubernetes-nginx", "nginx"),
+            "java": ("kubernetes-java-jmx", "java"),
+            "istio": ("kubernetes-istio", "istio"),
+        }
+        job, folder = next(pair for name, pair in expected.items() if name in key)
+        assert job in jobs and folder in paths, (key, job, folder)
+        assert ("receiver", "source") in edges and ("prometheus", "prometheusremotewrite") in routes, key
+        wire = svg.find(f".//{NS}polyline[@data-from='receiver'][@data-to='source']")
+        assert wire.get("marker-end") == "url(#control)" and wire.get("stroke-dasharray"), key
+
+
 def check_diagrams(browser, site, url):
     root = Path(__file__).resolve().parents[1]
-    expected = {p.stem for p in (root / "docs/patterns").glob("*/*.md")} | {"assistant-workflow"}
+    expected = {p.stem for p in (root / "docs/patterns").glob("*/*.md")} | {
+        "assistant-workflow",
+        "grafana-dashboard-delivery",
+        "kubecost-telemetry",
+    }
+    inventory = json.loads((site / "assets/architecture/stack-inventory.json").read_text())["patterns"]
+    assert set(inventory) == {p.stem for p in (root / "docs/patterns").glob("*/*.md")}
     files = sorted((site / "images/architecture").glob("*.svg"))
     assert {p.stem for p in files} == expected
     page = browser.new_page()
     for path in files:
         svg = ET.parse(path).getroot()
         groups, edges = check_connections(svg, path)
+        check_inventory(path, svg, groups, edges, inventory)
         if "apiserver" in path.stem:
             assert groups["source"].get("data-parent") == "control"
         if path.stem == "single-new-eks-automode-opensource-observability":
@@ -102,4 +199,6 @@ def check_diagrams(browser, site, url):
         }""")
         assert not overflow, (path, overflow)
     page.close()
-    print(f"Checked containment, directed connectors and label fit in {len(files)} architecture diagrams.")
+    print(
+        f"Checked deployment data, directional connections and label fit in {len(files)} architecture diagrams."
+    )
