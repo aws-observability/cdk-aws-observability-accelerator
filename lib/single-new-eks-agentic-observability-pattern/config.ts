@@ -67,3 +67,40 @@ function boundedInteger(key: string, value: unknown, min: number, max: number): 
     }
     return value;
 }
+
+/** Read and validate `agentObservability` from CDK context, filling in the documented defaults. */
+export function agentObservabilityOptions(scope: Construct): AgentObservabilityOptions {
+    const raw = utils.valueFromContext(scope, 'agentObservability', {}) ?? {};
+    // `-c agentObservability='{...}'` arrives as a JSON string; cdk.json supplies an object.
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        throw new Error('agentObservability must be an object in cdk.json or -c agentObservability=\'{...}\'.');
+    }
+    const defaults = defaultAgentObservabilityOptions;
+    const bedrock = { ...defaults.bedrock, ...(parsed.bedrock ?? {}) };
+    const langfuse = { ...defaults.langfuse, ...(parsed.langfuse ?? {}) };
+    const options: AgentObservabilityOptions = {
+        modelMode: oneOf('modelMode', parsed.modelMode ?? defaults.modelMode, ['fixture', 'bifrost'] as const),
+        telemetryDestination: oneOf('telemetryDestination', parsed.telemetryDestination ?? defaults.telemetryDestination,
+            ['langfuse', 'none'] as const),
+        captureContent: parsed.captureContent === true,
+        environment: String(parsed.environment ?? defaults.environment),
+        agentReplicas: boundedInteger('agentReplicas', parsed.agentReplicas ?? defaults.agentReplicas, 1, 10),
+        bedrock: {
+            modelId: String(bedrock.modelId),
+            maxTokens: boundedInteger('bedrock.maxTokens', bedrock.maxTokens, 1, 1024)
+        },
+        langfuse: {
+            mode: oneOf('langfuse.mode', langfuse.mode, ['self-hosted', 'external'] as const),
+            baseUrl: langfuse.baseUrl,
+            secretName: String(langfuse.secretName)
+        }
+    };
+    if (!/^[a-z0-9.-]+\.[a-z0-9.:_-]+$/i.test(options.bedrock.modelId)) {
+        throw new Error(`agentObservability.bedrock.modelId ${JSON.stringify(options.bedrock.modelId)} is not a Bedrock model or inference profile ID.`);
+    }
+    if (options.langfuse.mode === 'external' && !/^https:\/\/[^/]+/.test(options.langfuse.baseUrl ?? '')) {
+        throw new Error('agentObservability.langfuse.baseUrl must be an https:// URL when langfuse.mode is external.');
+    }
+    return options;
+}
