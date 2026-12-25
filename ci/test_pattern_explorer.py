@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from check_architecture_diagrams import check_diagrams
 from check_site_links import validate_pages
 
 
@@ -66,6 +67,11 @@ def check_headers_and_prompts(browser, site, url):
         source = "docs/" + (route + "index.md" if route == "patterns/" else route.rstrip("/") + ".md")
         assert "Read " + source + " in this checkout" in text and (project / source).is_file(), route
         if route.startswith("patterns/") and route != "patterns/":
+            diagram = page.locator(".guide-body figure.architecture-map")
+            expect(diagram).to_have_count(1)
+            asset = diagram.locator(".map-zoom")
+            expect(asset).to_have_attribute("href", re.compile(r"images/architecture/[^/]+\.svg$"))
+            asset.locator("img").evaluate("img => img.decode()")
             match = re.search(r"get_pattern with the ID ([a-z0-9-]+)\.", text)
             assert match and match[1] in stacks, (route, text)
             if route in canonical:
@@ -354,6 +360,7 @@ if __name__ == "__main__":
         validate_pages(args.site, url)
         browser = playwright.chromium.launch(executable_path=args.browser_executable)
         try:
+            check_diagrams(browser, args.site, url)
             check_headers_and_prompts(browser, args.site, url)
             check(browser, url, args.screenshots)
             check_guides(browser, url, args.screenshots)
