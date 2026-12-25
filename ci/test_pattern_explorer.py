@@ -34,6 +34,47 @@ def serve_site(site):
                 thread.join()
 
 
+def check_headers_and_prompts(browser, site, url):
+    # Reviewers may open a completely offline archive with JavaScript disabled.
+    context = browser.new_context(java_script_enabled=False, viewport={"width": 320, "height": 844})
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+    page = context.new_page()
+    catalog = json.loads((site / "patterns.json").read_text())["patterns"]
+    stacks = {pattern["id"] for pattern in catalog}
+    canonical = {pattern["guide"]: pattern["id"] for pattern in catalog}
+    project = Path(__file__).resolve().parents[1]
+    for file in sorted(site.rglob("*.html")):
+        route = file.relative_to(site).as_posix().removesuffix("index.html")
+        page.goto(url + route, wait_until="domcontentloaded")
+        header = page.locator(".md-header__source .md-source")
+        expect(header).to_be_visible()
+        expect(header).to_have_attribute("href", "https://github.com/aws-observability/cdk-aws-observability-accelerator")
+        expect(header.locator(".md-source__fact--version")).to_contain_text(re.compile(r"[0-9]"))
+        for field in ("stars", "forks"):
+            fact = header.locator(".md-source__fact--" + field)
+            expect(fact).to_be_visible()
+            expect(fact).to_contain_text(re.compile(r"\d|unavailable"))
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+
+        if route in ("", "404.html", "contributors/", "pattern-advisor/"):
+            continue
+        handoff = page.locator(".guide-handoff")
+        handoff.locator("summary").click()
+        prompt = handoff.locator("code")
+        expect(prompt).to_be_visible()
+        text = prompt.inner_text()
+        source = "docs/" + (route + "index.md" if route == "patterns/" else route.rstrip("/") + ".md")
+        assert "Read " + source + " in this checkout" in text and (project / source).is_file(), route
+        if route.startswith("patterns/") and route != "patterns/":
+            match = re.search(r"get_pattern with the ID ([a-z0-9-]+)\.", text)
+            assert match and match[1] in stacks, (route, text)
+            if route in canonical:
+                assert match[1] == canonical[route], route
+            else:
+                assert re.search(r"make pattern\s+" + re.escape(match[1]) + r"\s+(?:deploy|destroy|synth)\b", (project / source).read_text()), route
+    context.close()
+
+
 def check(browser, url, screenshots):
     desktop = browser.new_context(viewport={"width": 1440, "height": 960})
     desktop.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
@@ -70,6 +111,8 @@ def check(browser, url, screenshots):
     expect(page.locator("#lightbox-title")).to_contain_text("CloudWatch")
     page.keyboard.press("Escape")
     expect(page.get_by_role("button", name="See dashboard")).to_be_focused()
+    agent_url = page.locator("#plan-assistant").get_attribute("href")
+    assert "existing-eks-awsnative-observability/#assistant-workflow" in agent_url, agent_url
     guide_url = page.locator("#plan-validation").get_attribute("href")
     if screenshots:
         page.screenshot(path=screenshots / "pattern-plan.png")
@@ -78,6 +121,7 @@ def check(browser, url, screenshots):
 
     page.get_by_role("button", name="GPU monitoring").click()
     expect(page.locator("#preview-name")).to_contain_text("NVIDIA")
+    expect(page.locator("#preview-assistant")).to_have_attribute("href", re.compile("single-new-eks-gpu-opensource-observability/#assistant-workflow$"))
     page.get_by_role("button", name="Expand dashboard preview").click()
     expect(page.locator("#full-image")).to_be_visible()
     page.keyboard.press("Escape")
@@ -111,6 +155,14 @@ def check(browser, url, screenshots):
     page.goto(url + "#repo-setup")
     expect(page).to_have_url(url + "getting-started/#repo-setup")
     expect(page.locator("#repo-setup")).to_be_visible()
+
+    page.goto(agent_url)
+    panel = page.locator(".guide-handoff[open]")
+    panel.get_by_role("button", name="Copy to clipboard").click()
+    copied = page.evaluate("navigator.clipboard.readText()")
+    assert copied == panel.locator("code").inner_text() and "existing-eks-awsnative-observability" in copied
+    if screenshots:
+        page.screenshot(path=screenshots / "assistant-handoff.png")
 
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(url)
@@ -182,6 +234,12 @@ def check_guides(browser, url, screenshots):
         icon = hero.get_by_role("link", name=name, exact=True)
         expect(icon).to_have_attribute("title", name)
         icon.locator("img").evaluate("image => image.decode()")
+
+    handoff_url = page.locator("#preview-assistant").get_attribute("href")
+    page.locator("#preview-assistant").click()
+    expect(page).to_have_url(handoff_url)
+    expect(page.locator(".guide-handoff[open] code")).to_be_visible()
+    page.goto(url + "#signals")
 
     # Check a real keyboard focus ring and the browser's text selection paint.
     focus = page.get_by_role("button", name="GPU monitoring")
@@ -296,6 +354,7 @@ if __name__ == "__main__":
         validate_pages(args.site, url)
         browser = playwright.chromium.launch(executable_path=args.browser_executable)
         try:
+            check_headers_and_prompts(browser, args.site, url)
             check(browser, url, args.screenshots)
             check_guides(browser, url, args.screenshots)
             print("Pattern journeys, all three themes, signal guides, motion controls, figures and assistant handoffs passed.")
