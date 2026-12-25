@@ -4,7 +4,7 @@ import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon
 import * as importedCluster from '@aws-quickstart/eks-blueprints/dist/cluster-providers/import-cluster-provider';
 import * as yaml from '@aws-quickstart/eks-blueprints/dist/utils/yaml-utils';
 import { App } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import { Vpc } from 'aws-cdk-lib/aws-ec2';
 import ExistingNativePattern from '../lib/existing-eks-awsnative-observability-pattern';
 import MixedPattern from '../lib/single-new-eks-mixed-observability-pattern';
@@ -151,6 +151,21 @@ test.each([
     const template = await synthesize(Pattern);
     template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'amazon-cloudwatch-observability' });
     checkCollectors(template, []);
+});
+
+function cloudWatchAddOn(template: Template) {
+    const addOns = Object.values(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'amazon-cloudwatch-observability' } }));
+    expect(addOns).toHaveLength(1);
+    const { AddonVersion, ConfigurationValues } = addOns[0].Properties;
+    return { version: AddonVersion, values: JSON.parse(ConfigurationValues) };
+}
+
+const otelValues = { containerInsights: { enabled: false }, otelContainerInsights: { enabled: true } };
+const dualValues = { containerInsights: { enabled: true }, otelContainerInsights: { enabled: true } };
+const otelVersion = 'v8.0.0-eksbuild.1';
+
+test('the native pattern keeps the classic CloudWatch Observability add-on by default', async () => {
+    expect(cloudWatchAddOn(await synthesize(NativePattern))).toEqual({ version: 'v5.3.1-eksbuild.1', values: {} });
 });
 
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
