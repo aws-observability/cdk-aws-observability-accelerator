@@ -1,8 +1,42 @@
+import { readFileSync } from 'node:fs';
+import { EksBlueprint, HelmAddOn } from '@aws-quickstart/eks-blueprints';
+import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon';
 import { App, Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import {
     CloudWatchAgentDestination, cloudWatchAgentEnv, resolveCloudWatchDestination
 } from '../lib/single-new-eks-agentic-observability-pattern/cloudwatch-destination';
+import AgenticPattern from '../lib/single-new-eks-agentic-observability-pattern';
+
+beforeAll(() => {
+    HelmAddOn.validateHelmVersions = false;
+    jest.spyOn(CoreAddOn.prototype, 'provideVersion').mockImplementation(async function (this: CoreAddOn, version) {
+        return this.provideDefaultAutoVersion(version);
+    });
+});
+
+afterAll(() => jest.restoreAllMocks());
+
+async function synthesizePattern(agentObservability: Record<string, unknown>): Promise<Template> {
+    const context = { ...JSON.parse(readFileSync('cdk.json', 'utf8')).context, agentObservability };
+    const app = new App({ context, autoSynth: false });
+    new AgenticPattern(app, 'agentic');
+    const stack = app.node.findChild('agentic-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    return Template.fromStack(stack);
+}
+
+function flatten(value: unknown): string {
+    if (typeof value === 'string') return value;
+    const join = (value as { 'Fn::Join'?: [string, unknown[]] })['Fn::Join'];
+    if (join) return join[1].map(part => typeof part === 'string' ? part : 'resolved-value').join(join[0]);
+    return JSON.stringify(value);
+}
+
+function manifests(template: Template): any[] {
+    return Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource'))
+        .flatMap(resource => JSON.parse(flatten(resource.Properties.Manifest)));
+}
 
 function destinationStack(overrides: Record<string, unknown> = {}): Template {
     const stack = new Stack(new App(), 'cw', { env: { account: '123456789012', region: 'us-west-2' } });
