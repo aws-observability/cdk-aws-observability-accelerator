@@ -50,3 +50,9 @@ def plan_reply(messages: list[dict[str, Any]]) -> dict[str, Any]:
         "tool_calls": [{"id": TOOL_CALL_ID, "type": "function",
                         "function": {"name": TOOL_NAME, "arguments": arguments}}],
     }
+
+
+def usage_for(messages: list[dict[str, Any]], reply: dict[str, Any]) -> dict[str, int]:
+    prompt = 12 + _count_words(messages)
+    completion = 8 + len(_text(reply.get("content")).split())
+    return {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion}
