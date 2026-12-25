@@ -265,3 +265,17 @@ in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/
 | `k8s.cluster.name` | added by the agent | added by the agent |
 | Span kinds | `SERVER` (`GET /`), `CLIENT` (`GET`) | `SERVER` (`GET /api/item`) |
 
+## Diagnose a missing service
+
+| Symptom | Check | Fix |
+| --- | --- | --- |
+| No service on the map, nothing in `"traces.default"` | `aws xray get-trace-segment-destination` | Ask the space owner to enable Transaction Search, then send new traffic. |
+| Nothing arrives, no agent errors | `aws eks describe-addon ... --query addon.addonVersion` is 8.0.0 or later; `kubectl -n amazon-cloudwatch get svc cloudwatch-agent` lists 4317 and 4318 | Use an 8.x build; on older builds the receiver binds to `localhost`. |
+| Agent logs `AccessDenied` | `kubectl -n amazon-cloudwatch get sa cloudwatch-agent -o jsonpath='{.metadata.annotations}'` shows `eks.amazonaws.com/role-arn`; the role has `CloudWatchAgentServerPolicy` | Redeploy the stack; restart the DaemonSet after fixing credentials. |
+| Service appears under another name | `kubectl -n omni-sample get pod -l app.kubernetes.io/name=omni-frontend -o jsonpath='{.items[0].spec.containers[0].env}'` | `OTEL_SERVICE_NAME` must be on the application, never on the agent. |
+| One service shows twice | Compare `deployment.environment.name` across replicas | Set the same `environmentName` on every replica. |
+| Pods carry `instrumentation.opentelemetry.io/inject-*` annotations or `opentelemetry-auto-instrumentation-*` init containers | `kubectl -n omni-sample get pod -o jsonpath='{.items[*].spec.initContainers[*].name}'` lists more than `otel-python` | Application Signals Auto monitor admitted the pods before the exclusion applied. Its injected `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (port 4316) and `OTEL_TRACES_SAMPLER=xray` override the sample's settings. Keep the exclusion and run `kubectl -n omni-sample rollout restart deploy/omni-frontend deploy/omni-backend`. |
+| Backend missing, frontend present | Frontend log shows `could not reach backend` | Check the `omni-backend` Service and pod readiness. |
+| Trace list shows only some requests | Transaction Search indexes 1 percent of spans as trace summaries by default | All spans are stored; query `"traces.default"` or raise the indexing percentage. |
+| Metrics missing, traces present | Agent log shows HTTP 400 from the metrics endpoint | An attribute value is longer than 1024 characters; trim it. |
+
