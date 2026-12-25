@@ -7,6 +7,7 @@
 {% set family = src.split('.')[0] if is_signal else
   'grafana' if base_pattern and ('Grafana' in base_pattern.destination or 'AMP' in base_pattern.destination) else
   'cloudwatch' if base_pattern and 'CloudWatch' in base_pattern.destination else
+  'tracing' if base_pattern and 'Langfuse' in base_pattern.destination else
   'assistant' if src == 'pattern-advisor.md' else 'guide' %}
 <header data-family="{{ family }}" class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
   <div class="guide-intro">
