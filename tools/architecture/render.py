@@ -754,6 +754,32 @@ def network_flows():
     return d
 
 
+def omni_onboarding():
+    d = Diagram(
+        "Omni onboarding for one namespace",
+        "An option of the AWS-native patterns. Two OpenTelemetry-instrumented services send OTLP to the CloudWatch agent, which delivers traces, metrics and logs to CloudWatch. The supplied Omni space reads them.",
+        530,
+    )
+    d.zone("region", (16, 18, 1048, 490), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 265), "EKS observability cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("sample", (58, 121, 640, 190), "omni-sample namespace", "compute", "eks")
+    d.zone("agentns", (720, 121, 302, 190), "amazon-cloudwatch", "compute", "eks")
+    d.node("traffic", "sample", (74, 178, 190, 62), "omni-traffic", "Bounded CronJob")
+    d.node("frontend", "sample", (286, 178, 190, 62), "omni-frontend", "OpenTelemetry SDK")
+    d.node("backend", "sample", (498, 178, 190, 62), "omni-backend", "OpenTelemetry SDK")
+    d.node("cwagent", "agentns", (740, 178, 262, 62), "CloudWatch agent", "OTLP endpoint", "agent")
+    d.wire("traffic", "frontend", "GET /", start="e", end="w")
+    d.wire("frontend", "backend", "GET /api/item", start="e", end="w")
+    elbow(d, "frontend", "cwagent", "OTLP HTTP :4318", 285, end="s", tf=0.25, at=(487, 280))
+    elbow(d, "backend", "cwagent", "OTLP HTTP :4318", 285, end="s", tf=0.25)
+    d.node("cloudwatch", "region", (740, 400, 262, 64), "Amazon CloudWatch", "Spans, metrics and logs", "cw")
+    d.wire("cwagent", "cloudwatch", "traces, metrics, logs", start="s", end="n", sf=0.75, tf=0.75, at=(850, 372))
+    d.zone("space", (330, 355, 370, 130), "Omni space", "external", supplied=True, note="Space owner")
+    d.node("omni", "space", (350, 400, 320, 64), "CloudWatch Omni", "Service map, traces, logs", "cw")
+    d.wire("cloudwatch", "omni", "read", start="w", end="e", at=(705, 424))
+    return d
+
+
 def catalogue():
     single_prefix = "single-new-eks-"
     models = {
@@ -856,6 +882,7 @@ def catalogue():
                 "agentic-observability": agentic(),
                 "agentic-omni-sessions": agent_sessions(),
                 "awsnative-network-flow-monitor": network_flows(),
+                "awsnative-omni-onboarding": omni_onboarding(),
             }.items()
         }
     )
