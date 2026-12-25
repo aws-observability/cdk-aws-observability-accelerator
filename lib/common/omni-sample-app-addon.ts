@@ -108,3 +108,17 @@ export function checkSpaceTarget(options: OmniOnboardingOptions, account: string
             'the sample still sends telemetry to CloudWatch, but no space can read it there.');
     }
 }
+
+/**
+ * Add-on configuration for the operator side: keep the OTLP endpoint on and keep
+ * Application Signals Auto monitor away from the sample so its SDK is the only instrumentation.
+ */
+export function cloudWatchInsightsProps(options: OmniOnboardingOptions): blueprints.addons.CloudWatchInsightsAddOnProps {
+    return {
+        version: options.cloudWatchAddOnVersion,
+        customCloudWatchAgentConfig: {
+            otlp: { enabled: true },
+            manager: { applicationSignals: { autoMonitor: { exclude: { python: { namespaces: [options.namespace] } } } } }
+        }
+    };
+}
