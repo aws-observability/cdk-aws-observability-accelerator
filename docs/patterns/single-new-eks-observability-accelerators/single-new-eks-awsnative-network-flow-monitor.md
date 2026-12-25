@@ -168,3 +168,40 @@ Remove the fixture when you are done:
 ```bash
 kubectl delete -f lib/common/resources/network-flow-monitor/traffic-fixture.yaml
 ```
+
+## Cost and scope ownership
+
+[Network Flow Monitor pricing](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-NetworkFlowMonitor.pricing.html)
+has two components: **resources monitored** (agents installed and actively sending data, so one per node) and
+**CloudWatch metrics vended**. Any dashboards, alarms or extra metrics you create are billed at standard
+CloudWatch prices. See Network Monitoring on the [CloudWatch pricing page](https://aws.amazon.com/cloudwatch/pricing/)
+for the current rates. The fixture's traffic stays inside the VPC; cross-AZ traffic between nodes is billed as
+regional data transfer.
+
+The scope is an account-level resource, and an account can have only one per Region:
+
+- **Stack-created scope.** If you do not set `scopeArn`, this stack creates and owns the scope.
+  `cdk destroy` deletes it. Any other monitors in the account and Region use the same scope, so if other teams
+  start to use Network Flow Monitor, move the scope out of this stack: deploy them with its ARN as `scopeArn`,
+  or create the scope outside any cluster stack.
+- **Supplied scope.** With `scopeArn` set, the stack only references the scope. It does not create, update
+  or delete it.
+
+## Teardown
+
+```bash
+kubectl delete -f lib/common/resources/network-flow-monitor/traffic-fixture.yaml
+make pattern single-new-eks-awsnative-observability destroy
+```
+
+The stack deletes the cluster monitor first, then the agent add-on, its Pod Identity association, its IAM role
+and the `amazon-network-flow-monitor` namespace, and finally a stack-created scope. A supplied scope stays.
+To check:
+
+```bash
+aws networkflowmonitor list-monitors   # the <cluster name>-monitor entry is gone
+aws networkflowmonitor list-scopes     # a supplied scope is still listed
+```
+
+To turn the feature off without destroying the cluster, set `"enabled": false` and deploy again; the same
+resources are removed.
