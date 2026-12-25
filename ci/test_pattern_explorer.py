@@ -576,7 +576,13 @@ def check_guides(browser, url, screenshots):
     expect(page).to_have_url(url)
     search = page.locator("input[data-md-component=search-query]")
     search.click()
-    search.fill("Install the pattern advisor")
+    search.press_sequentially("CloudWatch")
+    expect(page.locator(".md-search-result__link").first).to_be_visible()
+    # A paste from the context menu emits input without a keyup, even after the search worker is ready.
+    search.evaluate("""el => {
+        el.value = "Install the pattern advisor";
+        el.dispatchEvent(new InputEvent("input", {bubbles: true, inputType: "insertFromPaste"}));
+    }""")
     result = page.locator(".md-search-result__link").filter(has_text="Install the pattern advisor").first
     expect(result).to_be_visible()
     result.click()
