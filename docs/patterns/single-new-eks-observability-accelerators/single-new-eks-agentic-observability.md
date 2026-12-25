@@ -198,3 +198,33 @@ The response contains the answer and the trace ID:
 ```json
 {"answer":"From the EKS runbook: CrashLoopBackOff: run `kubectl describe pod` and `kubectl logs --previous`, check the container's exit code and its memory limit, then fix the image or configuration.","trace_id":"dfc677215fdb2b1aa414a93878098e14","session_id":"live-fixture-2","pod":"eks-sample-agent-58d46459c-jmpc2"}
 ```
+
+### Check the trace
+
+Forward the Langfuse port, then run the trace checker. It reads the keys from the Kubernetes Secret, so they are never shown on screen.
+
+```bash
+kubectl -n langfuse port-forward --address 127.0.0.1 svc/langfuse-web 13000:3000
+```
+
+```bash
+export LANGFUSE_PUBLIC_KEY=$(kubectl -n agents get secret langfuse-api-keys -o jsonpath='{.data.LANGFUSE_PUBLIC_KEY}' | base64 -d)
+export LANGFUSE_SECRET_KEY=$(kubectl -n agents get secret langfuse-api-keys -o jsonpath='{.data.LANGFUSE_SECRET_KEY}' | base64 -d)
+python3 lib/single-new-eks-agentic-observability-pattern/agent/verify_trace.py \
+  --base-url http://127.0.0.1:13000 --trace-id <trace_id>
+```
+
+The checker asserts one agent root span, one tool span and two model calls under it, token usage counted once on the model generations, and no prompt or response content. Expected output:
+
+```console
+trace dfc677215fdb2b1aa414a93878098e14: 8 observations
+- [SPAN] invoke_agent eks-sample-agent
+  - [SPAN] chat model=openai/fixture-model
+    - [GENERATION] /v1/chat/completions model=fixture-model
+      - [GENERATION] chat fixture-model model=fixture-model usage={'input': 49, 'output': 8, 'total': 57}
+  - [TOOL] lookup_eks_runbook
+  - [SPAN] chat model=openai/fixture-model
+    - [GENERATION] /v1/chat/completions model=fixture-model
+      - [GENERATION] chat fixture-model model=fixture-model usage={'input': 73, 'output': 36, 'total': 109}
+PASS: agent root, tool span, 2 gateway generations, 166 tokens counted once, content redacted
+```
