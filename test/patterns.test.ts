@@ -168,6 +168,17 @@ test('the native pattern keeps the classic CloudWatch Observability add-on by de
     expect(cloudWatchAddOn(await synthesize(NativePattern))).toEqual({ version: 'v5.3.1-eksbuild.1', values: {} });
 });
 
+test.each([
+    ['otel', otelValues],
+    ['dual', dualValues]
+] as const)('the native pattern publishes %s Container Insights on a pinned add-on', async (mode, values) => {
+    const template = await synthesize(NativePattern, { cloudWatchInsightsMode: mode, cloudWatchInsightsAddOnVersion: otelVersion });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values });
+    template.hasResourceProperties('AWS::IAM::Role', { ManagedPolicyArns: Match.arrayWith([
+        Match.objectLike({ 'Fn::Join': ['', Match.arrayWith([':iam::aws:policy/CloudWatchAgentServerPolicy'])] })
+    ]) });
+});
+
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
     const template = await synthesize(SingleNewEksPattern);
     template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
