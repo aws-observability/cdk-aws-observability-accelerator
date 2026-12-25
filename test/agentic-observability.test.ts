@@ -52,10 +52,8 @@ function find(all: any[], kind: string, name: string): any {
 
 describe('default fixture mode with self-hosted Langfuse', () => {
     let template: Template;
-    let all: any[];
     beforeAll(async () => {
         template = await synthesize();
-        all = manifests(template);
     });
 
     test('builds the Auto Mode base with the AWS-native add-ons and control plane logs', () => {
