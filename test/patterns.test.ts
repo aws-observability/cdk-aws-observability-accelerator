@@ -313,3 +313,13 @@ test.each([
 ])('the native pattern rejects the Container Insights options %j', async (context, message) => {
     await expect(synthesize(NativePattern, context)).rejects.toThrow(message);
 });
+
+test('an unpinned OTel mode reports an error when auto selects an add-on older than 6.2.0', async () => {
+    // Offline, auto falls back to the Blueprints version map (v5.3.1-eksbuild.1 for Kubernetes 1.35).
+    const app = new App({ autoSynth: false, context: { cloudWatchInsightsMode: 'otel' } });
+    new NativePattern(app, 'test');
+    const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    expect(cloudWatchAddOn(Template.fromStack(stack)).version).toBe('v5.3.1-eksbuild.1');
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('Pin cloudWatchInsightsAddOnVersion'));
+});
