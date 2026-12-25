@@ -11,13 +11,13 @@
 <header data-family="{{ family }}" class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
   <div class="guide-intro">
     <nav class="guide-path" aria-label="Breadcrumb">
-      <a href="{{ '.' | url }}">Pattern explorer</a>
+      <a href="{{ '.' | url }}">Home</a>
       <span aria-hidden="true">/</span>
-      {% if is_pattern and src != 'patterns/index.md' %}<a href="{{ 'patterns/' | url }}">Pattern guides</a>
+      {% if is_pattern and src != 'patterns/index.md' %}<a href="{{ 'patterns/' | url }}">Amazon EKS</a>
       {% elif is_signal %}<a href="{{ '.' | url }}#signals">Signal guides</a>
       {% elif src == 'pattern-advisor.md' %}<span>AI assistants</span>
       {% elif src == 'getting-started.md' %}<span>Getting started</span>
-      {% elif is_pattern %}<span>Pattern guides</span>
+      {% elif is_pattern or page.meta.delivery_status %}<a href="{{ '.' | url }}#start">Accelerators</a>
       {% else %}<span>Project</span>{% endif %}
     </nav>
     {% if (guide_pattern or page.meta.title) and article_heading and page.toc.items %}
@@ -25,6 +25,7 @@
       <h1 id="{{ anchor }}">{{ guide_pattern.title if guide_pattern else page.meta.title }}<a class="headerlink" href="#{{ anchor }}" title="Permanent link">¶</a></h1>
     {% elif article_heading %}{{ article_heading }}{% else %}<h1>{{ page.title }}</h1>{% endif %}
     {% if guide_pattern or page.meta.description %}<p class="guide-summary">{{ guide_pattern.description if guide_pattern else page.meta.description }}</p>{% endif %}
+    {% if page.meta.delivery_status %}<p class="delivery-status">{{ page.meta.delivery_status }}</p>{% endif %}
     {% if guide_pattern %}
       <dl class="guide-facts">
         <div><dt>Cluster</dt><dd>{{ guide_pattern.cluster }}</dd></div>

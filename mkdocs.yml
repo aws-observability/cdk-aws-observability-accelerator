@@ -49,18 +49,21 @@ theme:
         name: Dark theme. Follow system
 
 nav:
-  - Pattern explorer: index.md
-  - Getting started: getting-started.md
-  - Pattern guides:
-    - Browse all guides: patterns/index.md
-    - Existing cluster:
+  - Explore: index.md
+  - Accelerators:
+    - Self-managed AI: self-managed-ai.md
+    - Managed AI (planned): managed-ai.md
+    - AgentCore (planned): agentcore.md
+    - AIOps (planned): aiops.md
+    - Applications on EKS: patterns/index.md
+    - Existing EKS cluster:
       - Add CloudWatch to EKS: patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
       - Add CloudWatch with OpenTelemetry: patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
       - Add Prometheus and Grafana to EKS: patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md
       - API server metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md
       - NGINX metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md
       - ADOT Collector health on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
-    - New cluster:
+    - New EKS cluster:
       - CloudWatch on EKS: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
       - CloudWatch on EKS Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md
       - Grafana on AWS Graviton: patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md
@@ -85,7 +88,8 @@ nav:
     - Metrics: metrics.md
     - Logs: logs.md
     - Traces: tracing.md
-  - Use with an agent: pattern-advisor.md
+  - AI assistants: pattern-advisor.md
+  - Get started: getting-started.md
   - Project:
     - Release notes: releases/v1.10.0.md
     - Support & feedback: support.md
