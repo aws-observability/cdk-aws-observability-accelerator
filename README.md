@@ -49,7 +49,7 @@ The individual patterns can be found in the [`lib`](https://github.com/aws-obser
 
 Before proceeding, make sure [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) is installed on your machine.
 
-To use this solution, you must have [Node.js](https://nodejs.org/en/) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed. You will also use `make` and `brew` to simplify build and other common actions.
+Install [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The repository's lockfile selects the CDK CLI and library versions. Browsing the website and using the local pattern advisor do not require AWS credentials.
 
 ### Upgrading from v1.9
 
@@ -67,76 +67,19 @@ Automatically versioned EKS managed add-ons use the EKS-recommended default buil
 
 ### DevContainer Setup
 
-Users can choose this option, if you dont want to run this solution on a mac or ubuntu machine. Please use the dev container configuration in the `.devcontainer` folder with [DevPod](https://devpod.sh/) or any other dev container environment to create a development environment with dependencies such as Node, NPM, aws-cli, aws-cdk, kubectl, helm dependencies for your local development with `cdk-aws-observability-accelerator` solution. 
+Open the checkout in [DevPod](https://devpod.sh/) or a compatible dev container client using `.devcontainer/devcontainer.json`. The configuration selects Node.js 24, the AWS CLI and the CDK CLI. Run the npm and Make commands in [Repo setup](#repo-setup) from the checkout root inside the container.
 
 ### Ubuntu Setup
 
-Follow the below steps to setup and leverage cdk-aws-observability-accelerator in your Ubuntu Linux machine.
-
-1. **Update the package list**
-
-Update the package list to ensure you're installing the latest versions.
+Install Git and GNU Make. Install Node.js 24 using the [Node.js download instructions](https://nodejs.org/en/download/), then verify your tools.
 
 ```bash
 sudo apt update
 ```
 
-2. **Install make**
+Continue with [Repo setup](#repo-setup).
 
-```bash
-sudo apt install make
-```
-
-3. **Install Node.js and npm**
-
-Install Node.js and npm using the NodeSource binary distributions.
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - &&\
-sudo apt-get install -y nodejs
-```
-
-Note: The Node.js package from NodeSource includes npm
-
-4. **Verify Node.js and npm Installation**
-
-Check the installed version of Node.js:
-
-```bash
-node -v
-```
-
-The output should be `v24.x.x`.
-
-Check the installed version of npm:
-
-```bash
-npm -v
-```
-
-Use the npm version bundled with Node.js 24.
-
-5. Install brew on ubuntu by following instructions as detailed in [docs.brew.sh](https://docs.brew.sh/Homebrew-on-Linux)
-
-```bash
- /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-Add Homebrew to your PATH
-
-```sh
-test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
-test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linux  brew/bin/brew shellenv)"
-test -r ~/.bash_profile && echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.bash_profile
-echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.profile
-
-```
-
-Post completing the above, continue from Step: [Repo setup](#repo-setup)
-
-### Mac Setup:
-
-Follow the below steps to setup and leverage `cdk-aws-observability-accelerator` in your local Mac laptop.
+### Mac Setup
 
 Install GNU Make and Node.js 24 with Homebrew. Node.js includes npm.
 
@@ -153,68 +96,19 @@ npm --version
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
-```
-
-PS: If you are contributing to this repo, please make sure to fork the repo, add your changes and create a PR against it.
-
-2. Once you have cloned the repo, you can open it using your favourite IDE and run the below commands to install the dependencies and build the existing patterns.
-
-- Install project dependencies.
-
-```text
-make deps
-```
-
-- To view patterns that are available to be deployed, execute the following:
-
-```sh
-make build
-```
-
-- To list the existing CDK AWS Observability Accelerator Patterns
-
-```text
+cd cdk-aws-observability-accelerator
+npm ci
+npm run build
 make list
 ```
 
-Note: Some patterns have a hard dependency on AWS Secrets (for example GitHub access tokens). Initially you will see errors complaining about lack of the required secrets. It is normal. At the bottom, it will show the list of patterns which can be deployed, in case the pattern you are looking for is not available, it is due to the hard dependency which can be fixed by following the docs specific to those patterns.
+`make list` prints the available CDK entry points from `bin/`. To choose a pattern with your assistant, install the [pattern advisor][advisor-guide] and use the prompt in the selected guide. The advisor has its own npm dependencies.
 
-```ps1
-To work with patterns use:
-	$ make pattern <pattern-name> <list | deploy | synth | destroy>
-Example:
-	$ make pattern single-new-eks-opensource-observability deploy
-
-Patterns: 
-
-        existing-eks-awsnative-observability
-        existing-eks-mixed-observability
-        existing-eks-opensource-observability
-        multi-acc-new-eks-mixed-observability
-        single-new-eks-automode-awsnative-observability
-        single-new-eks-automode-opensource-observability
-        single-new-eks-awsnative-fargate-observability
-        single-new-eks-awsnative-observability
-        single-new-eks-cluster
-        single-new-eks-cost-monitoring
-        single-new-eks-fargate-opensource-observability
-        single-new-eks-gpu-opensource-observability
-        single-new-eks-graviton-opensource-observability
-        single-new-eks-inferentia-opensource-observability
-        single-new-eks-mixed-observability
-        single-new-eks-opensource-observability
-
-```
-
-- Bootstrap your CDK environment.
+For deployment, configure the AWS CLI for the target account and Region. Follow the chosen pattern's prerequisites, bootstrap the environment if needed and review the diff. These commands use the open-source EKS pattern as an example.
 
 ```sh
 npx cdk bootstrap
-```
-
-- You can then deploy a specific pattern with the following:
-
-```sh
+make pattern single-new-eks-opensource-observability diff
 make pattern single-new-eks-opensource-observability deploy
 ```
 
