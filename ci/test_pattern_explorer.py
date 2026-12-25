@@ -421,6 +421,9 @@ def check_guides(browser, url, screenshots):
     if screenshots:
         outline.scroll_into_view_if_needed()
         page.screenshot(path=screenshots / "article-navigation-mobile.png")
+    page.evaluate("document.fonts.ready")
+    assert page.locator("h1").first.evaluate('h => getComputedStyle(h).fontFamily.includes("Bricolage Grotesque")')
+    assert page.evaluate("""() => [...document.fonts].some(f => f.family.includes('Bricolage Grotesque') && f.status === 'loaded')""")
     advisor = page.locator(".guide-body")
     for command in ("git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git",
                     "cd cdk-aws-observability-accelerator", "npm ci --prefix tools/pattern-advisor", "npm test --prefix tools/pattern-advisor"):

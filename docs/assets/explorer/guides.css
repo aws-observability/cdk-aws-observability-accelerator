@@ -46,7 +46,7 @@
 }
 .guide-cover::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: url("../../images/signal-ribbon.webp") right 30% / max(69%, 300px) auto no-repeat;
+  background: url("../../images/signal-ribbon.webp") right 26% / max(66%, 300px) auto no-repeat;
   opacity: .44; mask-image: linear-gradient(95deg, transparent 40%, #0002 64%, #000 100%);
 }
 .md-typeset .guide-path, .md-typeset .guide-facts dt, .md-sidebar--secondary .md-nav__title {

@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin-variable.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "DM Sans";
   src: url("../fonts/dm-sans-latin-variable.woff2") format("woff2");
   font-weight: 100 1000;
@@ -16,6 +23,7 @@
 /* Shared shell and article pages */
 :root {
   --md-text-font: "DM Sans";
+  --display: "Bricolage Grotesque", "DM Sans", sans-serif;
   --md-code-font: "IBM Plex Mono";
   --surface: #fff;
   --tint: #e8f3ed;
@@ -139,7 +147,7 @@ body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highl
 .hero-intro, .preview-stage { min-width: 0; }
 .hero-eyebrow { display: inline-flex; align-items: center; color: var(--hero-muted); gap: 8px; }
 .signal-mark { display: inline-block; width: 24px; height: 17px; background: var(--hero-link); clip-path: polygon(0 58%,19% 58%,29% 28%,43% 75%,59% 0,73% 60%,100% 60%,100% 74%,66% 74%,59% 45%,42% 100%,29% 58%,24% 74%,0 74%); }
-.explorer h1 { margin: 14px 0; color: var(--hero-text); font-size: clamp(56px,5.7vw,92px); line-height: .92; font-weight: 770; letter-spacing: -.075em; }
+.explorer h1 { margin: 14px 0; color: var(--hero-text); font: 750 clamp(56px,5.7vw,92px)/.95 var(--display); letter-spacing: -.067em; }
 .explorer h1 em { display: inline-block; color: var(--hero-link); font-weight: inherit; font-style: normal; }
 .hero-description { max-width: 46ch; color: var(--hero-muted); font-size: clamp(16px,1.25vw,19px); line-height: 1.48; }
 .intent-form { margin-top: 20px; }
@@ -314,4 +322,14 @@ body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highl
   .launch-grid { grid-template-columns: 1fr; }
   .launch-card { grid-template-columns: auto 1fr auto; align-items: center; }
   .launch-copy { grid-column: 2; grid-row: 1; }.launch-arrow { grid-column: 3; }
+}
+
+
+.explorer :is(h2, .launch-copy strong), .md-typeset .guide-cover h1, .md-typeset .guide-body :is(h2,h3) {
+  font-family: var(--display);
+  font-optical-sizing: auto;
+}
+.explorer h2 { letter-spacing: -.048em; }
+@media (prefers-reduced-motion: no-preference) {
+  .launch-card, .cluster-paths a, .catalog .pattern-card { transition: border-color 140ms, box-shadow 140ms; }
 }
