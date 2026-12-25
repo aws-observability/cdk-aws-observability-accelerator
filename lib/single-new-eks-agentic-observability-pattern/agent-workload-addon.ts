@@ -113,6 +113,18 @@ export function networkPolicy(name: string, namespace: string, podName: string, 
     };
 }
 
+/**
+ * EKS Auto Mode enforces NetworkPolicies only after its network policy controller is enabled
+ * through this ConfigMap. Pods without a policy keep the default allow behavior.
+ */
+export function networkPolicyControllerConfig() {
+    return {
+        apiVersion: 'v1', kind: 'ConfigMap',
+        metadata: { name: 'amazon-vpc-cni', namespace: 'kube-system' },
+        data: { 'enable-network-policy-controller': 'true' }
+    };
+}
+
 /** Agent environment. Credentials come from a Secret reference, never from literal values. */
 export function agentEnv(props: AgentWorkloadProps): Record<string, unknown>[] {
     const { options } = props;
@@ -190,6 +202,10 @@ export class AgentWorkloadAddOn implements blueprints.ClusterAddOn {
         }
         const workload = new eks.KubernetesManifest(stack, 'SampleAgentWorkload', { cluster, manifest: manifests, overwrite: true });
         workload.node.addDependency(image);
+        const policyController = new eks.KubernetesManifest(stack, 'NetworkPolicyController', {
+            cluster, manifest: [networkPolicyControllerConfig()], overwrite: true
+        });
+        workload.node.addDependency(policyController);
         // Wait for the Secrets and the gateway when this pattern provides them; a pattern that
         // swaps the destination can reuse the add-on without either.
         const prerequisites = OPTIONAL_PREREQUISITES.map(name => clusterInfo.getScheduledAddOn(name)).filter(p => p !== undefined);
