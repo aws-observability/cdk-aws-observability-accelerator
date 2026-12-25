@@ -33,3 +33,12 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "pending-pod": ("pending", "schedul", "capacity", "nodepool"),
     "dns": ("dns", "resolve", "coredns", "lookup"),
 }
+
+
+def choose_topic(question: str) -> str:
+    """Map a free-text question to a runbook topic deterministically."""
+    lowered = (question or "").lower()
+    for topic, words in KEYWORDS.items():
+        if any(word in lowered for word in words):
+            return topic
+    return DEFAULT_TOPIC
