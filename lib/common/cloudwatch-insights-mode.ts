@@ -1,5 +1,7 @@
 import { addons, utils } from '@aws-quickstart/eks-blueprints';
-import { Construct } from 'constructs';
+import { Annotations, Aspects, IAspect } from 'aws-cdk-lib';
+import { CfnAddon } from 'aws-cdk-lib/aws-eks';
+import { Construct, IConstruct } from 'constructs';
 
 /**
  * How the `amazon-cloudwatch-observability` EKS add-on publishes Container Insights.
@@ -65,14 +67,36 @@ const configurationValues: Record<CloudWatchInsightsMode, Record<string, unknown
 };
 
 /**
+ * Fails synthesis when an OTel mode resolves to an add-on build older than 6.2.0, for example when
+ * `auto` falls back to the Blueprints offline version map because no EKS credentials are available.
+ */
+class OtelAddOnVersionCheck implements IAspect {
+    constructor(private readonly mode: CloudWatchInsightsMode) {}
+
+    visit(node: IConstruct): void {
+        if (!(node instanceof CfnAddon) || node.addonName !== 'amazon-cloudwatch-observability') return;
+        const version = node.addonVersion;
+        if (version && addOnVersionPattern.test(version) && !atLeast(version, OTEL_MINIMUM_ADDON_VERSION)) {
+            Annotations.of(node).addError(`${CLOUDWATCH_INSIGHTS_MODE_KEY}=${this.mode} needs amazon-cloudwatch-observability ` +
+                `${OTEL_MINIMUM_ADDON_VERSION} or later, but ${version} was selected. ` +
+                `Pin ${CLOUDWATCH_INSIGHTS_ADDON_VERSION_KEY} or synthesize with EKS credentials.`);
+        }
+    }
+}
+
+/**
  * Builds the props for `ObservabilityBuilder.withCloudWatchInsightsProps()`. Call it before
  * `enableNativePatternAddOns()`, which creates the add-on from the props set at that point.
- * The classic default returns empty props, so the synthesized add-on is unchanged.
+ * The classic default returns empty props, so the synthesized add-on is unchanged. The OTel modes
+ * also register a synthesis check on the add-on version.
  */
 export function cloudWatchInsightsProps(scope: Construct): addons.CloudWatchInsightsAddOnProps {
     const mode = cloudWatchInsightsMode(scope);
     const version = cloudWatchInsightsAddOnVersion(scope, mode);
     const values = configurationValues[mode];
+    if (mode !== 'classic') {
+        Aspects.of(scope).add(new OtelAddOnVersionCheck(mode));
+    }
     return {
         ...(version ? { version } : {}),
         ...(values ? { customCloudWatchAgentConfig: values } : {})
