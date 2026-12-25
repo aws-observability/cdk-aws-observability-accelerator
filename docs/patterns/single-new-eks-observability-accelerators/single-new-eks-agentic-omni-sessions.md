@@ -137,4 +137,4 @@ Delete the stack to remove the agent, its Pod Identity role and association, and
 make pattern single-new-eks-agentic-observability destroy
 ```
 
-This leaves the Omni space, its Dataset integration, SSO setup, members and unrelated telemetry untouched; the stack never created them. Records already forwarded to the space's Dataset remain until their retention expires. If you set `enableTransactionSearch: true`, deleting the stack also removes the Transaction Search configuration it created, which affects the whole account and Region; leave it off if another team owns Transaction Search.
+This leaves the Omni space, its Dataset integration, SSO setup, members and unrelated telemetry untouched; the stack never created them. Records already forwarded to the space's Dataset remain until their retention expires. If you set `enableTransactionSearch: true`, deleting the stack also deletes the `AWS::XRay::TransactionSearchConfig` resource it created; the AWS documentation does not describe what that does to the account-wide setting, so leave the option off if another team owns Transaction Search and check `aws xray get-trace-segment-destination` after teardown.
