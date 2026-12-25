@@ -54,3 +54,12 @@ function env(container: { env: { name: string, value?: string }[] }) {
     return Object.fromEntries(container.env.map(entry => [entry.name, entry.value]));
 }
 
+test('the native pattern is unchanged when Omni onboarding is absent or disabled', async () => {
+    const absent = await synthesizeNative();
+    const disabled = await synthesizeNative({ omniOnboarding: { enabled: false, namespace: 'ignored' } });
+    expect(disabled.toJSON()).toEqual(absent.toJSON());
+    expect(cloudWatchAddOn(absent).Properties.ConfigurationValues).toBe('{}');
+    expect(kubernetesObjects(absent).filter(object => object.metadata?.labels?.['app.kubernetes.io/part-of'] === 'omni-sample'))
+        .toHaveLength(0);
+});
+
