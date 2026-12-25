@@ -167,3 +167,63 @@ function otelEnv(options: OmniOnboardingOptions, service: string) {
         { name: 'PYTHONUNBUFFERED', value: '1' }
     ];
 }
+
+function serviceWorkload(options: OmniOnboardingOptions, name: string, role: string, env: object[] = []) {
+    const deployment = {
+        apiVersion: 'apps/v1',
+        kind: 'Deployment',
+        metadata: { name, namespace: options.namespace, labels: labels(name) },
+        spec: {
+            replicas: 1,
+            selector: { matchLabels: { 'app.kubernetes.io/name': name } },
+            template: {
+                metadata: {
+                    labels: labels(name),
+                    annotations: { 'resource.opentelemetry.io/service.name': name }
+                },
+                spec: {
+                    serviceAccountName: 'omni-sample',
+                    automountServiceAccountToken: false,
+                    securityContext: podSecurity,
+                    initContainers: [{
+                        name: 'otel-python',
+                        image: SAMPLE_IMAGES.otelPython,
+                        command: ['cp', '-r', '/autoinstrumentation/.', OTEL_DIR],
+                        volumeMounts: [{ name: 'otel', mountPath: OTEL_DIR }],
+                        resources: { requests: { cpu: '10m', memory: '32Mi' }, limits: { cpu: '200m', memory: '64Mi' } },
+                        securityContext: restricted
+                    }],
+                    containers: [{
+                        name: 'app',
+                        image: SAMPLE_IMAGES.python,
+                        command: ['python', '/app/app.py', role],
+                        env: [...otelEnv(options, name), { name: 'PORT', value: String(PORT) }, ...env],
+                        ports: [{ name: 'http', containerPort: PORT }],
+                        readinessProbe: { tcpSocket: { port: 'http' }, periodSeconds: 10 },
+                        livenessProbe: { tcpSocket: { port: 'http' }, initialDelaySeconds: 15, periodSeconds: 20 },
+                        resources: { requests: { cpu: '50m', memory: '96Mi' }, limits: { cpu: '250m', memory: '192Mi' } },
+                        securityContext: restricted,
+                        volumeMounts: [
+                            { name: 'code', mountPath: '/app', readOnly: true },
+                            { name: 'otel', mountPath: OTEL_DIR, readOnly: true }
+                        ]
+                    }],
+                    volumes: [
+                        { name: 'code', configMap: { name: 'omni-sample-code' } },
+                        { name: 'otel', emptyDir: { sizeLimit: '256Mi' } }
+                    ]
+                }
+            }
+        }
+    };
+    const service = {
+        apiVersion: 'v1',
+        kind: 'Service',
+        metadata: { name, namespace: options.namespace, labels: labels(name) },
+        spec: {
+            selector: { 'app.kubernetes.io/name': name },
+            ports: [{ name: 'http', port: PORT, targetPort: 'http' }]
+        }
+    };
+    return [deployment, service];
+}
