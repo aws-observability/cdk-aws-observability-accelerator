@@ -47,11 +47,22 @@ def check_headers_and_prompts(browser, site, url):
     readme = (project / "README.md").read_text()
     for file in sorted(site.rglob("*.html")):
         route = file.relative_to(site).as_posix().removesuffix("index.html")
-        page.goto(url + route, wait_until="domcontentloaded")
+        # Size checks need the stylesheets even when JavaScript is disabled.
+        page.goto(url + route)
+        page.evaluate("document.fonts.ready")
         expect(page).to_have_title(re.compile("AWS Observability Accelerators"))
         brand = page.locator(".md-header__topic:first-child .md-ellipsis")
         expect(brand).to_have_text("AWS Observability Accelerators")
         assert brand.evaluate("el => el.scrollWidth <= el.clientWidth && el.clientHeight <= 48"), route
+        tabs = page.get_by_role("navigation", name="Site sections")
+        expect(tabs.get_by_role("link")).to_have_count(6)
+        selected = tabs.locator("a[aria-current]")
+        if route == "404.html":
+            expect(selected).to_have_count(0)
+        else:
+            expect(selected).to_have_count(1)
+            is_landing = selected.evaluate("a => a.href === location.href")
+            expect(selected).to_have_attribute("aria-current", "page" if is_landing else "location")
         header = page.locator(".md-header__source .md-source")
         expect(header).to_be_visible()
         expect(header).to_have_attribute("href", "https://github.com/aws-observability/cdk-aws-observability-accelerator")
