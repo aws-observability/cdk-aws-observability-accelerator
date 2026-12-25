@@ -708,6 +708,31 @@ def agentic():
     return d
 
 
+def agent_sessions():
+    d = Diagram(
+        "Agent sessions in CloudWatch Omni",
+        "Two agent replicas export OTLP spans tagged with session.id to the X-Ray OTLP endpoint through EKS Pod Identity. The spans land in a custom log group that the supplied Omni space groups into Agent sessions.",
+        600,
+    )
+    d.zone("region", (16, 18, 1048, 560), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 250), "EKS Auto Mode cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("agents", (58, 121, 964, 175), "agents namespace", "compute", "eks")
+    d.node("svc", "agents", (77, 178, 220, 64), "Agent Service", "POST /invoke with session_id")
+    d.node("pod1", "agents", (380, 150, 262, 60), "Agent pod 1", "ADOT Python", "agent")
+    d.node("pod2", "agents", (380, 222, 262, 60), "Agent pod 2", "ADOT Python", "agent")
+    d.wire("svc", "pod1", "turn 1", start="e", end="w", via=[(338, 210), (338, 180)], at=(359, 172))
+    d.wire("svc", "pod2", "turn 2", start="e", end="w", via=[(338, 210), (338, 252)], at=(359, 274))
+    d.node("xray", "region", (380, 370, 262, 64), "AWS X-Ray", "OTLP traces endpoint", "xray")
+    d.node("spans", "region", (380, 480, 262, 64), "CloudWatch Logs", "Spans log group", "cw")
+    d.wire("pod2", "xray", "spans with session.id", start="s", end="n", at=(590, 345))
+    d.wire("pod1", "xray", "spans with session.id", start="e", end="e", via=[(680, 180), (680, 402)])
+    d.wire("xray", "spans", "write spans", start="s", end="n", at=(570, 463))
+    d.zone("space", (690, 430, 350, 135), "Omni space", "external", supplied=True, note="Space owner")
+    d.node("sessions", "space", (710, 480, 310, 64), "Agent sessions", "Traces grouped by session.id", "cw")
+    d.wire("spans", "sessions", "read", start="e", end="w", at=(676, 514))
+    return d
+
+
 def catalogue():
     single_prefix = "single-new-eks-"
     models = {
@@ -808,6 +833,7 @@ def catalogue():
                 ),
                 "cost-monitoring-ingress-observability": cost(),
                 "agentic-observability": agentic(),
+                "agentic-omni-sessions": agent_sessions(),
             }.items()
         }
     )
