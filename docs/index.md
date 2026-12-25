@@ -7,8 +7,16 @@ hide:
   - toc
 ---
 
-# From GPUs to agent traces
+# AWS Observability Accelerators
 
-Explore [self-managed AI on EKS](self-managed-ai.md), [managed AI on Amazon Bedrock and AgentCore](managed-ai.md), and [AIOps investigations](aiops.md). GPU and Inferentia telemetry are available to deploy. Managed AI and AIOps accelerators are planned. [Browse application patterns on EKS](patterns/index.md). The EKS pattern finder offers dashboards, architecture and AWS CDK commands for new and existing clusters.
+See where a request slows down or a GPU sits idle. Deploy observability patterns and dashboards on Amazon EKS, and explore what’s planned for Amazon Bedrock, AgentCore and AIOps.
+
+## Pattern finder
+
+Describe your workload to preview its dashboard, architecture and AWS CDK commands.
+
+## Explore by workload
+
+Explore [self-managed AI on EKS](self-managed-ai.md), [managed AI on Amazon Bedrock and AgentCore](managed-ai.md), and [AIOps investigations](aiops.md). GPU and Inferentia telemetry are available to deploy. Managed AI and AIOps accelerators are planned. [Browse application patterns on EKS](patterns/index.md).
 
 [Set up AWS CDK](getting-started.md) or [connect the pattern advisor to your AI assistant](pattern-advisor.md).

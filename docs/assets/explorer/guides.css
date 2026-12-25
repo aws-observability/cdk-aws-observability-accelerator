@@ -37,9 +37,6 @@
   .md-header__source .md-source__fact--version::before { display: none; }
   .md-header__source .md-source__facts--snapshot ~ .md-source__facts { display: none; }
 }
-.md-tabs__item { padding-inline: .68rem; }
-.md-tabs__link { opacity: .86; }
-.md-tabs__item--active { box-shadow: inset 0 -3px var(--link); }
 .md-main:has(.guide-cover) { background: var(--paper); }
 .md-main__inner:has(.guide-cover) { gap: .5rem; }
 .md-content:has(.guide-cover) { min-width: 0; }
@@ -136,17 +133,13 @@
 .assistant-layout { display: flex; align-items: center; justify-content: space-between; gap: 20px 36px; }
 .assistant-band h2 { font-size: clamp(24px, 2.4vw, 36px); letter-spacing: -.05em; line-height: 1.15; font-weight: 620; }
 .assistant-band p { margin-top: 6px; color: #c7ded5; font-size: 15px; }
-.hero-assistants, .guide-assistants { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-.hero-assistants { margin-top: 14px; }
-.guide-assistants { margin-top: .8rem; }
+.guide-assistants { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: .8rem; }
 .assistant-guide-link { color: var(--link); font-size: 13px; font-weight: 650; }
-.hero-assistants .assistant-guide-link { color: var(--hero-link); }
 .assistant-guide-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .assistant-icons { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .assistant-icons a { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 4px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--surface); }
 .assistant-icons a:focus-visible::after { content: attr(aria-label); position: absolute; z-index: 2; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 3px 7px; border-radius: 5px; background: #0f3328; color: #effcf5; font: 600 12px/1.4 var(--md-text-font-family); white-space: nowrap; }
 .assistant-icons img { display: block; width: 34px; height: 34px; border-radius: 8px; object-fit: contain; }
-.hero-assistants .assistant-icons a { background: var(--hero-chip); border-color: var(--hero-line); }
 .assistant-band .assistant-icons a { background: #272a31; border-color: #676b71; }
 .assistant-icons a:hover, .assistant-icons a:focus-visible { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
 .guide-body h3:is(#claude-code, #codex, #kiro, #kiro-crew)::before { content: ""; display: inline-block; vertical-align: -.28em; width: 1.45em; height: 1.45em; margin-inline-end: .4em; border-radius: .32em; background: var(--assistant-image) center / cover; }

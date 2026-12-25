@@ -1,14 +1,19 @@
 {% extends "main.html" %}
 {% set first = patterns | selectattr('id', 'equalto', 'single-new-eks-gpu-opensource-observability') | first %}
 
+{% block extrahead %}
+{{ super() }}
+<link rel="stylesheet" href="{{ 'assets/explorer/home.css' | url }}">
+{% endblock %}
+
 {% block container %}
 <div id="pattern-explorer" class="explorer" data-md-component="content" data-base="{{ '.' | url }}">
-  <section class="explorer-hero" id="eks-observability-pattern-explorer" aria-labelledby="from-gpus-to-agent-traces">
-    <div class="explorer-wrap hero-layout">
-      <div class="hero-intro">
-        <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> {{ config.site_name }}</p>
-        <h1 id="from-gpus-to-agent-traces" tabindex="-1">From GPUs to<br><em>agent traces.</em></h1>
-        <p class="hero-description">See what slowed a response or blocked a tool call. Start with <a href="{{ 'self-managed-ai/' | url }}">self-managed AI on EKS</a>, or explore planned <a href="{{ 'managed-ai/' | url }}">managed AI</a> and <a href="{{ 'aiops/' | url }}">AIOps</a> accelerators.</p>
+  {% include "partials/brand-intro.html" %}
+  <section class="finder-section" id="pattern-finder" tabindex="-1" aria-labelledby="finder-title">
+    <div class="explorer-wrap finder-layout">
+      <div class="finder-copy">
+        <h2 id="finder-title" tabindex="-1">Find an observability pattern</h2>
+        <p class="finder-description">Describe your workload to preview its dashboard, architecture and CDK commands. Requests for a planned accelerator open its roadmap.</p>
         <form class="intent-form" id="intent-form" hidden>
           <label for="pattern-intent">What do you want to observe?</label>
           <div class="intent-box">
@@ -21,11 +26,10 @@
             <button type="button" data-request="Trace my agent on AgentCore">AgentCore traces</button>
             <button type="button" data-request="Investigate an alarm with AWS Ops Agent">AIOps incidents</button>
           </div>
-          <p class="matching-note">Matched in your browser. <a href="#start">Browse accelerators ↓</a></p>
+          <p class="matching-note">Matched in your browser.</p>
         </form>
-        <div class="hero-assistants">
+        <div class="finder-handoff">
           <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
-          {% with assistant_label="Assistant shortcuts" %}{% include "partials/assistant-links.html" %}{% endwith %}
         </div>
         <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} EKS patterns ↓</a>
       </div>
@@ -49,8 +53,6 @@
   </section>
 
   {% include "partials/launch-areas.html" %}
-  {% include "partials/architecture-overview.html" %}
-  {% include "partials/signals.html" %}
 
   <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
     <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
@@ -75,6 +77,8 @@
     </div>
     <button id="more-patterns" class="more-button" type="button" hidden>Show all patterns ↓</button>
   </section>
+  {% include "partials/architecture-overview.html" %}
+  {% include "partials/signals.html" %}
   <aside class="assistant-band" aria-labelledby="assistant-title">
     <div class="explorer-wrap assistant-layout">
       <div><h2 id="assistant-title">Explore a pattern with your assistant</h2>

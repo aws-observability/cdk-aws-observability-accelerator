@@ -1,10 +1,10 @@
-<nav class="launch-section explorer-wrap" id="start" aria-labelledby="launch-title">
-  <h2 id="launch-title">Choose your starting point</h2>
+<nav class="launch-section explorer-wrap" id="start" tabindex="-1" aria-labelledby="launch-title">
+  <h2 id="launch-title"><span id="explore-by-workload">Explore by workload</span></h2>
   <div class="launch-grid">
     {% for title, status, description, href, icon, tone in [
       ('Self-managed AI', 'Patterns available', 'Inspect NVIDIA GPU or Inferentia utilization on EKS. Follow the roadmap for training progress and inference latency.', 'self-managed-ai/', 'layers-triple-outline', 'mint'),
-      ('Managed AI', 'Planned', 'Inspect a Bedrock model call, follow an AgentCore session and see where Greenlight enforces a tool policy.', 'managed-ai/', 'vector-polyline', 'iris'),
-      ('AIOps investigations', 'Planned', 'Trace an alarm back to a workload or infrastructure change with CloudWatch Omni and AWS Ops Agent.', 'aiops/', 'chart-timeline-variant', 'apricot')
+      ('Managed AI', 'Planned', 'Explore the roadmap for Bedrock model calls, AgentCore sessions and Greenlight policy decisions.', 'managed-ai/', 'vector-polyline', 'iris'),
+      ('AIOps investigations', 'Planned', 'See the planned investigation from an alarm to the change that triggered it, using CloudWatch Omni and AWS Ops Agent.', 'aiops/', 'chart-timeline-variant', 'apricot')
     ] %}
       <a class="launch-card tone-{{ tone }}" href="{{ href | url }}">
         <span class="launch-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span>
