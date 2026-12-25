@@ -151,6 +151,15 @@ test('sampleApp false removes the sample but keeps the add-on settings', async (
     expect(kubernetesObjects(template).filter(object => object.metadata?.namespace === 'omni-sample')).toHaveLength(0);
 });
 
+test('Omni onboarding keeps the OTel Container Insights mode in the add-on configuration', async () => {
+    const template = await synthesizeNative({ omniOnboarding: { ...enabled, sampleApp: false }, cloudWatchInsightsMode: 'otel' });
+    const addon = cloudWatchAddOn(template);
+    expect(addon.Properties.AddonVersion).toBe(ADDON_VERSION);
+    expect(JSON.parse(addon.Properties.ConfigurationValues)).toMatchObject({
+        containerInsights: { enabled: false }, otelContainerInsights: { enabled: true }, otlp: { enabled: true }
+    });
+});
+
 test('the context accepts the JSON string form passed with -c and defaults the add-on build', async () => {
     const template = await synthesizeNative({ omniOnboarding: JSON.stringify({ enabled: true, namespace: 'checkout' }) });
     expect(kubernetesObjects(template).some(object => object.kind === 'Namespace' && object.metadata.name === 'checkout')).toBe(true);
