@@ -1,0 +1,15 @@
+/* Agentic observability showcase on the homepage. It reuses the signal board's dark grid. */
+.agentic-section {
+  --grid-line: #7bb9a21c;
+  padding: clamp(36px, 4.8vw, 72px) 0;
+  scroll-margin-top: 5.2rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.agentic-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.agentic-heading .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--link); }
+.agentic-new { padding: 2px 7px; border-radius: 5px; background: var(--link); color: var(--surface); letter-spacing: .08em; }
+.agentic-heading h2 { margin-block: 7px 8px; font-size: clamp(32px, 3.35vw, 52px); font-weight: 620; line-height: 1.04; letter-spacing: -.065em; }
+.agentic-heading h2 em { color: var(--link); font-style: normal; }
+.agentic-heading h2 + p { max-width: 66ch; color: var(--muted); font-size: 16px; }
+
