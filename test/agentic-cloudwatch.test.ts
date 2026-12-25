@@ -33,3 +33,60 @@ test('the CloudWatch destination sets the documented ADOT variables for Amazon E
     });
     expect(env).not.toHaveProperty('AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT');
 });
+
+test('the CloudWatch destination creates a retained spans log group and a scoped Pod Identity role', () => {
+    const template = destinationStack();
+    template.hasResourceProperties('AWS::Logs::LogGroup', {
+        LogGroupName: '/agentic-observability/eks-sample-agent/spans',
+        RetentionInDays: 7,
+    });
+    template.hasResourceProperties('AWS::IAM::Role', {
+        AssumeRolePolicyDocument: {
+            Statement: [Match.objectLike({
+                Action: ['sts:AssumeRole', 'sts:TagSession'],
+                Principal: { Service: 'pods.eks.amazonaws.com' },
+            })],
+        },
+        ManagedPolicyArns: [{ 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::aws:policy/AWSXrayWriteOnlyAccess']] }],
+    });
+    template.hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+            Statement: [{
+                Sid: 'WriteSpansToAgentLogGroup',
+                Effect: 'Allow',
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+                Resource: [
+                    { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':logs:us-west-2:123456789012:log-group:/agentic-observability/eks-sample-agent/spans']] },
+                    { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':logs:us-west-2:123456789012:log-group:/agentic-observability/eks-sample-agent/spans:*']] },
+                ],
+            }],
+        },
+    });
+    template.hasResourceProperties('AWS::EKS::PodIdentityAssociation', {
+        ClusterName: 'agentic', Namespace: 'agents', ServiceAccount: 'sample-agent',
+    });
+    template.resourceCountIs('AWS::XRay::TransactionSearchConfig', 0);
+    template.resourceCountIs('AWS::Logs::ResourcePolicy', 0);
+});
+
+test('Transaction Search is created only on request with the documented logs resource policy', () => {
+    const template = destinationStack({ enableTransactionSearch: true, indexingPercentage: 5 });
+    template.hasResourceProperties('AWS::XRay::TransactionSearchConfig', { IndexingPercentage: 5 });
+    const policy = Object.values(template.findResources('AWS::Logs::ResourcePolicy'))[0];
+    const document = JSON.stringify(policy.Properties.PolicyDocument);
+    expect(document).toContain('xray.amazonaws.com');
+    expect(document).toContain('log-group:aws/spans:*');
+    expect(document).toContain('log-group:/aws/application-signals/data:*');
+    const config = Object.values(template.findResources('AWS::XRay::TransactionSearchConfig'))[0];
+    expect(config.DependsOn).toHaveLength(1);
+});
+
+test.each([
+    [{ logGroupName: 'aws/spans' }, /not a valid custom spans log group/],
+    [{ logGroupName: 'has space' }, /not a valid custom spans log group/],
+    [{ environmentName: 'prod,stage=1' }, /environmentName/],
+    [{ logStreamName: 'a:b' }, /logStreamName/],
+    [{ indexingPercentage: 101 }, /indexingPercentage/],
+])('invalid CloudWatch destination options are rejected: %j', (overrides, message) => {
+    expect(() => resolveCloudWatchDestination({ serviceName: 'eks-sample-agent', environmentName: 'dev', ...overrides })).toThrow(message);
+});
