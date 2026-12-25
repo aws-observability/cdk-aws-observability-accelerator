@@ -5,7 +5,7 @@ advisor_base: "single-new-eks-awsnative-observability"
 advisor_context: '{"networkFlowMonitor":{"enabled":true}}'
 ---
 
-# Pod-to-pod network observability with CloudWatch Network Flow Monitor
+# Pod-to-pod flows with Network Flow Monitor
 
 This optional feature of the [AWS-native pattern](single-new-eks-awsnative-observability.md) turns on
 [Amazon EKS Container Network Observability](https://docs.aws.amazon.com/eks/latest/userguide/network-observability.html),
