@@ -227,3 +227,49 @@ function serviceWorkload(options: OmniOnboardingOptions, name: string, role: str
     };
     return [deployment, service];
 }
+
+function trafficGenerator(options: OmniOnboardingOptions) {
+    return {
+        apiVersion: 'batch/v1',
+        kind: 'CronJob',
+        metadata: { name: TRAFFIC, namespace: options.namespace, labels: labels(TRAFFIC) },
+        spec: {
+            // One 60-request burst (about five minutes) every ten minutes keeps telemetry fresh at a bounded rate.
+            schedule: '*/10 * * * *',
+            concurrencyPolicy: 'Forbid',
+            startingDeadlineSeconds: 300,
+            successfulJobsHistoryLimit: 1,
+            failedJobsHistoryLimit: 1,
+            jobTemplate: {
+                spec: {
+                    backoffLimit: 0,
+                    activeDeadlineSeconds: 420,
+                    template: {
+                        metadata: { labels: labels(TRAFFIC) },
+                        spec: {
+                            restartPolicy: 'Never',
+                            serviceAccountName: 'omni-sample',
+                            automountServiceAccountToken: false,
+                            securityContext: podSecurity,
+                            containers: [{
+                                name: 'traffic',
+                                image: SAMPLE_IMAGES.python,
+                                command: ['python', '/app/traffic.py'],
+                                env: [
+                                    { name: 'TARGET_URL', value: `http://${FRONTEND}.${options.namespace}.svc.cluster.local:${PORT}/` },
+                                    { name: 'REQUESTS', value: '60' },
+                                    { name: 'INTERVAL_SECONDS', value: '5' },
+                                    { name: 'PYTHONDONTWRITEBYTECODE', value: '1' }
+                                ],
+                                resources: { requests: { cpu: '10m', memory: '32Mi' }, limits: { cpu: '100m', memory: '64Mi' } },
+                                securityContext: restricted,
+                                volumeMounts: [{ name: 'code', mountPath: '/app', readOnly: true }]
+                            }],
+                            volumes: [{ name: 'code', configMap: { name: 'omni-sample-code' } }]
+                        }
+                    }
+                }
+            }
+        }
+    };
+}
