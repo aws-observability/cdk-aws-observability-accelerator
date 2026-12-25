@@ -4,7 +4,7 @@ import { CoreAddOn } from '@aws-quickstart/eks-blueprints/dist/addons/core-addon
 import * as importedCluster from '@aws-quickstart/eks-blueprints/dist/cluster-providers/import-cluster-provider';
 import * as yaml from '@aws-quickstart/eks-blueprints/dist/utils/yaml-utils';
 import { App } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import { Vpc } from 'aws-cdk-lib/aws-ec2';
 import ExistingNativePattern from '../lib/existing-eks-awsnative-observability-pattern';
 import MixedPattern from '../lib/single-new-eks-mixed-observability-pattern';
@@ -153,6 +153,37 @@ test.each([
     checkCollectors(template, []);
 });
 
+function cloudWatchAddOn(template: Template) {
+    const addOns = Object.values(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'amazon-cloudwatch-observability' } }));
+    expect(addOns).toHaveLength(1);
+    const { AddonVersion, ConfigurationValues } = addOns[0].Properties;
+    return { version: AddonVersion, values: JSON.parse(ConfigurationValues) };
+}
+
+const otelValues = { containerInsights: { enabled: false }, otelContainerInsights: { enabled: true } };
+const dualValues = { containerInsights: { enabled: true }, otelContainerInsights: { enabled: true } };
+const otelVersion = 'v8.0.0-eksbuild.1';
+
+test('the native pattern keeps the classic CloudWatch Observability add-on by default', async () => {
+    expect(cloudWatchAddOn(await synthesize(NativePattern))).toEqual({ version: 'v5.3.1-eksbuild.1', values: {} });
+});
+
+test.each([
+    ['otel', otelValues],
+    ['dual', dualValues]
+] as const)('the native pattern publishes %s Container Insights on a pinned add-on', async (mode, values) => {
+    const template = await synthesize(NativePattern, { cloudWatchInsightsMode: mode, cloudWatchInsightsAddOnVersion: otelVersion });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values });
+    template.hasResourceProperties('AWS::IAM::Role', { ManagedPolicyArns: Match.arrayWith([
+        Match.objectLike({ 'Fn::Join': ['', Match.arrayWith([':iam::aws:policy/CloudWatchAgentServerPolicy'])] })
+    ]) });
+});
+
+test('Auto Mode can publish OTel Container Insights', async () => {
+    const template = await synthesize(AutoModePattern, { cloudWatchInsightsMode: 'otel', cloudWatchInsightsAddOnVersion: otelVersion });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values: otelValues });
+});
+
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
     const template = await synthesize(SingleNewEksPattern);
     template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
@@ -250,4 +281,45 @@ test('Kubecost uses the existing release name, AMP workspace and IAM-backed serv
     expect(values).toContain('kubecost-cost-analyzer-amp');
     expect(values).toContain('kubecost-prometheus-server-amp');
     template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: 'AL2023_x86_64_STANDARD' });
+});
+
+test('the existing-cluster native pattern can dual-publish Container Insights', async () => {
+    const region = 'us-west-2';
+    const vpcId = 'vpc-0123456789abcdef0';
+    jest.replaceProperty(process, 'env', { ...process.env, COA_ACCOUNT_ID: '111111111111', COA_AWS_REGION: region });
+    jest.spyOn(importedCluster, 'describeCluster').mockResolvedValueOnce({
+        name: 'existing-cluster', version: '1.34', endpoint: 'https://eks.example.com',
+        identity: { oidc: { issuer: 'https://oidc.example.com/id/CLUSTER' } },
+        resourcesVpcConfig: { vpcId, clusterSecurityGroupId: 'sg-0123456789abcdef0' }
+    });
+    jest.spyOn(Vpc, 'fromLookup').mockImplementationOnce((scope, id) =>
+        Vpc.fromVpcAttributes(scope, id, { vpcId, availabilityZones: [region + 'a', region + 'b'] }));
+    const app = new App({ autoSynth: false, context: {
+        'existing.cluster.name': 'existing-cluster', 'existing.kubectl.rolename': 'kubectl-role',
+        cloudWatchInsightsMode: 'dual', cloudWatchInsightsAddOnVersion: otelVersion
+    } });
+    await new ExistingNativePattern().buildAsync(app, 'imported');
+    const stack = app.node.findChild('imported-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::EKS::Addon', { ClusterName: 'existing-cluster', AddonName: 'amazon-cloudwatch-observability' });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values: dualValues });
+});
+
+test.each([
+    [{ cloudWatchInsightsMode: 'OTel' }, /Set cloudWatchInsightsMode to one of classic, otel, dual \(received "OTel"\)/],
+    [{ cloudWatchInsightsMode: 'otel', cloudWatchInsightsAddOnVersion: '8.0.0' }, /Set cloudWatchInsightsAddOnVersion to an add-on version/],
+    [{ cloudWatchInsightsMode: 'dual', cloudWatchInsightsAddOnVersion: 'v6.1.9-eksbuild.1' }, /needs amazon-cloudwatch-observability 6\.2\.0 or later/]
+])('the native pattern rejects the Container Insights options %j', async (context, message) => {
+    await expect(synthesize(NativePattern, context)).rejects.toThrow(message);
+});
+
+test('an unpinned OTel mode reports an error when auto selects an add-on older than 6.2.0', async () => {
+    // Offline, auto falls back to the Blueprints version map (v5.3.1-eksbuild.1 for Kubernetes 1.35).
+    const app = new App({ autoSynth: false, context: { cloudWatchInsightsMode: 'otel' } });
+    new NativePattern(app, 'test');
+    const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    expect(cloudWatchAddOn(Template.fromStack(stack)).version).toBe('v5.3.1-eksbuild.1');
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('Pin cloudWatchInsightsAddOnVersion'));
 });

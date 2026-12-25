@@ -1,4 +1,5 @@
 import { kubernetesVersion } from '../common/cluster-config';
+import { cloudWatchInsightsProps } from '../common/cloudwatch-insights-mode';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
@@ -20,6 +21,7 @@ export default class SingleNewEksAutoModeAWSNativeObservabilityPattern {
             .region(region)
             .version(kubernetesVersion(scope))
             .clusterProvider(cluster)
+            .withCloudWatchInsightsProps(cloudWatchInsightsProps(scope))
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
             .build(scope, stackId);
