@@ -16,3 +16,26 @@ export const LANGFUSE_RELEASE = 'langfuse';
 export const SELF_HOSTED_LANGFUSE_URL = `http://${LANGFUSE_RELEASE}-web.${LANGFUSE_NAMESPACE}.svc.cluster.local:3000`;
 export const LANGFUSE_ADMIN_EMAIL = 'admin@agentic-observability.local';
 export const LANGFUSE_PROJECT_ID = 'eks-agents';
+
+/**
+ * ClickHouse operator. The Langfuse 2.x chart runs ClickHouse and Keeper through its
+ * `clickhouse.com/v1alpha1` resources; the operator's webhooks use cert-manager.
+ */
+export class ClickHouseOperatorAddOn extends HelmAddOn {
+    constructor(props?: HelmAddOnUserProps) {
+        super({
+            name: 'clickhouse-operator',
+            chart: 'clickhouse-operator-helm',
+            release: 'clickhouse-operator',
+            version: CLICKHOUSE_OPERATOR_CHART_VERSION,
+            repository: 'oci://ghcr.io/clickhouse/clickhouse-operator-helm',
+            namespace: 'clickhouse-operator-system',
+            ...props
+        });
+    }
+
+    @blueprints.utils.dependable(blueprints.addons.CertManagerAddOn.name)
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        return Promise.resolve(this.addHelmChart(clusterInfo, this.props.values ?? {}, true, true));
+    }
+}
