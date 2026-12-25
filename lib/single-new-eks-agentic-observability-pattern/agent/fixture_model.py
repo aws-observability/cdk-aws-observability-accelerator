@@ -70,3 +70,31 @@ def completion_body(request: dict[str, Any]) -> dict[str, Any]:
         "choices": [{"index": 0, "message": reply, "finish_reason": finish}],
         "usage": usage_for(messages, reply),
     }
+
+
+def stream_chunks(request: dict[str, Any]) -> Iterator[str]:
+    """Server-sent events in the Chat Completions streaming format."""
+    body = completion_body(request)
+    choice = body["choices"][0]
+    message = choice["message"]
+    base = {"id": body["id"], "object": "chat.completion.chunk", "created": CREATED, "model": body["model"]}
+
+    def event(delta: dict[str, Any] | None, finish: str | None = None, usage: dict[str, int] | None = None) -> str:
+        chunk = dict(base, choices=[{"index": 0, "delta": delta, "finish_reason": finish}] if delta is not None else [])
+        if usage is not None:
+            chunk["usage"] = usage
+        return f"data: {json.dumps(chunk)}\n\n"
+
+    yield event({"role": "assistant", "content": ""})
+    if message.get("tool_calls"):
+        call = message["tool_calls"][0]
+        yield event({"tool_calls": [{"index": 0, "id": call["id"], "type": "function",
+                                     "function": {"name": call["function"]["name"], "arguments": ""}}]})
+        yield event({"tool_calls": [{"index": 0, "function": {"arguments": call["function"]["arguments"]}}]})
+    else:
+        for word in message["content"].split(" "):
+            yield event({"content": word + " "})
+    yield event({}, finish=choice["finish_reason"])
+    if (request.get("stream_options") or {}).get("include_usage"):
+        yield event(None, usage=body["usage"])
+    yield "data: [DONE]\n\n"
