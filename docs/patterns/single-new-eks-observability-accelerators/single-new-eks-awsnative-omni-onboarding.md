@@ -16,8 +16,8 @@ When enabled, the accelerator:
 - pins the `amazon-cloudwatch-observability` add-on to a 8.0.0 or later build, which serves the
   [OTLP endpoint](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/eks-observability-addon-otlp-endpoint.html)
   that Omni's [EKS application path](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-application-telemetry.html#omni-send-application-telemetry-amazon-eks) uses;
-- excludes the sample namespace from Application Signals Auto monitor, so the OpenTelemetry SDK configured below is the
-  only instrumentation in that namespace;
+- excludes the sample namespace from Application Signals Auto monitor for Java, Python, Node.js and .NET, so the
+  OpenTelemetry SDK configured below is the only instrumentation in that namespace;
 - deploys a two-service sample in one namespace: `omni-frontend` calls `omni-backend` over HTTP, and a bounded
   traffic generator calls the frontend.
 
