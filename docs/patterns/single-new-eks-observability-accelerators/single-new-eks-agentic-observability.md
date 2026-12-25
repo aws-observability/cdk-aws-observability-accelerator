@@ -1,9 +1,9 @@
 ---
-title: "Trace AI agents with Langfuse"
+title: "AI agent traces in Langfuse"
 description: "Deploy a Strands agent and the Bifrost gateway on EKS Auto Mode and follow each request as one Langfuse trace."
 ---
 
-# Single Cluster Agentic Observability with Langfuse
+# AI agent traces in Langfuse
 
 ## Objective
 
