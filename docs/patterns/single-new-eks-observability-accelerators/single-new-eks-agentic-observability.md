@@ -72,3 +72,20 @@ Ensure that you have installed the following tools on your machine.
 6. Python 3.10 or later, to run the trace checker
 
 For Bedrock mode you also need access to the model in your Region. The default is the Claude Haiku 4.5 cross-Region inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`, which is available in US Regions.
+
+## Configuration
+
+The pattern reads the `agentObservability` object from `cdk.json`. You can override it with `-c agentObservability='<json>'`. Fields you leave out keep their defaults.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `modelMode` | `fixture` | `fixture` answers from an in-cluster deterministic model and makes no Bedrock calls. `bifrost` sends model calls through Bifrost to Amazon Bedrock |
+| `telemetryDestination` | `langfuse` | `none` turns tracing off |
+| `captureContent` | `false` | `true` records prompt, response and tool bodies in spans |
+| `environment` | `dev` | Value of the `deployment.environment.name` resource attribute |
+| `agentReplicas` | `1` | Agent replicas |
+| `bedrock.modelId` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | The only model or inference profile Bifrost may invoke |
+| `bedrock.maxTokens` | `256` | Upper bound on generated tokens for each model call |
+| `langfuse.mode` | `self-hosted` | `external` sends to a Langfuse project you already run |
+| `langfuse.baseUrl` | | Required for `external`. An `https` URL such as `https://cloud.langfuse.com` |
+| `langfuse.secretName` | `<stack name>/langfuse-api-keys` | Secrets Manager secret with the keys. Required for `external` |
