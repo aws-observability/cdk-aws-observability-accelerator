@@ -1,0 +1,40 @@
+{% if related %}
+<details class="map-panel extra-view">
+  <summary><span>{% include ".icons/material/layers-triple-outline.svg" %} {{ related_title }}</span></summary>
+  {{ related | safe }}
+</details>
+{% endif %}
+<details class="map-panel deployment-inventory" id="deployment-inventory">
+  <summary><span>{% include ".icons/material/clipboard-list-outline.svg" %} Deployment inventory</span></summary>
+  <div class="inventory-content">
+    <p>Synthesized with EKS Blueprints {{ version }} using example account inputs. Helm charts, managed add-ons and external vendor manifests are listed at their installation boundary. Their controllers create further resources at runtime.</p>
+    {% for group in groups %}
+      {% if groups | length > 1 %}<strong class="inventory-scope">{{ group.scope }} account</strong>{% endif %}
+      {% if group.pipelines %}
+      <p class="inventory-heading">OpenTelemetry pipelines</p>
+      <ul class="pipeline-list">
+        {% for pipeline in group.pipelines %}
+        <li><strong>{{ pipeline.signal | capitalize }}</strong> <code>{{ pipeline.name }}</code>
+          <small>{{ pipeline.mode }} · {{ pipeline.namespace }}</small>
+          <dl class="pipeline-stages">
+            <div><dt>Receive</dt><dd>{{ pipeline.receivers | join(', ') }}</dd></div>
+            {% if pipeline.processors %}<div><dt>Process</dt><dd>{{ pipeline.processors | join(' → ') }}</dd></div>{% endif %}
+            <div><dt>Export</dt><dd>{{ pipeline.exporters | join(', ') }}</dd></div>
+          </dl>
+          {% if pipeline.scrapeJobs %}<details><summary>Prometheus scrape jobs ({{ pipeline.scrapeJobs | length }})</summary><ul class="job-list">{% for job in pipeline.scrapeJobs %}<li><code>{{ job }}</code>{% if job in pipeline.scrapeTargets %} · {{ pipeline.scrapeTargets[job] | join(', ') }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if group.addons %}<p class="inventory-heading">EKS managed add-ons</p><ul class="inventory-chips">{% for addon in group.addons %}<li>{{ addon }}</li>{% endfor %}</ul>{% endif %}
+      {% if group.charts %}<p class="inventory-heading">Helm charts and namespaces</p><ul class="inventory-chips">{% for chart in group.charts %}<li>{{ chart }}</li>{% endfor %}</ul>{% endif %}
+      {% if group.kustomizations %}<p class="inventory-heading">Flux reconciliation paths</p><ul>{% for path in group.kustomizations %}<li><code>{{ path }}</code></li>{% endfor %}</ul>{% endif %}
+      {% if group.profiles %}<p class="inventory-heading">Fargate profiles</p><ul>{% for profile in group.profiles %}<li><strong>{{ profile.name }}</strong> · {{ profile.namespaces | join(', ') }}<br>Execution role managed policies · {{ profile.policies | join(', ') }}</li>{% endfor %}</ul>{% endif %}
+      {% if group.objects %}<details><summary>Kubernetes manifests ({{ group.objects | length }})</summary><ul class="inventory-objects">{% for obj in group.objects %}<li>{{ obj }}</li>{% endfor %}</ul></details>{% endif %}
+      {% if group.vendor %}<details><summary>Vendor manifests ({{ group.vendor | length }})</summary><ul>{% for url in group.vendor %}<li><a href="{{ url }}">{{ url.split('/')[-1] }}</a></li>{% endfor %}</ul></details>{% endif %}
+      <details><summary>CloudFormation resource types ({{ group.types | length }})</summary>
+        <dl class="inventory-types">{% for name, count in group.types.items() %}<div><dt>{{ name }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+      </details>
+    {% endfor %}
+  </div>
+</details>
