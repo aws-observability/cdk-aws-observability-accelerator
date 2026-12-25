@@ -56,6 +56,12 @@
   .architecture-map .map-caption { padding: 12px; }
 }
 @media print { .architecture-map { break-inside: avoid; }.map-description,.map-expand,.topology-viewer { display: none; } }
+
+
+.map-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.map-line-key { display: inline-flex; align-items: center; gap: 5px; font: 11px/1.5 var(--mono); color: var(--muted); }
+.map-line-key::before { content: ""; width: 17px; border-top: 2px solid currentColor; }
+.map-line-key.control-key::before { border-top-style: dashed; color: var(--link); }
 .md-typeset details.map-panel {
   margin: .5rem 0; border: 1px solid var(--line); border-radius: .55rem; box-shadow: none;
   background: var(--surface); color: var(--ink); overflow: hidden;
@@ -90,3 +96,4 @@
 .inventory-objects, .inventory-types { font: .65rem/1.55 var(--mono); }
 .inventory-types div { display: flex; justify-content: space-between; gap: .5rem; padding: .12rem 0; border-bottom: 1px solid var(--line); }
 .inventory-types dt, .inventory-types dd { margin: 0; }
+@media (max-width: 640px) { .map-keys { gap: 2px 8px; }.map-tools { align-items: flex-start; } }

@@ -232,6 +232,35 @@ class Diagram:
             )
         self.connections.append((self.boxes[source][1], label, self.boxes[target][1]))
 
+    def gap(self, source, target, label):
+        x, y = self.port(source, "n", 0.5)
+        tx, ty = self.port(target, "s", 0.5)
+        assert x == tx
+        cy = (y + ty) / 2
+        group = tag(self.wires, "g", data_gap=label)
+        tag(group, "style").text = (
+            ":root{--gap:#95431a}@media(prefers-color-scheme:dark){:root{--gap:#ffad83}}"
+        )
+        tag(
+            group,
+            "path",
+            d=f"M{x} {y}V{cy+7} M{x} {cy-7}V{ty} M{x-4} {cy-4}l8 8 M{x-4} {cy+4}l8 -8",
+            stroke="var(--gap)",
+            stroke_width=2.5,
+            stroke_dasharray="3 2",
+        )
+        words(
+            self.labels,
+            x - 12,
+            cy + 4,
+            label,
+            "wire-label",
+            text_anchor="end",
+            stroke="var(--paper)",
+            stroke_width=4,
+            paint_order="stroke",
+        )
+
     def svg_text(self):
         locations = [
             f"{self.boxes[parent][1]} contains {title}." for key, parent, title in self.locations if parent

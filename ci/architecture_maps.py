@@ -40,6 +40,7 @@ def on_config(config):
             supplied=any(
                 g.find(SVG + "rect").get("stroke-dasharray") for g in svg.iter() if g.get("data-zone")
             ),
+            gaps=[g.get("data-gap") for g in svg.iter() if g.get("data-gap")],
             connections=[item.get("data-label") for item in svg.iter() if item.get("data-from")],
         )
     config.extra["architecture_diagrams"] = diagrams

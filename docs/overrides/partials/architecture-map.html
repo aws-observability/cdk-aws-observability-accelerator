@@ -5,13 +5,13 @@
   </figcaption>
   <a class="map-zoom" href="{{ url }}" aria-label="Expand {{ title }}">
     <img src="{{ url }}" width="{{ width }}" height="{{ height }}" alt="{{ title }}. {{ summary }}">
-    <span class="map-tools" aria-hidden="true"><span class="map-expand">{% include ".icons/material/magnify-plus-outline.svg" %} Expand diagram</span>{% if supplied %}<span class="map-key">Supplied resource</span>{% endif %}</span>
+    <span class="map-tools" aria-hidden="true"><span class="map-expand">{% include ".icons/material/magnify-plus-outline.svg" %} Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span>{% if supplied %}<span class="map-key">Supplied resource</span>{% endif %}</span></span>
   </a>
   <details class="map-description">
     <summary>Read components and connections</summary>
     <div class="map-text">
       <div><strong>Components</strong><ul>{% for name, scope in components %}<li>{{ name }} · {{ scope }}</li>{% endfor %}</ul></div>
-      <div><strong>Connections</strong><ul>{% for connection in connections %}<li>{{ connection }}</li>{% endfor %}</ul></div>
+      <div>{% if gaps %}<strong>Unresolved connection</strong><ul>{% for gap in gaps %}<li>{{ gap }}</li>{% endfor %}</ul>{% endif %}<strong>Connections</strong><ul>{% for connection in connections %}<li>{{ connection }}</li>{% endfor %}</ul></div>
     </div>
   </details>
 </figure>
