@@ -19,3 +19,4 @@ description: Set up your checkout, install the CDK toolchain, and prepare an AWS
 
 [native-architecture]: images/architecture/single-new-eks-awsnative-observability.svg
 [oss-architecture]: images/architecture/single-new-eks-opensource-observability.svg
+[pattern-guides]: patterns/index.md

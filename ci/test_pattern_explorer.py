@@ -44,6 +44,7 @@ def check_headers_and_prompts(browser, site, url):
     stacks = {pattern["id"] for pattern in catalog}
     canonical = {pattern["guide"]: pattern["id"] for pattern in catalog}
     project = Path(__file__).resolve().parents[1]
+    readme = (project / "README.md").read_text()
     for file in sorted(site.rglob("*.html")):
         route = file.relative_to(site).as_posix().removesuffix("index.html")
         page.goto(url + route, wait_until="domcontentloaded")
@@ -68,6 +69,12 @@ def check_headers_and_prompts(browser, site, url):
         source = "docs/" + (route + "index.md" if route == "patterns/" else route.rstrip("/") + ".md")
         assert "Read " + source + " in this checkout" in text and (project / source).is_file(), route
         if route.startswith("patterns/") and route != "patterns/":
+            guide_source = (project / source).read_text()
+            title = re.search(r"^# (.+)$", guide_source, re.MULTILINE)[1]
+            expect(page.locator(".guide-cover h1")).to_contain_text(title)
+            assert f"[{title}]({source})" in readme, source
+            for old_anchor in re.findall(r'<a id="([^"]+)"></a>', guide_source):
+                expect(page.locator("#" + old_anchor)).to_have_count(1)
             slug = route.rstrip("/").split("/")[-1]
             diagram = page.locator(f'.guide-body figure[data-topology="{slug}"]')
             expect(diagram).to_have_count(1)
