@@ -62,6 +62,93 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 - **IAM for the agent pods** is created by the stack: the AWS managed policy `AWSXrayWriteOnlyAccess` and `logs:CreateLogStream` and `logs:PutLogEvents` on the spans log group only.
 - **Omni access** for the operator who follows the walkthrough: membership in the space with access to Agent sessions and Agent traces ([Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html)).
 
+## Deploy
+
+Follow the [agentic observability pattern deployment steps](./single-new-eks-agentic-observability.md) and select the `cloudwatch` destination in the `agentObservability` context, either in `cdk.json` or on the command line. Omni requires the same account and Region as the space.
+
+```bash
+export AWS_REGION=us-west-2   # a Region with your Omni space and custom spans log groups
+make pattern single-new-eks-agentic-observability deploy -c agentObservability='{
+  "telemetryDestination": "cloudwatch",
+  "environment": "dev",
+  "agentReplicas": 2,
+  "modelMode": "fixture"
+}'
+```
+
+`agentObservability` options this guide adds:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `telemetryDestination` | `langfuse` | `cloudwatch` selects this guide's path. |
+| `environment` | `dev` | `deployment.environment.name`. Use one exact name per stage. |
+| `agentReplicas` | `1` | Use `2` or more to see one conversation served by several pods. |
+| `cloudWatch.logGroupName` | `/agentic-observability/eks-sample-agent/spans` | Custom spans log group created by the stack. Cannot be `aws/spans`. |
+| `cloudWatch.logStreamName` | `eks-sample-agent` | Value of `x-aws-log-stream`. |
+| `cloudWatch.retentionDays` | `7` | A CloudWatch Logs retention value. |
+| `cloudWatch.enableTransactionSearch` | `false` | Creates `AWS::XRay::TransactionSearchConfig` and the documented CloudWatch Logs resource policy. **Account-wide**; leave off when Transaction Search is already active or owned by someone else. |
+| `cloudWatch.indexingPercentage` | `1` | Span indexing percentage when `enableTransactionSearch` is `true`. |
+| `captureContent` | `false` | When `true`, also sets `AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true`. |
+
+The agent container receives exactly the variables documented for Amazon EKS in [Send AI agent telemetry](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html#omni-send-ai-agent-telemetry-amazon-eks):
+
+```text
+AGENT_OBSERVABILITY_ENABLED=true
+OTEL_PYTHON_DISTRO=aws_distro
+OTEL_PYTHON_CONFIGURATOR=aws_configurator
+OTEL_RESOURCE_ATTRIBUTES=service.name=eks-sample-agent,deployment.environment.name=dev,aws.log.group.names=/agentic-observability/eks-sample-agent/spans,k8s.pod.name=$(POD_NAME)
+OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-aws-log-group=/agentic-observability/eks-sample-agent/spans,x-aws-log-stream=eks-sample-agent
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_TRACES_EXPORTER=otlp
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+```
+
+and starts with `opentelemetry-instrument uvicorn app:app ...`. The image is built from `agent/requirements-cloudwatch.txt`, which pins `aws-opentelemetry-distro==0.24.0` (the documented minimum is 0.20.0). In this mode the Bifrost gateway does not export its own spans; the agent's `chat` spans record each model call.
+
+## Verify: bounded live smoke test
+
+The smoke test sends two interleaved synthetic conversations of three turns each (six requests, fixture model, no Bedrock cost) and then reads only IDs from the spans log group.
+
+```bash
+aws eks update-kubeconfig --name coa-e2e-223-observability-accelerator --region $AWS_REGION --kubeconfig /tmp/agentic.kubeconfig  # use your stack's cluster name
+export KUBECONFIG=/tmp/agentic.kubeconfig
+kubectl -n agents rollout status deploy/eks-sample-agent
+kubectl -n agents get pods -l app.kubernetes.io/name=eks-sample-agent -o wide   # two Running replicas
+kubectl -n agents port-forward --address 127.0.0.1 svc/eks-sample-agent 8080:8080 &
+```
+
+A port-forward pins one pod. To have the Service balance turns across replicas, run the client in the cluster:
+
+```bash
+kubectl -n agents run session-smoke --rm -i --restart=Never --image=public.ecr.aws/docker/library/python:3.12-slim -- python - <<'EOF'
+import json, urllib.request
+url = "http://eks-sample-agent.agents:8080/invoke"
+ids = {}
+for turn in range(3):
+    for conv in ("A", "B"):
+        body = json.dumps({"prompt": f"Synthetic turn {turn} for {conv}: pod crashloop", "session_id": ids.get(conv)}).encode()
+        reply = json.load(urllib.request.urlopen(urllib.request.Request(url, body, {"content-type": "application/json"})))
+        ids.setdefault(conv, reply["session_id"])
+        print(conv, reply["session_id"], reply["trace_id"], reply["pod"])
+EOF
+```
+
+Expected output: two `sess-...` IDs, six distinct trace IDs, and usually both pod names (the Service picks a pod per connection; rerun if one conversation happened to land on a single pod).
+
+Then confirm the spans in the custom log group carry the session and environment (about a minute after the requests):
+
+```bash
+QUERY_ID=$(aws logs start-query --region $AWS_REGION \
+  --log-group-name /agentic-observability/eks-sample-agent/spans \
+  --start-time $(( $(date +%s) - 900 )) --end-time $(date +%s) \
+  --query-string 'fields traceId, `attributes.session.id` as session, `resource.attributes.deployment.environment.name` as env, `resource.attributes.k8s.pod.name` as pod
+    | filter name = "POST /invoke" | sort @timestamp asc' --query queryId --output text)
+sleep 10; aws logs get-query-results --region $AWS_REGION --query-id $QUERY_ID
+```
+
+Every row must show one of the two session IDs and `env` = `dev`, and the trace IDs must match the ones the client printed.
+
 ## Operator walkthrough in Omni
 
 Requires a live account with an Omni space; these steps follow [Agent sessions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-agent-sessions.html) and [Monitor agents in the web UI](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-monitor-agents-in-the-web-ui.html).
