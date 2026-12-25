@@ -1,10 +1,12 @@
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
+import { Aws } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { kubernetesVersion } from '../common/cluster-config';
-import { AgentWorkloadAddOn, FIXTURE_URL } from './agent-workload-addon';
+import { AGENT_NAME, AgentWorkloadAddOn, FIXTURE_URL } from './agent-workload-addon';
 import { BifrostAddOn } from './bifrost-addon';
-import { AgentObservabilityOptions, agentObservabilityOptions } from './config';
+import { CloudWatchDestinationAddOn, cloudWatchAgentEnv, resolveCloudWatchDestination } from './cloudwatch-destination';
+import { AGENT_NAMESPACE, AgentObservabilityOptions, agentObservabilityOptions } from './config';
 import { externalSecretsPolicy, LangfuseCredentialsAddOn } from './langfuse-credentials-addon';
 import { ClickHouseOperatorAddOn, LangfuseAddOn, SELF_HOSTED_LANGFUSE_URL } from './langfuse-addon';
 
@@ -25,7 +27,7 @@ export function agenticBaseBuilder(scope: Construct, account: string, region: st
 
 /** Langfuse base URL the agent and the gateway export to, or undefined when telemetry is off. */
 export function langfuseBaseUrl(options: AgentObservabilityOptions): string | undefined {
-    if (options.telemetryDestination === 'none') {
+    if (options.telemetryDestination !== 'langfuse') {
         return undefined;
     }
     return options.langfuse.mode === 'self-hosted' ? SELF_HOSTED_LANGFUSE_URL : options.langfuse.baseUrl!.replace(/\/+$/, '');
@@ -47,9 +49,21 @@ export function langfuseAddOns(options: AgentObservabilityOptions, account: stri
     return addOns;
 }
 
+/** CloudWatch (Omni): spans log group and Pod Identity role, scheduled before the agent. */
+export function cloudWatchAddOns(options: AgentObservabilityOptions): blueprints.ClusterAddOn[] {
+    if (options.telemetryDestination !== 'cloudwatch') {
+        return [];
+    }
+    const destination = resolveCloudWatchDestination({ serviceName: AGENT_NAME, environmentName: options.environment, ...options.cloudWatch });
+    return [new CloudWatchDestinationAddOn({ destination, namespace: AGENT_NAMESPACE, serviceAccountName: AGENT_NAME })];
+}
+
 /** Gateway and agent: the layer a pattern keeps when it only swaps the telemetry destination. */
-export function agentLayerAddOns(options: AgentObservabilityOptions): blueprints.ClusterAddOn[] {
+export function agentLayerAddOns(options: AgentObservabilityOptions, region?: string): blueprints.ClusterAddOn[] {
     const baseUrl = langfuseBaseUrl(options);
+    const cloudWatchEnv = options.telemetryDestination === 'cloudwatch' ? cloudWatchAgentEnv(
+        resolveCloudWatchDestination({ serviceName: AGENT_NAME, environmentName: options.environment, ...options.cloudWatch }),
+        region ?? Aws.REGION, options.captureContent) : undefined;
     return [
         new BifrostAddOn({
             modelMode: options.modelMode,
@@ -58,14 +72,15 @@ export function agentLayerAddOns(options: AgentObservabilityOptions): blueprints
             otlpTracesUrl: baseUrl ? `${baseUrl}/api/public/otel/v1/traces` : undefined,
             captureContent: options.captureContent
         }),
-        new AgentWorkloadAddOn({ options, langfuseBaseUrl: baseUrl })
+        new AgentWorkloadAddOn({ options, langfuseBaseUrl: baseUrl, cloudWatchEnv })
     ];
 }
 
 /**
  * Agentic observability with Langfuse: a Strands agent calls a read-only tool and a model through
  * the Bifrost gateway; the agent and Bifrost each export OTLP directly to Langfuse, and W3C trace
- * context joins their spans into one trace.
+ * context joins their spans into one trace. With `telemetryDestination: cloudwatch` the agent instead
+ * exports through the AWS Distro for OpenTelemetry to a custom spans log group for CloudWatch Omni.
  */
 export default class SingleNewEksAgenticObservabilityPattern {
     constructor(scope: Construct, id: string) {
@@ -75,7 +90,7 @@ export default class SingleNewEksAgenticObservabilityPattern {
         const options = agentObservabilityOptions(scope);
 
         agenticBaseBuilder(scope, account, region)
-            .addOns(...langfuseAddOns(options, account, region), ...agentLayerAddOns(options))
+            .addOns(...langfuseAddOns(options, account, region), ...cloudWatchAddOns(options), ...agentLayerAddOns(options, region))
             .build(scope, stackId);
     }
 }
