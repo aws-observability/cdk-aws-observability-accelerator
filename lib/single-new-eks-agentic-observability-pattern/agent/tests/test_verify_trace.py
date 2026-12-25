@@ -23,3 +23,18 @@ def good_trace():
 
 def test_the_expected_trace_passes():
     assert verify_trace.check(good_trace(), expected_model_calls=2) == []
+
+
+def test_double_counted_usage_and_captured_content_fail():
+    trace = good_trace()
+    trace[1]["usageDetails"] = {"input": 5, "output": 2, "total": 7}
+    trace[4]["output"] = "runbook text"
+    problems = verify_trace.check(trace, expected_model_calls=2)
+    assert any("usage must be reported once" in p for p in problems)
+    assert any("records output content" in p for p in problems)
+
+
+def test_a_detached_gateway_span_fails():
+    trace = good_trace()
+    trace[2]["parentObservationId"] = "missing"
+    assert any("expected one agent root" in p for p in verify_trace.check(trace, expected_model_calls=2))
