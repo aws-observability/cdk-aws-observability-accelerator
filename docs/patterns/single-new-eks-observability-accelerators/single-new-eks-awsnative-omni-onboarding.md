@@ -287,3 +287,25 @@ in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/
 - The cluster itself (EKS control plane, EC2 nodes, NAT gateway) is the main cost of the AWS-native pattern.
 - The Omni space and its capabilities are billed to the space owner and are not changed by this stack.
 
+## Teardown
+
+Remove the sample and its instrumentation but keep the cluster, the space and every other signal:
+
+```bash
+make pattern single-new-eks-awsnative-observability deploy \
+  -c omniOnboarding='{"enabled":true,"sampleApp":false}'
+kubectl get namespace omni-sample   # Expected: NotFound
+```
+
+This deletes the namespace, both Deployments and Services, the CronJob, the ConfigMap with the instrumented code and
+the sample ServiceAccount. The add-on keeps its 8.x build and OTLP endpoint for other services. To return the
+pattern to its defaults, remove `omniOnboarding` and deploy again; EKS keeps the installed add-on build if the
+default resolves to an older version, so pin `withCloudWatchInsightsProps` explicitly if you need a specific build.
+
+To remove everything the accelerator created, run `make pattern single-new-eks-awsnative-observability destroy`.
+
+Neither step touches the Omni domain, the space, its Dataset integration, Transaction Search, IAM Identity Center or
+space access, or log groups and metrics that other workloads write. Telemetry already sent stays in CloudWatch until
+the retention of each log group expires. The OTLP log group `/aws/cwagent/<cluster>/otlp` is shared by every
+service that sends OTLP logs from the cluster, so do not delete it to remove the sample.
+
