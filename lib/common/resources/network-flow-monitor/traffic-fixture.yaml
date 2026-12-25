@@ -54,3 +54,19 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iperf3-server
+  namespace: nfm-traffic
+  labels:
+    app.kubernetes.io/part-of: nfm-traffic-fixture
+spec:
+  selector:
+    app.kubernetes.io/name: iperf3-server
+  ports:
+    - name: iperf3
+      port: 5201
+      targetPort: iperf3
+      protocol: TCP
