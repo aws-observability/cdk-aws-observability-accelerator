@@ -12,8 +12,10 @@ On Windows, you can use:
 
 Open http://127.0.0.1:8000/ in your browser. Press Ctrl+C to stop the server.
 
-Start with Self-managed AI for GPU and Inferentia patterns, or browse applications
-on EKS. Managed AI and AIOps investigations link to planned accelerators.
+Select Find a pattern, or scroll down from the introduction to the finder. Try
+“Monitor NVIDIA GPUs” to preview a dashboard, or “Trace my agent on AgentCore”
+to open its roadmap. The workload paths follow the finder. EKS patterns are
+available for deployment. Managed AI and AIOps link to planned accelerators.
 
 Each EKS pattern guide includes its architecture and a Deployment inventory. Expand
 that panel to inspect the CDK resources, Helm charts and collector pipelines.
