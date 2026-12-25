@@ -64,9 +64,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
 Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -80,14 +80,14 @@ Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mand
     # creates a new token
     export AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
