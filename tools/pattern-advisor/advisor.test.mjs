@@ -49,6 +49,26 @@ test("plain language finds the right cluster, compute, and dashboard", () => {
   }
 });
 
+test("opt-in features select the pattern that ships them and link their guide", () => {
+  for (const [request, id, feature] of [
+    ["trace my AI agents on EKS", "single-new-eks-agentic-observability", "agent-tracing-langfuse"],
+    ["agent sessions in CloudWatch Omni", "single-new-eks-agentic-observability", "agent-sessions-omni"],
+    ["pod-to-pod network traffic", "single-new-eks-awsnative-observability", "network-flow-monitor"],
+    ["onboard my existing cluster's service into CloudWatch Omni", "existing-eks-awsnative-observability", "omni-onboarding"],
+    ["OTel Container Insights on Auto Mode", "single-new-eks-automode-awsnative-observability", "otel-container-insights"],
+  ]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, "match", request);
+    assert.deepEqual(answer.matches.map(match => match.id), [id], request);
+    assert.deepEqual(answer.features.map(item => item.id), [feature], request);
+    assert.ok(answer.features[0].guide.startsWith("patterns/"), request);
+  }
+  const otel = recommend(patterns, "OTel Container Insights");
+  assert.equal(otel.status, "clarify");
+  assert.equal(otel.matches.length, 3);
+  assert.equal(recommend(patterns, "existing cluster with Langfuse").status, "unsupported");
+});
+
 test("clarifies broad requests and honors answers and explicit exclusions", () => {
   const ask = recommend(patterns, "I need EKS monitoring");
   assert.equal(ask.dimension, "cluster");
