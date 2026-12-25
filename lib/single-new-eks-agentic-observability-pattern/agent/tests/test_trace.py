@@ -1,0 +1,31 @@
+"""One synthetic request produces one agent-rooted trace with tool and model spans."""
+
+from __future__ import annotations
+
+from conftest import RECEIVED_HEADERS
+
+PROMPT = "My pod keeps restarting with CrashLoopBackOff, what should I check?"
+
+
+def _invoke(client, **body):
+    response = client.post("/invoke", json={"prompt": PROMPT, **body})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _hex(value: int, width: int) -> str:
+    return format(value, f"0{width}x")
+
+
+def test_one_request_is_one_trace_rooted_at_the_agent(client, spans):
+    body = _invoke(client, session_id="session-1")
+    finished = spans.get_finished_spans()
+    assert {_hex(s.context.trace_id, 32) for s in finished} == {body["trace_id"]}
+    roots = [s for s in finished if s.parent is None]
+    assert [s.name for s in roots] == ["invoke_agent eks-sample-agent"]
+    root = roots[0]
+    children = sorted(s.name for s in finished if s.parent is not None)
+    assert children == ["chat", "chat", "execute_tool lookup_eks_runbook"]
+    assert all(s.parent.span_id == root.context.span_id for s in finished if s.parent is not None)
+    assert root.attributes["session.id"] == "session-1"
+    assert body["session_id"] == "session-1" and body["pod"] == "test-pod"
