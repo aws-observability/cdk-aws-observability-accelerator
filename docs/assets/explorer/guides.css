@@ -253,3 +253,7 @@
 @media print { .page-outline, .setup-jumps { display: none !important; } }
 
 .missing-page { margin: clamp(.5rem, 6vh, 3.2rem) auto; }
+.recovery-links { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); margin-top: 1.15rem; }
+.recovery-links a { display: flex; gap: .4rem; align-items: center; padding: .65rem; min-height: 2.4rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--border-control); font-size: .77rem; font-weight: 650; color: var(--link); }
+.recovery-links a:hover { border-color: var(--link); }
+.recovery-links svg { display: block; width: 1.05rem; height: 1.05rem; fill: currentColor; }

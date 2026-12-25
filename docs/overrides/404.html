@@ -1,13 +1,13 @@
 {% extends "main.html" %}
 {% block content %}
-  <header class="guide-cover">
+  <header class="guide-cover missing-page">
     <p class="guide-path">HTTP 404</p>
     <h1>Page not found</h1>
     <p class="guide-summary">Find a walkthrough for your cluster or describe your setup in the explorer.</p>
-    <nav class="guide-steps" aria-label="Continue browsing">
-      <a href="{{ '.' | url }}">Open pattern explorer</a>
-      <a href="{{ 'patterns/' | url }}">Browse pattern guides</a>
-      <a href="{{ 'pattern-advisor/' | url }}">Use the pattern advisor</a>
+    <nav class="recovery-links" aria-label="Continue browsing">
+      <a href="{{ '.' | url }}"><span>{% include ".icons/material/magnify.svg" %}</span>Open pattern explorer</a>
+      <a href="{{ 'patterns/' | url }}"><span>{% include ".icons/material/layers-triple-outline.svg" %}</span>Browse pattern guides</a>
+      <a href="{{ 'pattern-advisor/' | url }}"><span>{% include ".icons/material/chat-outline.svg" %}</span>Use the pattern advisor</a>
     </nav>
   </header>
 {% endblock %}
