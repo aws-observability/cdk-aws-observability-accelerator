@@ -197,7 +197,7 @@ def extension(title, source, detail, *, existing=False, logs=False, health=False
         title,
         "The extension runs inside the open-source EKS pattern. "
         + (
-            "This pipeline reads node log files and writes CloudWatch Logs."
+            "ADOT runs as a Deployment. Its filelog receiver tails files on the collector's node and exports records to CloudWatch Logs."
             if logs
             else "The collector writes samples into AMP. The existing Grafana workspace queries AMP."
         ),
@@ -223,6 +223,17 @@ def extension(title, source, detail, *, existing=False, logs=False, health=False
         d.node("source", "collector", (395, 214, 168, 100), source, detail, "agent")
         d.node("receiver", "collector", (582, 214, 181, 100), "Prometheus receiver", "Self-scrape", "agent")
         d.wire("source", "receiver", "self metrics", start="e", end="w")
+        elbow(
+            d,
+            "receiver",
+            "source",
+            "scrape localhost:8888",
+            340,
+            start="s",
+            end="s",
+            at=(572, 335),
+            control=True,
+        )
         d.node(
             "export",
             "collector",
@@ -258,7 +269,7 @@ def extension(title, source, detail, *, existing=False, logs=False, health=False
             "collector",
             (402, 229, 226, 73),
             "Filelog receiver" if logs else "Prometheus receiver",
-            "Reads node files" if logs else "Scrapes metrics",
+            "Local /var/log/pods" if logs else "Scrapes metrics",
             "agent",
         )
         d.node(
@@ -270,6 +281,20 @@ def extension(title, source, detail, *, existing=False, logs=False, health=False
             "agent",
         )
         elbow(d, "source", "receiver", "log records" if logs else "scraped metrics", 266, start="e", end="w")
+        if not logs:
+            elbow(
+                d,
+                "receiver",
+                "source",
+                "scrape request",
+                334,
+                start="s",
+                end="s",
+                sf=0.4,
+                tf=0.54,
+                at=(359, 328),
+                control=True,
+            )
         d.wire("receiver", "export", "process", start="e", end="w", at=(692, 257))
     d.node(
         "backend",

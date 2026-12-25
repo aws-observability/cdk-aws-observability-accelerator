@@ -14,6 +14,8 @@ advisor_base: "single-new-eks-opensource-observability"
 
 ## Objective
 
+The filelog receiver tails pod log files on the node that hosts the collector. This pattern runs the collector as a Deployment. Pods on other nodes need a log collector on their own node for complete coverage.
+
 Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ to forward container logs to cloud watch using ADOT containers log collector.
 
 ## Prerequisites
