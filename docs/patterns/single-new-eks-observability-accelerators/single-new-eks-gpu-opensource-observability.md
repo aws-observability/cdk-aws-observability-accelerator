@@ -4,7 +4,7 @@ Graphics Processing Units (GPUs) play an integral part in the Machine Learning (
 
 This pattern shows you how to monitor the performance of the GPUs units, used in an Amazon EKS cluster leveraging GPU-based instances.
 
-Amazon Managed Service for Prometheus and Amazon Managed Grafana are open source tools used in this pattern to collect and visualise metrics respectively.
+The collector writes metrics to Amazon Managed Service for Prometheus. Amazon Managed Grafana queries that workspace to visualize them.
 
 Amazon Managed Service for Prometheus is a Prometheus-compatible service that monitors and provides alerts on containerized applications and infrastructure at scale.
 
