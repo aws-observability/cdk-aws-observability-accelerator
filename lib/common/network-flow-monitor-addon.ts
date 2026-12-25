@@ -51,3 +51,27 @@ export function checkAgentVersion(version: string): void {
         throw new Error(`The aws-network-flow-monitoring-agent add-on must be ${minimumAgentVersion} or later; got ${version}.`);
     }
 }
+
+/**
+ * Turns on Amazon EKS Container Network Observability: installs the Network Flow Monitor agent
+ * add-on with a Pod Identity role that has CloudWatchNetworkFlowMonitorAgentPublishPolicy,
+ * creates the account scope unless one is supplied, and creates a monitor for this cluster.
+ * Requires EksPodIdentityAgentAddOn in the same blueprint.
+ */
+export class NetworkFlowMonitorAddOn implements ClusterAddOn {
+    constructor(private readonly options: NetworkFlowMonitorOptions = {}) {
+        checkAgentVersion(options.addOnVersion ?? 'auto');
+        if (options.scopeArn !== undefined && !Token.isUnresolved(options.scopeArn) && !/^arn:aws[a-z-]*:networkflowmonitor:/.test(options.scopeArn)) {
+            throw new Error(`Set networkFlowMonitor.scopeArn to a Network Flow Monitor scope ARN, not "${options.scopeArn}".`);
+        }
+    }
+
+    async deploy(clusterInfo: ClusterInfo): Promise<Construct> {
+        // The upstream add-on spreads its props into the core add-on props, which accept a version.
+        const agentProps = { version: this.options.addOnVersion ?? 'auto' } as addons.AwsNetworkFlowMonitorAddOnProps;
+        const agent = await new addons.AwsNetworkFlowMonitorAddOn(agentProps).deploy(clusterInfo);
+        const resolvedVersion = (agent as CfnAddon).addonVersion;
+        if (resolvedVersion) checkAgentVersion(resolvedVersion);
+        return agent;
+    }
+}
