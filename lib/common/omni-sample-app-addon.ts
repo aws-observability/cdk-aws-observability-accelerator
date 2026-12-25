@@ -94,3 +94,17 @@ export function omniOnboardingOptions(scope: Construct): OmniOnboardingOptions |
     return { namespace, environmentName, cloudWatchAddOnVersion: version, sampleApp,
         spaceAccount: raw.spaceAccount, spaceRegion: raw.spaceRegion };
 }
+
+/** A space reads telemetry from its own account and Region only. */
+export function checkSpaceTarget(options: OmniOnboardingOptions, account: string, region: string) {
+    if (options.spaceAccount && account && !Token.isUnresolved(account) && options.spaceAccount !== account) {
+        invalid(`the space is in account ${options.spaceAccount} but the stack deploys to ${account}`);
+    }
+    if (options.spaceRegion && region && !Token.isUnresolved(region) && options.spaceRegion !== region) {
+        invalid(`the space is in ${options.spaceRegion} but the stack deploys to ${region}`);
+    }
+    if (region && !Token.isUnresolved(region) && !OMNI_REGIONS.includes(region)) {
+        blueprints.utils.userLog.warn(`CloudWatch Omni is not listed as available in ${region}; ` +
+            'the sample still sends telemetry to CloudWatch, but no space can read it there.');
+    }
+}
