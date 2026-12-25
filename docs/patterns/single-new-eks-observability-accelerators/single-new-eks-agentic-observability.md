@@ -13,3 +13,49 @@ The pattern deploys:
 - External Secrets Operator, which syncs the Langfuse API keys from AWS Secrets Manager into Kubernetes Secrets. Kubernetes manifests never hold a key.
 
 Prompt, response and tool bodies are redacted by default. The traces keep the structure, timings, model name and token usage.
+
+## Accelerator map
+
+The telemetry route and the inference route are separate. Traces go from each workload to Langfuse. Model requests go only from the agent through Bifrost to the model.
+
+```mermaid
+flowchart LR
+    subgraph EKS["Amazon EKS Auto Mode cluster"]
+        subgraph agents["namespace agents"]
+            A["eks-sample-agent<br/>Strands agent + lookup_eks_runbook tool"]
+            F["fixture-model<br/>(fixture mode only)"]
+        end
+        subgraph gw["namespace llm-gateway"]
+            B["Bifrost gateway<br/>OpenTelemetry plugin"]
+        end
+        subgraph lf["namespace langfuse (self-hosted)"]
+            L["Langfuse web + worker<br/>ClickHouse, PostgreSQL, Redis, S3-compatible store"]
+        end
+        ESO["External Secrets Operator"]
+    end
+    SM[("AWS Secrets Manager<br/>Langfuse keys")]
+    BR["Amazon Bedrock<br/>configured model only"]
+
+    A -- "inference: OpenAI-compatible request + traceparent" --> B
+    B -- "inference (fixture mode)" --> F
+    B -- "inference (bifrost mode), Pod Identity" --> BR
+    A -. "telemetry: OTLP/HTTP agent and tool spans" .-> L
+    B -. "telemetry: OTLP/HTTP gateway and model spans" .-> L
+    SM -- "keys" --> ESO
+    ESO -- "Kubernetes Secrets" --> A
+    ESO -- "Kubernetes Secrets" --> B
+    ESO -- "Kubernetes Secrets" --> L
+```
+
+What the pattern sets up:
+
+| Concern | How it is done |
+| --- | --- |
+| Agent image | Built from `lib/single-new-eks-agentic-observability-pattern/agent` as a CDK `DockerImageAsset` (linux/amd64) |
+| Gateway | Bifrost Helm chart `2.1.54` (image `v2.9.2`) |
+| Langfuse | Langfuse Helm chart `2.4.1` (Langfuse v4) and ClickHouse operator chart `0.0.9`, on encrypted gp3 volumes (`auto-ebs-sc`) |
+| Bedrock access | An EKS Pod Identity association for the `bifrost` service account. The role allows only `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` on the configured inference profile and its foundation model |
+| Credentials | Secrets Manager secrets synced by External Secrets Operator. Its role can read only this stack's Langfuse secrets |
+| Network | All Services are `ClusterIP`. NetworkPolicies let only the `agents` namespace reach Bifrost, and only Bifrost reach the fixture model |
+| Pods | Explicit requests and limits, non-root, read-only root file system, all capabilities dropped |
+| Application Signals | The CloudWatch Observability add-on's auto-monitor excludes the `agents`, `llm-gateway` and `langfuse` namespaces, because those workloads send their own traces |
