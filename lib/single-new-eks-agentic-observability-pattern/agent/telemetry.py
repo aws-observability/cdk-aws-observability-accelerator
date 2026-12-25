@@ -232,3 +232,14 @@ def build_exporter(env: Mapping[str, str] = os.environ) -> SpanExporter:
     except KeyError:
         raise ValueError(f"Unsupported TELEMETRY_DESTINATION {destination!r}; choose one of {sorted(EXPORTERS)}") from None
     return factory(env)
+
+
+def inject_trace_headers(headers: MutableMapping[str, str]) -> MutableMapping[str, str]:
+    """Write the active W3C ``traceparent`` (and ``tracestate``) into outgoing headers."""
+    propagate.inject(headers, context=otel_context.get_current())
+    return headers
+
+
+async def inject_trace_headers_hook(request) -> None:
+    """httpx/httpx2 request event hook used for every call to the model gateway."""
+    inject_trace_headers(request.headers)
