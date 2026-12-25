@@ -22,3 +22,11 @@ export function agenticBaseBuilder(scope: Construct, account: string, region: st
         .enableNativePatternAddOns()
         .enableControlPlaneLogging();
 }
+
+/** Langfuse base URL the agent and the gateway export to, or undefined when telemetry is off. */
+export function langfuseBaseUrl(options: AgentObservabilityOptions): string | undefined {
+    if (options.telemetryDestination === 'none') {
+        return undefined;
+    }
+    return options.langfuse.mode === 'self-hosted' ? SELF_HOSTED_LANGFUSE_URL : options.langfuse.baseUrl!.replace(/\/+$/, '');
+}
