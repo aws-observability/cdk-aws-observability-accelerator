@@ -21,3 +21,27 @@ When enabled, the accelerator:
 - deploys a two-service sample in one namespace: `omni-frontend` calls `omni-backend` over HTTP, and a bounded
   traffic generator calls the frontend.
 
+## Architecture
+
+```mermaid
+flowchart LR
+%% accelerator-map
+accTitle: Omni onboarding for one EKS namespace
+accDescr: Two instrumented services in one namespace send OTLP to the CloudWatch agent, which delivers traces, metrics and logs to CloudWatch, where an existing Omni space reads them.
+  subgraph route_a["Requests in the sample namespace"]
+    traffic_a0["omni-traffic CronJob"] -->|HTTP GET /| eks_a1["Amazon EKS omni-frontend"] -->|HTTP GET /api/item| eks_a2["Amazon EKS omni-backend"]
+  end
+  subgraph route_b["Telemetry"]
+    eks_b0["Amazon EKS sample pods (OpenTelemetry SDK)"] -->|OTLP HTTP :4318| eks_b1["Amazon EKS CloudWatch agent DaemonSet"] -->|traces, metrics, logs| cw_b2["Amazon CloudWatch Transaction Search, PromQL metrics, Logs"]
+  end
+  subgraph route_c["Analysis"]
+    cw_c0["Amazon CloudWatch Dataset"] -->|read by| cw_c1["Amazon CloudWatch Omni space"]
+  end
+```
+
+| Signal | Leaves the pod as | Lands in | Find it in Omni with |
+| --- | --- | --- | --- |
+| Traces | OTLP spans: frontend `SERVER` + `CLIENT`, backend `SERVER`, one trace ID | X-Ray / Transaction Search (`aws/spans`) | Application map, Traces, `"traces.default"` |
+| Metrics | OTLP counter `omni_sample.requests`, HTTP server and client duration histograms | CloudWatch OTel metrics, plus span metrics computed by the agent | PromQL |
+| Logs | OTLP log records with `traceId` and `spanId` | `/aws/cwagent/<cluster>/otlp`, stream `<namespace>/<service.namespace>/<service.name>` | `"logs.default"`, **Show logs for this trace** |
+
