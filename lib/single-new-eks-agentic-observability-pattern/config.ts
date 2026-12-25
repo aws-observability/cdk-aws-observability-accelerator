@@ -2,7 +2,7 @@ import { utils } from '@aws-quickstart/eks-blueprints';
 import { Construct } from 'constructs';
 
 /** Where the agent and the gateway send their traces. */
-export type TelemetryDestination = 'langfuse' | 'none';
+export type TelemetryDestination = 'langfuse' | 'cloudwatch' | 'none';
 
 /** `fixture` routes the gateway to the deterministic fixture model; `bifrost` routes it to Amazon Bedrock. */
 export type ModelMode = 'fixture' | 'bifrost';
@@ -25,6 +25,23 @@ export interface LangfuseOptions {
     readonly secretName: string;
 }
 
+/**
+ * `telemetryDestination: cloudwatch`: spans go from the ADOT distribution to the X-Ray OTLP endpoint and a
+ * custom spans log group, for CloudWatch Omni Agent traces and Agent sessions.
+ */
+export interface CloudWatchOptions {
+    /** Spans log group. Defaults to `/agentic-observability/<service name>/spans`. */
+    readonly logGroupName?: string;
+    /** Log stream for `x-aws-log-stream`. Defaults to the service name. */
+    readonly logStreamName?: string;
+    /** Retention of the spans log group in days. */
+    readonly retentionDays: number;
+    /** Account-wide Transaction Search. Off by default; usually an account administrator enables it. */
+    readonly enableTransactionSearch: boolean;
+    /** Indexing percentage used only when `enableTransactionSearch` is true. */
+    readonly indexingPercentage: number;
+}
+
 /** Options read from the `agentObservability` CDK context object. */
 export interface AgentObservabilityOptions {
     readonly modelMode: ModelMode;
@@ -36,6 +53,7 @@ export interface AgentObservabilityOptions {
     readonly agentReplicas: number;
     readonly bedrock: BedrockOptions;
     readonly langfuse: LangfuseOptions;
+    readonly cloudWatch: CloudWatchOptions;
 }
 
 export const AGENT_NAMESPACE = 'agents';
@@ -51,7 +69,8 @@ export const defaultAgentObservabilityOptions: AgentObservabilityOptions = {
     environment: 'dev',
     agentReplicas: 1,
     bedrock: { modelId: DEFAULT_BEDROCK_MODEL_ID, maxTokens: 256 },
-    langfuse: { mode: 'self-hosted', secretName: DEFAULT_LANGFUSE_SECRET_NAME }
+    langfuse: { mode: 'self-hosted', secretName: DEFAULT_LANGFUSE_SECRET_NAME },
+    cloudWatch: { retentionDays: 7, enableTransactionSearch: false, indexingPercentage: 1 }
 };
 
 function oneOf<T extends string>(key: string, value: unknown, allowed: readonly T[]): T {
@@ -79,10 +98,11 @@ export function agentObservabilityOptions(scope: Construct): AgentObservabilityO
     const defaults = defaultAgentObservabilityOptions;
     const bedrock = { ...defaults.bedrock, ...(parsed.bedrock ?? {}) };
     const langfuse = { ...defaults.langfuse, ...(parsed.langfuse ?? {}) };
+    const cloudWatch = { ...defaults.cloudWatch, ...(parsed.cloudWatch ?? {}) };
     const options: AgentObservabilityOptions = {
         modelMode: oneOf('modelMode', parsed.modelMode ?? defaults.modelMode, ['fixture', 'bifrost'] as const),
         telemetryDestination: oneOf('telemetryDestination', parsed.telemetryDestination ?? defaults.telemetryDestination,
-            ['langfuse', 'none'] as const),
+            ['langfuse', 'cloudwatch', 'none'] as const),
         captureContent: parsed.captureContent === true,
         environment: String(parsed.environment ?? defaults.environment),
         agentReplicas: boundedInteger('agentReplicas', parsed.agentReplicas ?? defaults.agentReplicas, 1, 10),
@@ -94,6 +114,13 @@ export function agentObservabilityOptions(scope: Construct): AgentObservabilityO
             mode: oneOf('langfuse.mode', langfuse.mode, ['self-hosted', 'external'] as const),
             baseUrl: langfuse.baseUrl,
             secretName: String(langfuse.secretName)
+        },
+        cloudWatch: {
+            logGroupName: cloudWatch.logGroupName === undefined ? undefined : String(cloudWatch.logGroupName),
+            logStreamName: cloudWatch.logStreamName === undefined ? undefined : String(cloudWatch.logStreamName),
+            retentionDays: Number(cloudWatch.retentionDays),
+            enableTransactionSearch: cloudWatch.enableTransactionSearch === true,
+            indexingPercentage: Number(cloudWatch.indexingPercentage)
         }
     };
     if (!/^[a-z0-9.-]+\.[a-z0-9.:_-]+$/i.test(options.bedrock.modelId)) {
