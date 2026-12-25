@@ -173,8 +173,8 @@ export class CloudWatchAgentDestination extends Construct {
  * Account-wide Transaction Search, following "Enabling Transaction Search using an API":
  * https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html
  * A CloudWatch Logs resource policy lets X-Ray write `aws/spans`, then AWS::XRay::TransactionSearchConfig
- * sets the destination and indexing percentage. Deleting the stack turns Transaction Search off again,
- * so only opt in when no one else in the account relies on it.
+ * sets the indexing percentage. Deleting the stack deletes that resource, and its effect on the
+ * account-wide setting is not documented, so only opt in when no one else in the account relies on it.
  */
 function enableTransactionSearch(scope: Construct, indexingPercentage: number): xray.CfnTransactionSearchConfig {
     const stack = cdk.Stack.of(scope);
