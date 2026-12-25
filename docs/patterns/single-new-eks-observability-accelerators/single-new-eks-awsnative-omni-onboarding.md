@@ -62,9 +62,8 @@ centralization is out of scope.
 
 **From the space owner**
 
-1. An Omni space in the account and Region you deploy to, created on the
-   [CloudWatch Omni setup page](https://setup.cloudwatch-omni.global.app.aws/)
-   ([single-account setup](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-set-up-omni-for-a-single-account.html)).
+1. An Omni space in the account and Region you deploy to. Follow the
+   [single-account setup guide](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-set-up-omni-for-a-single-account.html) to create it.
    Setup turns on the Dataset integration and OTel span ingestion (Transaction Search) for that account and Region.
 2. Transaction Search enabled **before** you send traffic. Traces sent before it is enabled are not searchable.
    Check it with:
