@@ -123,7 +123,7 @@ Metrics are collected by the cloudWatchAdotAddon as based on the metricsNameSele
 
 Navigate to Cloudwatch, then go to "Metrics"
 
-Select "All Metrics" from the dropdown and select any logs in the ContainerInsights namespace
+Select **All metrics**, then open the `ContainerInsights/Prometheus` namespace used by the ADOT CloudWatch collector.
 
 Example with "EKS_Cluster" metrics
 
