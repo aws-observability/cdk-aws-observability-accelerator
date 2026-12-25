@@ -4,21 +4,44 @@ import { Construct } from 'constructs';
 import { kubernetesVersion } from '../common/cluster-config';
 import { AgentWorkloadAddOn, FIXTURE_URL } from './agent-workload-addon';
 import { BifrostAddOn } from './bifrost-addon';
-import { AgentObservabilityOptions, agentObservabilityOptions } from './config';
+import {
+    AGENT_NAMESPACE, AgentObservabilityOptions, agentObservabilityOptions, GATEWAY_NAMESPACE, LANGFUSE_NAMESPACE
+} from './config';
 import { externalSecretsPolicy, LangfuseCredentialsAddOn } from './langfuse-credentials-addon';
 import { ClickHouseOperatorAddOn, LangfuseAddOn, SELF_HOSTED_LANGFUSE_URL } from './langfuse-addon';
+
+/** Namespaces whose workloads emit their own OpenTelemetry traces. */
+export const SELF_INSTRUMENTED_NAMESPACES = [AGENT_NAMESPACE, GATEWAY_NAMESPACE, LANGFUSE_NAMESPACE];
+
+/**
+ * CloudWatch Observability add-on values that keep Application Signals auto-monitor out of the
+ * given namespaces. Its injected SDKs would replace the workloads' own tracer setup, and the
+ * Node.js SDK's AWS SDK patch breaks Langfuse's uploads to its S3-compatible store.
+ */
+export function applicationSignalsExclusions(namespaces: string[]): Record<string, unknown> {
+    const workloads = { namespaces };
+    return {
+        manager: {
+            applicationSignals: {
+                autoMonitor: { exclude: { java: workloads, python: workloads, dotnet: workloads, nodejs: workloads } }
+            }
+        }
+    };
+}
 
 /**
  * The base every agentic pattern shares: an EKS Auto Mode cluster with the accelerator's
  * AWS-native observability add-ons and control plane logging, the same stack as the Auto Mode
  * AWS-native pattern. EKS Auto Mode runs the Pod Identity agent for the workloads.
  */
-export function agenticBaseBuilder(scope: Construct, account: string, region: string): ObservabilityBuilder {
+export function agenticBaseBuilder(scope: Construct, account: string, region: string,
+    selfInstrumentedNamespaces: string[] = SELF_INSTRUMENTED_NAMESPACES): ObservabilityBuilder {
     return ObservabilityBuilder.builder({ isAutoModeCluster: true })
         .account(account)
         .region(region)
         .version(kubernetesVersion(scope))
         .clusterProvider(new blueprints.AutomodeClusterProvider({ nodePools: ['system', 'general-purpose'] }))
+        .withCloudWatchInsightsProps({ customCloudWatchAgentConfig: applicationSignalsExclusions(selfInstrumentedNamespaces) })
         .enableNativePatternAddOns()
         .enableControlPlaneLogging();
 }
