@@ -59,7 +59,7 @@ npm ci
     For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
