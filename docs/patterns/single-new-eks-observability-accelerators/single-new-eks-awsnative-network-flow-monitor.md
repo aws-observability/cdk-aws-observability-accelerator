@@ -35,3 +35,33 @@ accDescr: The Network Flow Monitor agent on each EKS node publishes pod flow met
     cw_b0["Network Flow Monitor scope and cluster monitor"] -->|top contributors| eks_b1["Amazon EKS console service map and flow table"]
   end
 ```
+
+## Prerequisites
+
+- **Compute.** The AWS-native pattern runs Linux (Amazon Linux 2023) EC2 managed nodes, which is what this
+  feature is built and tested for. The agent is a DaemonSet, so it does not run on AWS Fargate. Pods must use
+  their own network namespace (not `hostNetwork: true`) for flows to be enriched with pod metadata.
+- **Kubernetes.** The agent needs Kubernetes 1.25 or later. EKS Container Network Observability needs agent
+  add-on 1.1.0 or later. The stack rejects older pinned versions, and with the default `auto` version it
+  resolves the EKS default version for the cluster (for example `v1.1.9-eksbuild.3` on Kubernetes 1.35 in
+  us-east-1 at the time of writing).
+- **Regions.** Network Flow Monitor is available in ap-south-1, ap-northeast-3, ap-northeast-2, ap-southeast-1,
+  ap-southeast-2, ap-northeast-1, ca-central-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3, eu-north-1,
+  sa-east-1, us-east-1, us-east-2, us-west-1 and us-west-2. See
+  [Supported AWS Regions for Network Flow Monitor](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-NetworkFlowMonitor-Regions.html).
+- **Scope.** An account can have **one** Network Flow Monitor scope per Region (not adjustable). Check for an
+  existing scope before you deploy:
+
+    ```bash
+    aws networkflowmonitor list-scopes --region <region>
+    ```
+
+    If this returns a scope, pass its `scopeArn` (see below). Otherwise the stack creates one.
+- **IAM for the agent.** Created by the stack: a role trusted by `pods.eks.amazonaws.com` with
+  `CloudWatchNetworkFlowMonitorAgentPublishPolicy`.
+- **IAM for you.** To view the service map, flow table and query results you need `networkflowmonitor:ListScopes`,
+  `ListMonitors`, `GetScope`, `GetMonitor`, `StartQueryMonitorTopContributors`, `StopQueryMonitorTopContributors`,
+  `GetQueryStatusMonitorTopContributors` and `GetQueryResultsMonitorTopContributors`. The deploying role also
+  needs `CreateScope`, `CreateMonitor` and `TagResource`, plus the delete actions for teardown.
+- At least **two nodes** if you want to run the cross-node traffic fixture below. The pattern's default node
+  group has one node; add `-c eks.default.min-size=2 -c eks.default.desired-size=2` to the deploy command.
