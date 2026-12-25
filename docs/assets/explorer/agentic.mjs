@@ -4,3 +4,9 @@ const control = document.querySelector("#agentic-motion");
 const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let playing = !preference.matches;
 let visible = false;
+
+function renderMotion() {
+  section.classList.toggle("motion-enabled", playing && visible && !document.hidden);
+  control.textContent = playing ? "Pause trace animation" : "Play trace animation";
+}
+
