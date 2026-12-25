@@ -102,7 +102,7 @@ In this section we will deploy Istio's Bookinfo sample application and extract m
 
 1. Using the AWS CLI, configure kubectl so you can connect to your EKS cluster. Update for your region and EKS cluster name
 ```sh
-aws eks update-kubeconfig --region <enter-your-region> --name <cluster-name>
+aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
 ```
 2. Label the default namespace for automatic Istio sidecar injection
 ```sh
