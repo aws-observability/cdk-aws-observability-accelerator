@@ -65,3 +65,32 @@ accDescr: The Network Flow Monitor agent on each EKS node publishes pod flow met
   needs `CreateScope`, `CreateMonitor` and `TagResource`, plus the delete actions for teardown.
 - At least **two nodes** if you want to run the cross-node traffic fixture below. The pattern's default node
   group has one node; add `-c eks.default.min-size=2 -c eks.default.desired-size=2` to the deploy command.
+
+## Enable and deploy
+
+Set the `networkFlowMonitor` context object in `cdk.json`:
+
+```json
+"networkFlowMonitor": {
+  "enabled": true,
+  "scopeArn": "arn:aws:networkflowmonitor:us-east-1:111122223333:scope/<scope id>",
+  "addOnVersion": "v1.1.9-eksbuild.3",
+  "monitorName": "my-cluster-monitor"
+}
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `false` | Install the agent and create the monitor (and scope). |
+| `scopeArn` | none | Existing scope to reuse. When set, the stack creates no scope and never deletes it. |
+| `addOnVersion` | `auto` | Pinned `aws-network-flow-monitoring-agent` version; must be 1.1.0 or later. |
+| `monitorName` | `<cluster name>-monitor` | Monitor name; must be unique in the account and Region. |
+
+Or pass it on the command line (CDK passes `-c` values as strings; the stack parses the JSON):
+
+```bash
+make build
+npx cdk --app "npx ts-node bin/single-new-eks-awsnative-observability.ts" deploy \
+  -c 'networkFlowMonitor={"enabled":true}' \
+  -c eks.default.min-size=2 -c eks.default.desired-size=2
+```
