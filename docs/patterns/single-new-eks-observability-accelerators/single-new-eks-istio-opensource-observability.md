@@ -100,7 +100,7 @@ In this section we will deploy Istio's Bookinfo sample application and extract m
 
 ### 1. Deploy the Bookinfo Application
 
-1. Using the AWS CLI, configure kubectl so you can connect to your EKS cluster. Update for your region and EKS cluster name
+1. Using the AWS CLI, configure kubectl so you can connect to your EKS cluster. Set `AWS_REGION` and `CLUSTER_NAME` to the Region and name of your cluster.
 ```sh
 aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
 ```
