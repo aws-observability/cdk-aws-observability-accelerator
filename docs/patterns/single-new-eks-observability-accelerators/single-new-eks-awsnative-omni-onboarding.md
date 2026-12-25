@@ -1,3 +1,10 @@
+---
+title: "Onboard a service into CloudWatch Omni"
+description: "Send one namespace's traces, metrics and logs to CloudWatch and find the service in an existing Omni space."
+advisor_base: "single-new-eks-awsnative-observability"
+advisor_context: '{"omniOnboarding":{"enabled":true,"environmentName":"omni-walkthrough"}}'
+---
+
 # Onboard an EKS service into an existing CloudWatch Omni space
 
 ## Objective
@@ -22,6 +29,8 @@ When enabled, the accelerator:
   traffic generator calls the frontend.
 
 ## Architecture
+
+![Omni onboarding for one namespace](../../images/architecture/single-new-eks-awsnative-omni-onboarding.svg)
 
 ```mermaid
 flowchart LR
