@@ -138,3 +138,25 @@ is wrapped with the OpenTelemetry WSGI middleware. The pods have no AWS credenti
 requests. Every container runs as a non-root user with a read-only root filesystem, no Linux capabilities and CPU and
 memory limits. The traffic generator runs a 60-request burst (one request every 5 seconds) every 10 minutes.
 
+## Deploy
+
+New cluster:
+
+```bash
+make build
+make pattern single-new-eks-awsnative-observability deploy \
+  -c omniOnboarding='{"enabled":true,"environmentName":"omni-walkthrough","spaceAccount":"111122223333","spaceRegion":"us-west-2"}'
+```
+
+Existing cluster (set `existing.cluster.name` and `existing.kubectl.rolename` as described in the
+[existing-cluster guide](../existing-eks-observability-accelerators/existing-eks-awsnative-observability.md)):
+
+```bash
+make pattern existing-eks-awsnative-observability deploy \
+  -c omniOnboarding='{"enabled":true,"environmentName":"omni-walkthrough"}'
+```
+
+If the existing cluster already has the `amazon-cloudwatch-observability` add-on, the stack takes it over with
+`resolveConflicts: OVERWRITE` and replaces its configuration values. Merge any settings you need into the add-on
+configuration first.
+
