@@ -1,11 +1,11 @@
 ---
-title: "Onboard a service into CloudWatch Omni"
+title: "EKS service onboarding to CloudWatch Omni"
 description: "Send one namespace's traces, metrics and logs to CloudWatch and find the service in an existing Omni space."
 advisor_base: "single-new-eks-awsnative-observability"
 advisor_context: '{"omniOnboarding":{"enabled":true,"environmentName":"omni-walkthrough"}}'
 ---
 
-# Onboard an EKS service into an existing CloudWatch Omni space
+# EKS service onboarding to CloudWatch Omni
 
 ## Objective
 
