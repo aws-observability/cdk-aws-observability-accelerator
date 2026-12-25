@@ -51,3 +51,41 @@ def print_tree(observations: list[dict]) -> None:
 
     for root in sorted(children.get(None, []), key=lambda r: r["startTime"]):
         show(root, 0)
+
+
+def check(observations: list[dict], expected_model_calls: int) -> list[str]:
+    """Return a list of problems (empty when the trace has the expected shape)."""
+    problems: list[str] = []
+    by_id = {o["id"]: o for o in observations}
+    roots = [o for o in observations if not o.get("parentObservationId") or o["parentObservationId"] not in by_id]
+    if len(roots) != 1 or not roots[0]["name"].startswith(AGENT_ROOT_PREFIX):
+        problems.append(f"expected one agent root span, found {[r['name'] for r in roots]}")
+        return problems
+    root = roots[0]
+
+    def ancestors(o: dict):
+        while o.get("parentObservationId") in by_id:
+            o = by_id[o["parentObservationId"]]
+            yield o
+
+    tools = [o for o in observations if o["name"] == TOOL_NAME]
+    if len(tools) != 1 or tools[0].get("parentObservationId") != root["id"]:
+        problems.append(f"expected one {TOOL_NAME} span under the agent root, found {len(tools)}")
+    agent_chats = [o for o in observations if o["name"] == "chat" and o.get("parentObservationId") == root["id"]]
+    if len(agent_chats) != expected_model_calls:
+        problems.append(f"expected {expected_model_calls} agent chat spans, found {len(agent_chats)}")
+    with_usage = [o for o in observations if (o.get("usageDetails") or {}).get("total")]
+    if len(with_usage) != expected_model_calls:
+        problems.append(f"usage must be reported once per model call; {len(with_usage)} observations carry usage")
+    chat_ids = {c["id"] for c in agent_chats}
+    for generation in with_usage:
+        if generation["type"] != "GENERATION" or not (generation.get("model") or generation.get("providedModelName")):
+            problems.append(f"{generation['name']} carries usage but is not a generation with a model name")
+        if not chat_ids.intersection(a["id"] for a in ancestors(generation)):
+            problems.append(f"gateway generation {generation['name']} is not under an agent chat span")
+    for o in observations:
+        for field in ("input", "output"):
+            value = o.get(field)
+            if value not in CONTENT_PLACEHOLDERS and not (isinstance(value, list) and not value):
+                problems.append(f"{o['name']} records {field} content: {str(value)[:80]}")
+    return problems
