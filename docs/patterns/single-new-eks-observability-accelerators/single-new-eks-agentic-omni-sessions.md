@@ -61,3 +61,20 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 - **IAM for the deploying principal**: permission to create IAM roles, CloudWatch Logs log groups and EKS Pod Identity associations, in addition to what the base pattern needs. With `enableTransactionSearch`, also `logs:PutResourcePolicy`, `xray:UpdateTraceSegmentDestination` and `xray:UpdateIndexingRule` (the full list is in [Enable transaction search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html#Enable-TransactionSearch-prerequisites)).
 - **IAM for the agent pods** is created by the stack: the AWS managed policy `AWSXrayWriteOnlyAccess` and `logs:CreateLogStream` and `logs:PutLogEvents` on the spans log group only.
 - **Omni access** for the operator who follows the walkthrough: membership in the space with access to Agent sessions and Agent traces ([Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html)).
+
+## Troubleshooting
+
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| Every turn appears as its own trace and no session groups them | `session.id` is missing from the root span (the missing-session-ID fixture in `agent/tests/test_sessions.py` reproduces this) | Run the "root spans without a session" query below. If it returns rows, check that the request handler runs inside `sessions.turn()` and that the client sends back the `session_id` it received. |
+| One conversation is split into several sessions | The client did not reuse the returned `session_id`, or sent a value that was rejected (HTTP 400) and then started a new conversation | Compare the `session.id` values in the turn logs (`kubectl logs -l app=<agent> --prefix`) for the conversation. |
+| Two conversations appear in one session | The client reused one ID for two conversations | Start every new conversation with `"session_id": null`. |
+| The environment appears on the application map but not on the agent pages | The telemetry sets the older `deployment.environment` attribute | Use `deployment.environment.name`; this pattern sets it in `OTEL_RESOURCE_ATTRIBUTES`. Check for a second `OTEL_RESOURCE_ATTRIBUTES` that overrides it. |
+| The same agent appears twice, or each stage appears as a separate agent | Stages or replicas report different service names | Set the same `serviceName` (`OTEL_SERVICE_NAME` and `service.name`) everywhere. |
+| Spans reach the log group but nothing appears under Agent traces or Agent sessions | Transaction Search is not enabled, or was enabled after the spans were sent | Run `aws xray get-trace-segment-destination`, wait 10 minutes after enabling, and send new turns. |
+| Only some turns appear in the Agent traces list | Transaction Search indexes 1 percent of spans by default for the trace list | Raise the indexing percentage (`indexingPercentage`) or query the log group directly; all spans are stored. |
+| No spans in the log group; exporter errors `403` | The pod uses the node role instead of the Pod Identity role | `kubectl describe pod` must show `AWS_CONTAINER_CREDENTIALS_FULL_URI`; check `aws eks list-pod-identity-associations`. |
+| Exporter errors `400` | The spans log group does not exist, or only one of `x-aws-log-group`/`x-aws-log-stream` is sent | Confirm the stack created the log group and that both headers are in `OTEL_EXPORTER_OTLP_TRACES_HEADERS`. |
+| Exporter errors `404` | `OTEL_EXPORTER_OTLP_ENDPOINT` already contains `/v1/traces` | Use `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` for a full URL. |
+
+Sources: [Send AI agent telemetry — Troubleshoot missing traces](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html#omni-send-ai-agent-telemetry-step-3-verify-troubleshoot-missing-traces), [Sending spans to your own log group](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search-custom-log-group.html).
