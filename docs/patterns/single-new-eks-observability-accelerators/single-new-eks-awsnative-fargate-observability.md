@@ -131,7 +131,7 @@ Example with "EKS_Cluster" metrics
 
 ## Monitoring workloads on EKS
 
-Although the default metrics exposed by cloudWatchAdotAddon are useful for getting some standardized metrics from our application we often instrument our own application with OLTP to expose metrics. Fortunately, the otel-collector-cloudwatch-collector can be specified as the endpoint for collecting these metrics and getting metrics and logs to cloudwatch. 
+The CloudWatch collector scrapes matching pods with its Prometheus receiver and exports selected metrics in embedded metric format. The separate X-Ray collector receives OTLP traces on port 4317.
 
 We will be fetching metrics from `ho11y` a synthetic signal generator allowing you to test observability solutions for microservices. It emits logs, metrics, and traces in a configurable manner. 
 
@@ -173,7 +173,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "frontend"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: HO11Y_INJECT_FAILURE
           value: "enabled"
         - name: DOWNSTREAM0
@@ -210,7 +210,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "downstream0"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: DOWNSTREAM0
           value: "https://mhausenblas.info/"
         imagePullPolicy: Always
@@ -243,7 +243,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "downstream1"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: DOWNSTREAM0
           value: "https://o11y.news/2021-03-01/"
         - name: DOWNSTREAM1
