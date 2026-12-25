@@ -185,6 +185,10 @@ body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highl
 .preview-command { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: baseline; gap: 10px; padding: 10px 15px; border-top: 1px solid #4f505c; background: #17181e; }
 .preview-command span { color: #ffbb8e; font: 600 10px/1.4 var(--mono); }
 .preview-command code { color: #edebf4; font: 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+.preview-feature { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: baseline; gap: 10px; padding: 10px 15px; border-top: 1px solid #4f505c; background: #1b2420; }
+.preview-feature > span { color: #b7ecc9; font: 600 10px/1.4 var(--mono); }
+.preview-feature a { color: #d7ffe6; font-weight: 650; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.preview-feature small { display: block; margin-top: 2px; color: #c9c7d3; font-size: 12px; line-height: 1.45; }
 .catalog { padding-block: 49px 72px; scroll-margin-top: 95px; }
 .catalog-heading { display: flex; justify-content: space-between; gap: 18px; align-items: end; }
 .catalog .eyebrow, .explorer-dialog .eyebrow { color: var(--link); }
@@ -219,7 +223,7 @@ body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highl
 .pattern-card:hover,.pattern-card:focus-within { border-color: #7eaf9c; box-shadow: 0 5px 16px #10382a0c; }
 .card-meta { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 10px; flex-wrap: wrap; }
 .family-dot { width: 8px; height: 8px; border-radius: 2px; background: #5480a1; }
-.family-dot[data-family="AMP + Grafana"] { background: #b8652d; }.family-dot[data-family="CloudWatch"] { background: #267762; }.family-dot[data-family="ADOT + CloudWatch"] { background: #8d5ca3; }
+.family-dot[data-family="AMP + Grafana"] { background: #b8652d; }.family-dot[data-family="CloudWatch"] { background: #267762; }.family-dot[data-family="ADOT + CloudWatch"] { background: #8d5ca3; }.family-dot[data-family="Langfuse"] { background: #c0466b; }
 .account-pill { margin-left: auto; border: 1px solid var(--line); padding: 2px 6px; border-radius: 5px; color: var(--muted); letter-spacing: 0; }
 .pattern-card h3 { margin: 15px 0 6px; font-size: 21px; line-height: 1.17; letter-spacing: -.04em; }
 .pattern-card>p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
