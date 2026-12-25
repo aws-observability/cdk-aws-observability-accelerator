@@ -58,3 +58,11 @@
 .span-legend .kind-llm { --signal: #9fc9ff; }.span-legend .kind-gateway { --signal: #d4b8ff; }
 .span-legend .kind-model { --signal: #ffc794; }.span-legend .kind-tool { --signal: #ff9fb8; }
 
+.agentic-shot { min-width: 0; overflow: hidden; border: 1px solid #42615c; border-radius: 12px; background: #fff; }
+.agentic-shot a { display: block; cursor: zoom-in; }
+.agentic-shot img { display: block; width: 100%; height: auto; }
+.agentic-shot figcaption { padding: 9px 13px; background: #17181e; color: #c9c7d3; font-size: 12px; line-height: 1.45; }
+.agentic-shot figcaption span { margin-right: 6px; color: #b7ecc9; font: 600 10px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.agentic-shot a:hover img { opacity: .94; }
+.agentic-board :is(a):focus-visible { outline-color: #a7f1c9; }
+
