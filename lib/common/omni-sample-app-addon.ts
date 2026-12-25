@@ -157,7 +157,8 @@ function otelEnv(options: OmniOnboardingOptions, service: string) {
         { name: 'OTEL_TRACES_EXPORTER', value: 'otlp' },
         { name: 'OTEL_METRICS_EXPORTER', value: 'otlp' },
         { name: 'OTEL_LOGS_EXPORTER', value: 'otlp' },
-        { name: 'OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED', value: 'true' },
+        // With distro 0.67b1 the bundled logging instrumentation exports standard library logs. The older
+        // OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED switch is deprecated and, when set, exported no records.
         { name: 'OTEL_PYTHON_DISABLED_INSTRUMENTATIONS', value: 'system_metrics' },
         { name: 'OTEL_METRIC_EXPORT_INTERVAL', value: '30000' },
         { name: 'OTEL_PROPAGATORS', value: 'tracecontext,baggage' },
