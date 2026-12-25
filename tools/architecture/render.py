@@ -12,8 +12,8 @@ def elbow(d, a, b, label, y, *, start="s", end="n", sf=0.5, tf=0.5, at=None, con
     d.wire(a, b, label, start=start, end=end, sf=sf, tf=tf, via=[(ax, y), (bx, y)], at=at, control=control)
 
 
-def single(d, name, compute, *, imported=False, split=False, fargate=False):
-    d.zone("region", (16, 18, 1048, 519), "Workload account", note="AWS Region")
+def single(d, name, compute, *, imported=False, split=False, fargate=False, region_height=519):
+    d.zone("region", (16, 18, 1048, region_height), "Workload account", note="AWS Region")
     d.zone(
         "eks",
         (37, 67, 1006, 332),
@@ -118,13 +118,17 @@ def cloudwatch(
     d = Diagram(
         title,
         scope
-        + " Collectors run in EKS. CloudWatch and X-Ray are regional services. "
+        + (
+            " Collectors run in EKS and export to CloudWatch and X-Ray. "
+            if trace
+            else " The CloudWatch Observability add-on runs the agent and Fluent Bit. "
+        )
         + (
             "The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router."
             if fargate
             else "Control-plane and pod logs have different producers."
         ),
-        565,
+        650 if mode == "mixed" else 565,
     )
     single(
         d,
@@ -133,6 +137,7 @@ def cloudwatch(
         imported=imported,
         split=True,
         fargate=fargate,
+        region_height=611 if mode == "mixed" else 519,
     )
     d.node("api", "control", (74, 218, 162, 78), "Kubernetes API", "EKS-managed control plane", "eks")
     d.node(
@@ -140,7 +145,7 @@ def cloudwatch(
         "compute",
         (290, 174, 707, 55),
         "Workload pods",
-        "Infrastructure metrics, application logs and instrumented requests",
+        "Prometheus targets and instrumented requests" if fargate else "Node metrics and pod telemetry",
     )
     metrics_agent = "CloudWatch agent" if mode == "native" else "ADOT Collector"
     d.node(
@@ -163,13 +168,23 @@ def cloudwatch(
         "cwmetrics",
         "region",
         (263, 454, 247, 63),
-        "Amazon CloudWatch",
-        "Container Insights" if mode == "native" else "ContainerInsights/Prometheus",
+        "Amazon CloudWatch" if mode == "native" else "CloudWatch Logs",
+        "Container Insights" if mode == "native" else "EMF log events",
         "cw",
     )
     elbow(
         d, "metrics", "cwmetrics", "publish metrics" if mode == "native" else "export EMF", 421, at=(445, 430)
     )
+    if mode == "mixed":
+        d.node(
+            "extracted",
+            "region",
+            (263, 548, 247, 64),
+            "CloudWatch metrics",
+            "ContainerInsights/Prometheus",
+            "cw",
+        )
+        d.wire("cwmetrics", "extracted", "extract metrics", at=(457, 537))
     if fargate:
         d.wire(
             "api",

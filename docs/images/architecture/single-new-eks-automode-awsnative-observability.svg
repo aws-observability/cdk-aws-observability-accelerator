@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 565" width="1080" height="565" role="img" aria-labelledby="title desc" data-summary="CDK provisions the cluster. Collectors run in EKS. CloudWatch and X-Ray are regional services. Control-plane and pod logs have different producers.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 565" width="1080" height="565" role="img" aria-labelledby="title desc" data-summary="CDK provisions the cluster. The CloudWatch Observability add-on runs the agent and Fluent Bit. Control-plane and pod logs have different producers.">
   <title id="title">CloudWatch on EKS Auto Mode</title>
-  <desc id="desc">CDK provisions the cluster. Collectors run in EKS. CloudWatch and X-Ray are regional services. Control-plane and pod logs have different producers. Workload account contains EKS observability cluster. EKS observability cluster contains Control plane. EKS observability cluster contains Auto Mode node pools. Control plane contains Kubernetes API. Auto Mode node pools contains Workload pods. Auto Mode node pools contains CloudWatch agent. Auto Mode node pools contains Fluent Bit. Workload account contains Amazon CloudWatch. Workload account contains CloudWatch Logs. Workload pods → metrics → CloudWatch agent. Workload pods → pod logs → Fluent Bit. CloudWatch agent → publish metrics → Amazon CloudWatch. Fluent Bit → log delivery → CloudWatch Logs. Kubernetes API → enabled control-plane logs → CloudWatch Logs.</desc>
+  <desc id="desc">CDK provisions the cluster. The CloudWatch Observability add-on runs the agent and Fluent Bit. Control-plane and pod logs have different producers. Workload account contains EKS observability cluster. EKS observability cluster contains Control plane. EKS observability cluster contains Auto Mode node pools. Control plane contains Kubernetes API. Auto Mode node pools contains Workload pods. Auto Mode node pools contains CloudWatch agent. Auto Mode node pools contains Fluent Bit. Workload account contains Amazon CloudWatch. Workload account contains CloudWatch Logs. Workload pods → metrics → CloudWatch agent. Workload pods → pod logs → Fluent Bit. CloudWatch agent → publish metrics → Amazon CloudWatch. Fluent Bit → log delivery → CloudWatch Logs. Kubernetes API → enabled control-plane logs → CloudWatch Logs.</desc>
   <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
 @media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
 text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
@@ -65,14 +65,14 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
       <text x="123" y="289.0" class="node-detail">control plane</text>
     </g>
     <g data-node="apps" data-parent="compute" data-title="Workload pods">
-      <title>Workload pods · Infrastructure metrics, application logs and instrumented requests</title>
+      <title>Workload pods · Node metrics and pod telemetry</title>
       <rect x="290" y="174" width="707" height="55" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
       <rect x="301" y="185.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
       <svg x="304" y="188.5" width="26" height="26" viewBox="0 0 24 24">
         <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
       </svg>
       <text x="342" y="199.0" class="node-title">Workload pods</text>
-      <text x="342" y="217.0" class="node-detail">Infrastructure metrics, application logs and instrumented requests</text>
+      <text x="342" y="217.0" class="node-detail">Node metrics and pod telemetry</text>
     </g>
     <g data-node="metrics" data-parent="compute" data-title="CloudWatch agent">
       <title>CloudWatch agent · Container metrics</title>

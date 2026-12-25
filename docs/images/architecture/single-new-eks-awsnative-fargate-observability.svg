@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 565" width="1080" height="565" role="img" aria-labelledby="title desc" data-summary="CDK provisions the cluster. Collectors run in EKS. CloudWatch and X-Ray are regional services. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" width="1080" height="650" role="img" aria-labelledby="title desc" data-summary="CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router.">
   <title id="title">ADOT on EKS Fargate</title>
-  <desc id="desc">CDK provisions the cluster. Collectors run in EKS. CloudWatch and X-Ray are regional services. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router. Workload account contains EKS observability cluster. EKS observability cluster contains Control plane. EKS observability cluster contains Fargate profiles. Control plane contains Kubernetes API. Fargate profiles contains Workload pods. Fargate profiles contains ADOT Collector. Fargate profiles contains ADOT X-Ray collector. Workload account contains Amazon CloudWatch. Workload account contains AWS X-Ray. Workload pods → metrics → ADOT Collector. Workload pods → trace data → ADOT X-Ray collector. ADOT Collector → export EMF → Amazon CloudWatch. Kubernetes API → kubelet metrics via API proxy → ADOT Collector. ADOT X-Ray collector → export segments → AWS X-Ray.</desc>
+  <desc id="desc">CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router. Workload account contains EKS observability cluster. EKS observability cluster contains Control plane. EKS observability cluster contains Fargate profiles. Control plane contains Kubernetes API. Fargate profiles contains Workload pods. Fargate profiles contains ADOT Collector. Fargate profiles contains ADOT X-Ray collector. Workload account contains CloudWatch Logs. Workload account contains CloudWatch metrics. Workload account contains AWS X-Ray. Workload pods → metrics → ADOT Collector. Workload pods → trace data → ADOT X-Ray collector. ADOT Collector → export EMF → CloudWatch Logs. CloudWatch Logs → extract metrics → CloudWatch metrics. Kubernetes API → kubelet metrics via API proxy → ADOT Collector. ADOT X-Ray collector → export segments → AWS X-Ray.</desc>
   <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
 @media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
 text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
@@ -28,10 +28,10 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
       <image width="64" height="64" href="data:image/png;base64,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" />
     </symbol>
   </defs>
-  <rect x="0" y="0" width="1080" height="565" rx="14" fill="var(--paper)" />
+  <rect x="0" y="0" width="1080" height="650" rx="14" fill="var(--paper)" />
   <g>
     <g data-zone="region" data-parent="" data-title="Workload account">
-      <rect x="16" y="18" width="1048" height="519" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="16" y="18" width="1048" height="611" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
       <rect x="31" y="32" width="5" height="15" rx="2" fill="var(--account)" />
       <text x="44" y="47" class="scope-name">Workload account</text>
       <text x="1049" y="46" class="scope-note" text-anchor="end">AWS Region</text>
@@ -56,7 +56,8 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
   <g fill="none">
     <polyline points="387,229 387,252 387,252 387,278" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="apps" data-to="metrics" data-label="Workload pods → metrics → ADOT Collector" />
     <polyline points="886.5,229 886.5,252 886.5,252 886.5,278" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="apps" data-to="trace" data-label="Workload pods → trace data → ADOT X-Ray collector" />
-    <polyline points="387,342 387,421 386.5,421 386.5,454" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="metrics" data-to="cwmetrics" data-label="ADOT Collector → export EMF → Amazon CloudWatch" />
+    <polyline points="387,342 387,421 386.5,421 386.5,454" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="metrics" data-to="cwmetrics" data-label="ADOT Collector → export EMF → CloudWatch Logs" />
+    <polyline points="386.5,517 386.5,548" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="cwmetrics" data-to="extracted" data-label="CloudWatch Logs → extract metrics → CloudWatch metrics" />
     <polyline points="236,257 261,257 261,310 285,310" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="api" data-to="metrics" data-label="Kubernetes API → kubelet metrics via API proxy → ADOT Collector" />
     <polyline points="886.5,342 886.5,454" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="trace" data-to="xray" data-label="ADOT X-Ray collector → export segments → AWS X-Ray" />
   </g>
@@ -71,14 +72,14 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
       <text x="123" y="289.0" class="node-detail">control plane</text>
     </g>
     <g data-node="apps" data-parent="compute" data-title="Workload pods">
-      <title>Workload pods · Infrastructure metrics, application logs and instrumented requests</title>
+      <title>Workload pods · Prometheus targets and instrumented requests</title>
       <rect x="290" y="174" width="707" height="55" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
       <rect x="301" y="185.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
       <svg x="304" y="188.5" width="26" height="26" viewBox="0 0 24 24">
         <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
       </svg>
       <text x="342" y="199.0" class="node-title">Workload pods</text>
-      <text x="342" y="217.0" class="node-detail">Infrastructure metrics, application logs and instrumented requests</text>
+      <text x="342" y="217.0" class="node-detail">Prometheus targets and instrumented requests</text>
     </g>
     <g data-node="metrics" data-parent="compute" data-title="ADOT Collector">
       <title>ADOT Collector · Prometheus receiver</title>
@@ -101,13 +102,20 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
       <text x="827" y="316.5" class="node-title">collector</text>
       <text x="827" y="334.5" class="node-detail">Application traces</text>
     </g>
-    <g data-node="cwmetrics" data-parent="region" data-title="Amazon CloudWatch">
-      <title>Amazon CloudWatch · ContainerInsights/Prometheus</title>
+    <g data-node="cwmetrics" data-parent="region" data-title="CloudWatch Logs">
+      <title>CloudWatch Logs · EMF log events</title>
       <rect x="263" y="454" width="247" height="63" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
       <use href="#icon-cw" x="274" y="469.5" width="32" height="32" />
-      <text x="315" y="475.5" class="node-title">Amazon CloudWatch</text>
-      <text x="315" y="493.5" class="node-detail">ContainerInsights/</text>
-      <text x="315" y="508.5" class="node-detail">Prometheus</text>
+      <text x="315" y="483.0" class="node-title">CloudWatch Logs</text>
+      <text x="315" y="501.0" class="node-detail">EMF log events</text>
+    </g>
+    <g data-node="extracted" data-parent="region" data-title="CloudWatch metrics">
+      <title>CloudWatch metrics · ContainerInsights/Prometheus</title>
+      <rect x="263" y="548" width="247" height="64" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cw" x="274" y="564.0" width="32" height="32" />
+      <text x="315" y="570.0" class="node-title">CloudWatch metrics</text>
+      <text x="315" y="588.0" class="node-detail">ContainerInsights/</text>
+      <text x="315" y="603.0" class="node-detail">Prometheus</text>
     </g>
     <g data-node="xray" data-parent="region" data-title="AWS X-Ray">
       <title>AWS X-Ray · Trace segments</title>
@@ -121,6 +129,7 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
     <text x="435.0" y="256" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">metrics</text>
     <text x="934.5" y="256" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">trace data</text>
     <text x="445" y="430" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">export EMF</text>
+    <text x="457" y="537" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">extract metrics</text>
     <text x="939" y="427" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">export segments</text>
   </g>
 </svg>
