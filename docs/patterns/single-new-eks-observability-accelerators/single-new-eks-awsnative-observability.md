@@ -108,6 +108,12 @@ View the Performance Monitoring Dashboard:
 
 ![Perf_Dashboard](../images/perf-mon.png)
 
+## Pod-to-pod network observability (optional)
+
+To see which workloads exchange traffic, with bytes transferred, TCP retransmissions and timeouts per flow,
+enable CloudWatch Network Flow Monitor with the `networkFlowMonitor` context option. It is off by default. See
+[Pod-to-pod network observability with CloudWatch Network Flow Monitor](single-new-eks-awsnative-network-flow-monitor.md).
+
 ## Viewing Logs
 
 Refer to "Using CloudWatch Logs Insights to Query Logs in [Logging](../../logs.md).

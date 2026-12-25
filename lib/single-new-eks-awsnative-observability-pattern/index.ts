@@ -3,6 +3,7 @@ import { cloudWatchInsightsProps } from '../common/cloudwatch-insights-mode';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
+import { NetworkFlowMonitorAddOn, networkFlowMonitorOptions } from '../common/network-flow-monitor-addon';
 
 export default class SingleNewEksClusterAWSNativeobservabilityPattern {
     constructor(scope: Construct, id: string) {
@@ -14,6 +15,15 @@ export default class SingleNewEksClusterAWSNativeobservabilityPattern {
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.XrayAddOn()
         ];
+
+        // Opt-in pod-to-pod network observability with CloudWatch Network Flow Monitor.
+        const networkFlowMonitor = networkFlowMonitorOptions(scope);
+        if (networkFlowMonitor.enabled) {
+            addOns.push(
+                new blueprints.addons.EksPodIdentityAgentAddOn(),
+                new NetworkFlowMonitorAddOn(networkFlowMonitor)
+            );
+        }
 
         ObservabilityBuilder.builder()
             .account(account)
