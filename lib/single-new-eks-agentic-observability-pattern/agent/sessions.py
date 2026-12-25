@@ -99,3 +99,19 @@ def turn(session_id: str) -> Iterator[dict[str, str]]:
         yield {SESSION_ATTRIBUTE: session_id}
     finally:
         _current_session.reset(token)
+
+
+def turn_log_record(session_id: str, trace_id: str, pod: str, is_new: bool, duration_ms: float) -> dict[str, object]:
+    """Return the only fields the sample logs for a turn.
+
+    IDs and timings are enough to inspect session grouping; prompt and answer
+    text are deliberately absent so logs never retain conversation content.
+    """
+    return {
+        "event": "agent_turn",
+        SESSION_ATTRIBUTE: session_id,
+        "new_session": is_new,
+        "trace_id": trace_id,
+        "pod": pod,
+        "duration_ms": round(duration_ms, 1),
+    }
