@@ -9,7 +9,7 @@ assistant_task: "Use recommend_patterns to narrow the EKS catalog to my setup. A
 
 <a id="pattern-guides"></a>
 
-Choose a walkthrough by cluster ownership, compute or telemetry destination. Describe your setup on the [accelerator home page](../index.md) to preview a matching dashboard and its architecture.
+Choose a walkthrough by cluster ownership, compute or telemetry destination. Use the [pattern finder](../index.md#pattern-finder) to preview a matching dashboard and its architecture. For GPU utilization, training and inference, start with [self-managed AI on EKS](../self-managed-ai.md).
 
 ## Agents on EKS
 
