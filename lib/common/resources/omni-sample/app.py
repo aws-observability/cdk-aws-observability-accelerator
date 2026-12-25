@@ -46,3 +46,18 @@ def backend(environ, start_response):
     return respond(start_response, "200 OK", {"item": "widget", "served_by": os.environ.get("HOSTNAME", "")})
 
 
+def frontend(environ, start_response):
+    if environ.get("PATH_INFO") != "/":
+        return respond(start_response, "404 Not Found", {"error": "not found"})
+    try:
+        with urllib.request.urlopen(BACKEND_URL, timeout=5) as reply:
+            item = json.load(reply)["item"]
+    except (urllib.error.URLError, OSError, ValueError, KeyError) as error:
+        requests_handled.add(1, {"sample.route": "/", "sample.outcome": "backend_error"})
+        log.error("frontend could not reach backend: %s", error)
+        return respond(start_response, "502 Bad Gateway", {"error": "backend unavailable"})
+    requests_handled.add(1, {"sample.route": "/", "sample.outcome": "ok"})
+    log.info("frontend received %s from backend", item)
+    return respond(start_response, "200 OK", {"item": item})
+
+
