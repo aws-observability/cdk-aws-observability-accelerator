@@ -72,6 +72,34 @@ export class NetworkFlowMonitorAddOn implements ClusterAddOn {
         const agent = await new addons.AwsNetworkFlowMonitorAddOn(agentProps).deploy(clusterInfo);
         const resolvedVersion = (agent as CfnAddon).addonVersion;
         if (resolvedVersion) checkAgentVersion(resolvedVersion);
-        return agent;
+
+        const stack = Stack.of(clusterInfo.cluster);
+        const monitor = new CfnResource(stack, 'NetworkFlowMonitorClusterMonitor', {
+            type: monitorType,
+            properties: {
+                MonitorName: this.options.monitorName ?? `${clusterInfo.cluster.clusterName}-monitor`,
+                ScopeArn: this.options.scopeArn ?? this.createScope(stack),
+                LocalResources: [{ Type: 'AWS::EKS::Cluster', Identifier: clusterInfo.cluster.clusterArn }],
+                // Flows that end anywhere in the cluster's Region, as in the EKS IaC example.
+                RemoteResources: [{ Type: 'AWS::Region', Identifier: stack.region }]
+            }
+        });
+        // Delete the monitor before the agent so the agent stops publishing to a live monitor last.
+        monitor.node.addDependency(agent);
+        return monitor;
+    }
+
+    /** Creates the one scope that an account can have in a Region and returns its ARN. */
+    private createScope(stack: Stack): string {
+        const scope = new CfnResource(stack, 'NetworkFlowMonitorScope', {
+            type: scopeType,
+            properties: {
+                Targets: [{
+                    Region: stack.region,
+                    TargetIdentifier: { TargetType: 'ACCOUNT', TargetId: { AccountId: stack.account } }
+                }]
+            }
+        });
+        return scope.getAtt('ScopeArn').toString();
     }
 }
