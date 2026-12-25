@@ -6,25 +6,13 @@
 
 [View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-awsnative-fargate-observability-construct/index.ts).
 
-This example makes use of CloudWatch Container Insights as a vizualization and metric-aggregation layer.
-Amazon CloudWatch Container Insights helps customers collect, aggregate, and summarize metrics and logs from containerized applications and microservices. Metrics data is collected as performance log events using the embedded metric format. These performance log events use a structured JSON schema that enables high-cardinality data to be ingested and stored at scale. From this data, CloudWatch creates aggregated metrics at the cluster, node, pod, task, and service level as CloudWatch metrics. The metrics that Container Insights collects are available in CloudWatch automatic dashboards.
-
- AWS Distro for OpenTelemetry (ADOT) is a secure, AWS-supported distribution of the OpenTelemetry project. With ADOT, users can instrument their applications just once to send correlated metrics and traces to multiple monitoring solutions. With ADOT support for CloudWatch Container Insights, customers can collect system metrics such as CPU, memory, disk, and network usage from Amazon EKS clusters running on Amazon Elastic Cloud Compute (Amazon EC2), providing the same experience as Amazon CloudWatch agent. In EKS Fargate networking architecture, a pod is not allowed to directly reach the kubelet on that worker node. Hence, the ADOT Collector calls the Kubernetes API Server to proxy the connection to the kubelet on a worker node, and collect kubelet’s cAdvisor metrics for workloads on that node. 
-
-By combining Container Insights and CloudWatch logs, we are able to provide a foundation for EKS (Amazon Elastic Kubernetes Service) Observability. Monitoring EKS for metrics has two categories:
-the control plane and the Amazon EKS nodes (with Kubernetes objects).
-The Amazon EKS control plane consists of control plane nodes that run the Kubernetes software,
-such as etcd and the Kubernetes API server. To read more on the components of an Amazon EKS cluster,
-please read the [service documentation](https://docs.aws.amazon.com/eks/latest/userguide/clusters.html).
-
+The stack schedules its collectors on EKS Fargate. The CloudWatch collector scrapes Prometheus endpoints and reads kubelet metrics through the Kubernetes API server. It emits selected metrics to `ContainerInsights/Prometheus` in CloudWatch. A second collector receives OTLP spans from instrumented applications and exports them to AWS X-Ray.
 
 ## Objective
 
-- Deploys one production grade Amazon EKS Fargate cluster
-- Enables Control Plane Logging. 
-- Logs with CloudWatch Logs
-- Enables CloudWatch Container Insights.
-- Installs Prometheus Node Exporter and Metrics Server for infrastructure metrics.
+- Create an EKS Fargate cluster with profiles for the collectors and their operators.
+- Collect cluster and application metrics with ADOT, kube-state-metrics and Metrics Server.
+- Send application traces to X-Ray. For pod logs, configure the [Fargate log router](#viewing-logs).
 
 ## Prerequisites:
 
