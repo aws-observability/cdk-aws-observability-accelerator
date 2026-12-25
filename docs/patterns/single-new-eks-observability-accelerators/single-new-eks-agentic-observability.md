@@ -1,3 +1,8 @@
+---
+title: "Trace AI agents with Langfuse"
+description: "Deploy a Strands agent and the Bifrost gateway on EKS Auto Mode and follow each request as one Langfuse trace."
+---
+
 # Single Cluster Agentic Observability with Langfuse
 
 ## Objective
@@ -14,7 +19,9 @@ The pattern deploys:
 
 Prompt, response and tool bodies are redacted by default. The traces keep the structure, timings, model name and token usage.
 
-## Accelerator map
+## Architecture
+
+![AI agent tracing with Langfuse](../../images/architecture/single-new-eks-agentic-observability.svg)
 
 The telemetry route and the inference route are separate. Traces go from each workload to Langfuse. Model requests go only from the agent through Bifrost to the model.
 
