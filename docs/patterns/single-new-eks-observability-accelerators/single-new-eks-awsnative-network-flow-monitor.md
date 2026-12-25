@@ -94,3 +94,77 @@ npx cdk --app "npx ts-node bin/single-new-eks-awsnative-observability.ts" deploy
   -c 'networkFlowMonitor={"enabled":true}' \
   -c eks.default.min-size=2 -c eks.default.desired-size=2
 ```
+
+## Verify
+
+### 1. The agent, Pod Identity association, scope and monitor
+
+```bash
+CLUSTER=<cluster name from the CDK output>
+aws eks describe-addon --cluster-name $CLUSTER --addon-name aws-network-flow-monitoring-agent \
+  --query 'addon.{version:addonVersion,status:status}'
+aws eks list-pod-identity-associations --cluster-name $CLUSTER --namespace amazon-network-flow-monitor
+kubectl get pods -n amazon-network-flow-monitor -o wide
+aws networkflowmonitor list-scopes
+aws networkflowmonitor get-monitor --monitor-name $CLUSTER-monitor
+```
+
+Expect the add-on `status` to be `ACTIVE` with a version of 1.1.0 or later, one association for
+`aws-network-flow-monitor-agent-service-account`, one `Running` agent pod per node, a scope with
+`status` `SUCCEEDED`, and a monitor with `monitorStatus` `ACTIVE` whose `localResources` contain the cluster ARN.
+
+### 2. Send bounded traffic between two pods on different nodes
+
+The repository ships a fixture: an iperf3 server Deployment and an iperf3 client Job, labelled
+`app.kubernetes.io/name: iperf3-server` and `iperf3-client`, kept on different nodes by pod anti-affinity. The
+client sends TCP traffic for 60 seconds at no more than 20 Mbit/s (about 150 MB).
+
+```bash
+kubectl apply -f lib/common/resources/network-flow-monitor/traffic-fixture.yaml
+kubectl -n nfm-traffic rollout status deploy/iperf3-server
+kubectl -n nfm-traffic wait --for=condition=complete job/iperf3-client --timeout=300s
+kubectl -n nfm-traffic get pods -o wide
+kubectl -n nfm-traffic logs job/iperf3-client | tail -4
+```
+
+The two pods show different `NODE` values, and the client summary shows the bytes sent and received and the
+`Retr` (TCP retransmit) count.
+
+### 3. Find the flow in the EKS console
+
+Open the Amazon EKS console, choose the cluster, then **Cluster monitoring** and the **Network** tab. The
+**service map** shows `iperf3-client` connected to `iperf3-server` with RT (retransmissions), RTO (retransmission
+timeouts) and DT (data transferred). In the **flow table**, choose **Cluster view** for east-west flows. Flows
+between pods in the same Availability Zone are classified as intra-AZ, and between zones as inter-AZ. The
+console reads the last 1 to 2 hours of the top 500 flows per category, and the agent reports every 30 seconds,
+so allow a few minutes after the Job completes.
+
+### 4. Or query the Network Flow Monitor API
+
+```bash
+MONITOR=$CLUSTER-monitor
+QUERY=$(aws networkflowmonitor start-query-monitor-top-contributors --monitor-name $MONITOR \
+  --start-time $(date -u -d '-60 min' +%FT%TZ) --end-time $(date -u +%FT%TZ) \
+  --metric-name DATA_TRANSFERRED --destination-category INTRA_AZ --query queryId --output text)
+aws networkflowmonitor get-query-status-monitor-top-contributors --monitor-name $MONITOR --query-id $QUERY
+aws networkflowmonitor get-query-results-monitor-top-contributors --monitor-name $MONITOR --query-id $QUERY \
+  --query 'topContributors[].{value:value,k8s:kubernetesMetadata}'
+```
+
+Wait until the status is `SUCCEEDED` before you read results. Each row's `kubernetesMetadata` has
+`localPodName`, `localPodNamespace`, `remotePodName` and `remotePodNamespace`; look for the `iperf3-` pods in
+`nfm-traffic` and a positive `value`. If the two nodes are in different zones, repeat with
+`--destination-category INTER_AZ`.
+
+### Where to read retransmissions and timeouts
+
+Use `--metric-name RETRANSMISSIONS` or `--metric-name TIMEOUTS` in the same query, or read the RT and RTO
+columns in the service map and flow table. Healthy traffic inside a VPC often has **zero** retransmissions and
+timeouts. Zero is a valid result: the flow can then be missing from those top-contributor lists, while it is
+still present for `DATA_TRANSFERRED`.
+
+Remove the fixture when you are done:
+
+```bash
+kubectl delete -f lib/common/resources/network-flow-monitor/traffic-fixture.yaml
+```
