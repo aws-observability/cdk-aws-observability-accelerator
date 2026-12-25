@@ -87,6 +87,7 @@ test.each([
     [{ environmentName: 'prod,stage=1' }, /environmentName/],
     [{ logStreamName: 'a:b' }, /logStreamName/],
     [{ indexingPercentage: 101 }, /indexingPercentage/],
+    [{ retentionDays: 10 }, /retentionDays/],
 ])('invalid CloudWatch destination options are rejected: %j', (overrides, message) => {
     expect(() => resolveCloudWatchDestination({ serviceName: 'eks-sample-agent', environmentName: 'dev', ...overrides })).toThrow(message);
 });
