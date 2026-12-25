@@ -35,7 +35,7 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 3. Under `opentelemetry-instrument` the FastAPI server span for `POST /invoke` is the root span of the turn. The agent sets `session.id` on that span, passes it to Strands as `trace_attributes`, and a span processor copies it to every span started during the turn (`invoke_agent`, `chat`, `execute_tool`).
 4. Client-supplied IDs are accepted only if they are 8–128 characters of `[A-Za-z0-9._:-]`, so free text such as an e-mail address cannot become a span attribute. The agent logs only the session ID, trace ID, pod name and duration of each turn, never prompt or answer text.
 
-**What Strands supplies automatically.** Strands Agents creates the `invoke_agent <name>`, `execute_agent_loop_cycle`, `chat` and `execute_tool <tool>` spans with `gen_ai.*` attributes, and copies any `trace_attributes` you pass to its `Agent` onto them ([Strands traces](https://strandsagents.com/latest/documentation/docs/user-guide/observability-evaluation/traces/)). It does not choose a conversation ID for you, and it does not tag the HTTP server span that is the root of the trace in a web service, so the application must do both. Omni uses only `session.id`; `gen_ai.conversation.id` is ignored for grouping.
+**What Strands supplies automatically.** Strands Agents creates the `invoke_agent <name>`, `execute_event_loop_cycle`, `chat` and `execute_tool <tool>` spans with `gen_ai.*` attributes, and copies any `trace_attributes` you pass to its `Agent` onto them ([Strands traces](https://strandsagents.com/latest/documentation/docs/user-guide/observability-evaluation/traces/)). It does not choose a conversation ID for you, and it does not tag the HTTP server span that is the root of the trace in a web service, so the application must do both. Omni uses only `session.id`; `gen_ai.conversation.id` is ignored for grouping.
 
 ## Prerequisites
 
@@ -77,7 +77,128 @@ Spans appear in the log group within seconds, and a trace appears in Omni within
 
 The local end-to-end run (two replicas, two interleaved conversations) produced root and child spans like the following. Only IDs, names, timings and resource attributes are kept; the sample never records prompt or answer text.
 
-<!-- sanitized-example -->
+```json
+{
+  "resource": {
+    "service.name": "eks-sample-agent",
+    "deployment.environment.name": "dev",
+    "aws.log.group.names": "/agentic-observability/eks-sample-agent/spans",
+    "k8s.pod.name": "sample-agent-674468454-j68gj"
+  },
+  "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344",
+  "turns": [
+    {
+      "order": 0,
+      "traceId": "6b2dc00f226be20d1d339a3f91870cd2",
+      "pod": "sample-agent-674468454-j68gj"
+    },
+    {
+      "order": 2,
+      "traceId": "6b2dc00fce11bd12cdd770990cef4e48",
+      "pod": "sample-agent-674468454-j68gj"
+    },
+    {
+      "order": 4,
+      "traceId": "6b2dc01098c7a45c063657fa823c88af",
+      "pod": "sample-agent-674468454-j68gj"
+    },
+    {
+      "order": 6,
+      "traceId": "6b2dc0103cce4eb44d1129b901dc4be6",
+      "pod": "sample-agent-674468454-j68gj"
+    },
+    {
+      "order": 8,
+      "traceId": "6b2dc011a75c2dd5e49eec7630d3e151",
+      "pod": "sample-agent-674468454-j68gj"
+    },
+    {
+      "order": 10,
+      "traceId": "6b2dc0110f8774d6f7b3fb239f246f8a",
+      "pod": "sample-agent-674468454-xk8j2"
+    }
+  ],
+  "firstTurnSpans": [
+    {
+      "spanId": "93752fbecd855a9d",
+      "parentSpanId": "",
+      "name": "POST /invoke",
+      "durationMs": 101.65,
+      "attributes": {
+        "http.route": "/invoke",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344"
+      }
+    },
+    {
+      "spanId": "901321c208f00167",
+      "parentSpanId": "93752fbecd855a9d",
+      "name": "invoke_agent eks-sample-agent",
+      "durationMs": 82.83,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "eks-sample-agent",
+        "gen_ai.request.model": "openai/fixture-model",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344"
+      }
+    },
+    {
+      "spanId": "fc46ca6cebe86d95",
+      "parentSpanId": "901321c208f00167",
+      "name": "execute_event_loop_cycle",
+      "durationMs": 66.17,
+      "attributes": {
+        "gen_ai.operation.name": "execute_event_loop_cycle",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344"
+      }
+    },
+    {
+      "spanId": "d433a747836abdcf",
+      "parentSpanId": "fc46ca6cebe86d95",
+      "name": "chat",
+      "durationMs": 63.21,
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344",
+        "gen_ai.request.model": "openai/fixture-model"
+      }
+    },
+    {
+      "spanId": "ac1299c115163647",
+      "parentSpanId": "fc46ca6cebe86d95",
+      "name": "execute_tool lookup_eks_runbook",
+      "durationMs": 0.45,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_eks_runbook",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344"
+      }
+    },
+    {
+      "spanId": "2816b2eeefaad2f7",
+      "parentSpanId": "901321c208f00167",
+      "name": "execute_event_loop_cycle",
+      "durationMs": 15.6,
+      "attributes": {
+        "gen_ai.operation.name": "execute_event_loop_cycle",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344"
+      }
+    },
+    {
+      "spanId": "5c2e50827cc73c10",
+      "parentSpanId": "2816b2eeefaad2f7",
+      "name": "chat",
+      "durationMs": 15.12,
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "session.id": "sess-bef3a507326d0fa0ea3f8d38c63a7344",
+        "gen_ai.request.model": "openai/fixture-model"
+      }
+    }
+  ]
+}
+```
+
+The agent-side spans (`invoke_agent`, `execute_event_loop_cycle`, `chat`, `execute_tool`) come from Strands; `POST /invoke` is the FastAPI server span that `opentelemetry-instrument` creates and that Omni treats as the root of the turn. The outgoing HTTP client spans to the model gateway are omitted above for brevity.
 
 ### Inspect grouping with IDs and timings only
 
