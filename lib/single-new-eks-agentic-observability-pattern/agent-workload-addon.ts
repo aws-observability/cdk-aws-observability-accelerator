@@ -138,3 +138,25 @@ export function agentEnv(props: AgentWorkloadProps): Record<string, unknown>[] {
     }
     return env;
 }
+
+/** Agent ServiceAccount, Deployment and ClusterIP Service, plus the gateway's ingress policy. */
+export function agentManifests(props: AgentWorkloadProps, image: string): Record<string, unknown>[] {
+    return [
+        {
+            apiVersion: 'v1', kind: 'ServiceAccount',
+            metadata: { name: AGENT_NAME, namespace: AGENT_NAMESPACE, labels: labels(AGENT_NAME) },
+            automountServiceAccountToken: false
+        },
+        deployment(AGENT_NAME, props.options.agentReplicas, {
+            name: 'agent',
+            image,
+            ports: [{ name: 'http', containerPort: AGENT_PORT }],
+            env: agentEnv(props),
+            resources: { requests: { cpu: '100m', memory: '256Mi' }, limits: { cpu: '500m', memory: '512Mi' } },
+            readinessProbe: httpProbe('http'),
+            livenessProbe: { ...httpProbe('http'), initialDelaySeconds: 10 }
+        }, AGENT_NAME),
+        service(AGENT_NAME, AGENT_PORT),
+        networkPolicy('bifrost-from-agents', GATEWAY_NAMESPACE, 'bifrost', AGENT_NAMESPACE, 8080)
+    ];
+}
