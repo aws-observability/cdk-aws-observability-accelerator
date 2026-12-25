@@ -45,3 +45,16 @@ accDescr: Two instrumented services in one namespace send OTLP to the CloudWatch
 | Metrics | OTLP counter `omni_sample.requests`, HTTP server and client duration histograms | CloudWatch OTel metrics, plus span metrics computed by the agent | PromQL |
 | Logs | OTLP log records with `traceId` and `spanId` | `/aws/cwagent/<cluster>/otlp`, stream `<namespace>/<service.namespace>/<service.name>` | `"logs.default"`, **Show logs for this trace** |
 
+### Who configures what
+
+| Owner | Configures | Done by this accelerator? |
+| --- | --- | --- |
+| Omni space owner (administrator) | Omni domain, space in the source account and Region, CloudWatch Dataset integration, OTel span ingestion (Transaction Search), OTel metrics enrichment, IAM Identity Center sign-in, space access | **No.** CDK never creates, changes or deletes them. |
+| Cluster operator (CDK) | Add-on version and OTLP endpoint, agent IAM role (`CloudWatchAgentServerPolicy`, `AWSXrayWriteOnlyAccess`), Auto monitor exclusion, sample namespace and workloads | Yes, when `omniOnboarding.enabled` is true. |
+| Service owner | `service.name`, `service.namespace`, `deployment.environment.name`, OTLP exporter settings, instrumented outbound calls | Set by the sample; copy them into your own service. |
+
+A space reads telemetry from the account and Region that host it
+([Omni concepts](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-omni.html#cloudwatch-omni-how-omni-is-organized)),
+so deploy the stack into the space's account and Region. This walkthrough is single-account; cross-account
+centralization is out of scope.
+
