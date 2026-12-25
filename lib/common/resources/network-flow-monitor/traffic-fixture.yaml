@@ -70,3 +70,51 @@ spec:
       port: 5201
       targetPort: iperf3
       protocol: TCP
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: iperf3-client
+  namespace: nfm-traffic
+  labels:
+    app.kubernetes.io/name: iperf3-client
+    app.kubernetes.io/part-of: nfm-traffic-fixture
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: iperf3-client
+        app.kubernetes.io/part-of: nfm-traffic-fixture
+    spec:
+      restartPolicy: Never
+      hostNetwork: false
+      nodeSelector:
+        kubernetes.io/os: linux
+      # Keep the client off the server's node so the flow crosses the node network.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: iperf3-server
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: iperf3
+          image: networkstatic/iperf3@sha256:e449b7d4aa1e06076cb7645308bee5e25f7ad430741aa3e3c1fe2c592d6ea2f6
+          # 60 seconds at 20 Mbit/s; the summary reports the bytes sent and TCP retransmits.
+          args: ["--client", "iperf3-server.nfm-traffic.svc", "--port", "5201", "--time", "60", "--bitrate", "20M", "--connect-timeout", "5000"]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 500m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
