@@ -101,14 +101,13 @@ opentelemetry-operator-system   Active   17m
 
 ## Viewing Logs
 
-By default, we deploy a FluentBit daemon set in the cluster to collect worker logs for all namespaces. Logs are collected and exported to Amazon CloudWatch Logs, which enables you to centralize the logs from all of your systems, applications,
-and AWS services that you use, in a single, highly scalable service.
+The stack installs a Fluent Bit DaemonSet for EC2 worker nodes. Fargate pods require the built-in log router and an `aws-logging` ConfigMap. This native stack does not create that ConfigMap. Configure the router and its pod execution role before following the workload log queries below. [EKS Fargate logging](https://docs.aws.amazon.com/eks/latest/userguide/fargate-logging.html)
 
 ## Using CloudWatch Logs Insights to Query Logs
 
 Navigate to CloudWatch, then go to "Logs Insights"
 
-In the dropdown, select any of the logs that begin with "/aws/eks/single-new-eks-awsnative-fargate-observability-accelerator" and run a query.
+Select the log group named in your Fargate log router configuration, then run a query.
 
 Example with "kubesystem" log group:
 
