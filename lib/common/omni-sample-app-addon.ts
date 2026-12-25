@@ -109,6 +109,9 @@ export function checkSpaceTarget(options: OmniOnboardingOptions, account: string
     }
 }
 
+/** Languages that Application Signals Auto monitor instruments (add-on configuration reference). */
+export const AUTO_MONITOR_LANGUAGES = ['java', 'python', 'nodejs', 'dotnet'] as const;
+
 /**
  * Add-on configuration for the operator side: keep the OTLP endpoint on and keep
  * Application Signals Auto monitor away from the sample so its SDK is the only instrumentation.
@@ -118,7 +121,9 @@ export function cloudWatchInsightsProps(options: OmniOnboardingOptions): bluepri
         version: options.cloudWatchAddOnVersion,
         customCloudWatchAgentConfig: {
             otlp: { enabled: true },
-            manager: { applicationSignals: { autoMonitor: { exclude: { python: { namespaces: [options.namespace] } } } } }
+            // Auto monitor annotates every Service workload for each language it supports; exclude all of them.
+            manager: { applicationSignals: { autoMonitor: { exclude: Object.fromEntries(
+                AUTO_MONITOR_LANGUAGES.map(language => [language, { namespaces: [options.namespace] }])) } } }
         }
     };
 }
