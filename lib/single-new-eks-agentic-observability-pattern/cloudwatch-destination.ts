@@ -7,6 +7,7 @@
  * which writes them to a custom log group that this stack creates. The pod signs requests with an
  * EKS Pod Identity role that has AWSXrayWriteOnlyAccess and write access to that log group only.
  */
+import * as blueprints from '@aws-quickstart/eks-blueprints';
 import * as cdk from 'aws-cdk-lib';
 import * as eks from 'aws-cdk-lib/aws-eks';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -201,4 +202,29 @@ function enableTransactionSearch(scope: Construct, indexingPercentage: number): 
     const config = new xray.CfnTransactionSearchConfig(scope, 'TransactionSearch', { indexingPercentage });
     config.addDependency(policy);
     return config;
+}
+
+export interface CloudWatchDestinationAddOnProps {
+    readonly destination: ResolvedCloudWatchDestination;
+    readonly namespace: string;
+    readonly serviceAccountName: string;
+}
+
+/**
+ * Blueprints add-on wrapper. Schedule it before the agent workload: pods get Pod Identity
+ * credentials only if the association exists when they start, and the log group must exist
+ * before the first export.
+ */
+export class CloudWatchDestinationAddOn implements blueprints.ClusterAddOn {
+    id?: string;
+
+    constructor(readonly props: CloudWatchDestinationAddOnProps) {}
+
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const cluster = clusterInfo.cluster;
+        return Promise.resolve(new CloudWatchAgentDestination(cdk.Stack.of(cluster), 'AgentCloudWatchDestination', {
+            ...this.props,
+            clusterName: cluster.clusterName,
+        }));
+    }
 }
