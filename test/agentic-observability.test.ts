@@ -157,3 +157,36 @@ describe('default deployment workloads and secrets', () => {
         expect(find(all, 'StorageClass', 'auto-ebs-sc').parameters.encrypted).toBe('true');
     });
 });
+
+describe('bounded Bedrock mode', () => {
+    test('gives Bifrost a Pod Identity role that can invoke only the configured inference profile', async () => {
+        const template = await synthesize({ modelMode: 'bifrost', bedrock: { maxTokens: 128 } });
+        template.hasResourceProperties('AWS::EKS::PodIdentityAssociation', { Namespace: 'llm-gateway', ServiceAccount: 'bifrost' });
+        const statements = Object.values(template.findResources('AWS::IAM::ManagedPolicy'))
+            .flatMap(policy => policy.Properties.PolicyDocument.Statement)
+            .filter((statement: any) => JSON.stringify(statement.Action).includes('bedrock:'));
+        expect(statements).toHaveLength(1);
+        expect(statements[0].Action).toEqual(['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream']);
+        const resources = statements[0].Resource.map(flatten);
+        expect(resources).toEqual([
+            expect.stringMatching(/:bedrock:.*:inference-profile\/us\.anthropic\.claude-haiku-4-5-20251001-v1:0$/),
+            expect.stringMatching(/:bedrock:\*::foundation-model\/anthropic\.claude-haiku-4-5-20251001-v1:0$/)
+        ]);
+        expect(resources).not.toContain('*');
+        const values = chartValues(template, 'bifrost');
+        expect(Object.keys(values.bifrost.providers)).toEqual(['bedrock']);
+        expect(values.bifrost.providers.bedrock.keys[0].models).toEqual(['us.anthropic.claude-haiku-4-5-20251001-v1:0']);
+        const all = manifests(template);
+        const env = find(all, 'Deployment', 'eks-sample-agent').spec.template.spec.containers[0].env;
+        expect(env).toContainEqual({ name: 'MODEL_ID', value: 'bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0' });
+        expect(env).toContainEqual({ name: 'MODEL_MAX_TOKENS', value: '128' });
+        expect(all.find(resource => resource.metadata?.name === 'fixture-model')).toBeUndefined();
+    });
+
+    test('scopes plain and global model IDs to their foundation model ARNs', () => {
+        expect(bedrockResourceArns('amazon.nova-micro-v1:0', 'aws', 'us-west-2', '111111111111'))
+            .toEqual(['arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-micro-v1:0']);
+        expect(bedrockResourceArns('global.anthropic.claude-haiku-4-5-20251001-v1:0', 'aws', 'us-west-2', '111111111111'))
+            .toContain('arn:aws:bedrock:::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0');
+    });
+});
