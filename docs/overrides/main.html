@@ -33,7 +33,7 @@
 {% block scripts %}
 <script>
   if (document.documentElement.hasAttribute("data-site-preview")) {
-    // A preview keeps the repository link and skips live release and star counts.
+    // Previews display the GitHub facts baked into the page without contacting GitHub.
     for (const link of document.querySelectorAll('[data-md-component="source"]')) {
       link.removeAttribute("data-md-component");
     }
