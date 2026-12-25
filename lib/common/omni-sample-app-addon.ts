@@ -273,3 +273,27 @@ function trafficGenerator(options: OmniOnboardingOptions) {
         }
     };
 }
+
+/** Every Kubernetes object of the sample, in apply order, without the namespace. */
+export function omniSampleManifests(options: OmniOnboardingOptions): Record<string, any>[] {
+    const source = (file: string) => readFileSync(join(__dirname, 'resources', 'omni-sample', file), 'utf8');
+    return [
+        {
+            apiVersion: 'v1',
+            kind: 'ServiceAccount',
+            metadata: { name: 'omni-sample', namespace: options.namespace, labels: labels('omni-sample') },
+            automountServiceAccountToken: false
+        },
+        {
+            apiVersion: 'v1',
+            kind: 'ConfigMap',
+            metadata: { name: 'omni-sample-code', namespace: options.namespace, labels: labels('omni-sample') },
+            data: { 'app.py': source('app.py'), 'traffic.py': source('traffic.py') }
+        },
+        ...serviceWorkload(options, BACKEND, 'backend'),
+        ...serviceWorkload(options, FRONTEND, 'frontend', [
+            { name: 'BACKEND_URL', value: `http://${BACKEND}.${options.namespace}.svc.cluster.local:${PORT}/api/item` }
+        ]),
+        trafficGenerator(options)
+    ];
+}
