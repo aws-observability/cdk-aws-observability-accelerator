@@ -108,9 +108,10 @@ aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
 ```sh
 kubectl label namespace default istio-injection=enabled
 ```
-3. Navigate to the Istio folder location. For example, if using Istio v1.18.2 in Downloads folder:
+3. Open the unpacked Istio distribution that matches the control plane. Set `ISTIO_DIR` to that directory, which contains the Bookinfo samples.
 ```sh
-cd ~/Downloads/istio-1.18.2
+cd "$ISTIO_DIR"
+test -f samples/bookinfo/platform/kube/bookinfo.yaml
 ```
 4. Deploy the Bookinfo sample application
 ```sh
