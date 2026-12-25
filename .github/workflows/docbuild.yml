@@ -26,6 +26,7 @@ jobs:
       - run: python -m pip install --prefer-binary -r docs-requirements.txt
       - run: npm ci --prefix tools/pattern-advisor
       - run: npm test --prefix tools/pattern-advisor
+      - run: python tools/architecture/render.py --check
       - run: mkdocs build --strict
         env:
           DOCS_PREVIEW_REVISION: ${{ github.event.pull_request.head.sha }}
