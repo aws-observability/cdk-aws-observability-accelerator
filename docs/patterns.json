@@ -42,6 +42,26 @@
       }
     },
     {
+      "id": "single-new-eks-agentic-observability",
+      "title": "AI agents with Langfuse",
+      "description": "Trace a Strands agent, its tool and its model calls through the Bifrost gateway as one Langfuse trace on Auto Mode.",
+      "cluster": "New",
+      "compute": "Auto Mode",
+      "destination": "Langfuse",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "Docker to build the agent image. For Bedrock mode, access to the configured model in your Region.",
+      "cost": "Auto Mode compute for self-hosted Langfuse, its EBS volumes, Secrets Manager and, in Bedrock mode only, model tokens.",
+      "ownership": "The stack creates the cluster, the sample agent, Bifrost and self-hosted Langfuse. A Langfuse project you bring remains yours.",
+      "verifyCommand": "kubectl get pods -n agents",
+      "preview": {
+        "image": "patterns/images/agentic-observability/langfuse-trace-bedrock.png",
+        "title": "Langfuse · Agent trace with Bedrock"
+      }
+    },
+    {
       "id": "existing-eks-awsnative-observability",
       "title": "CloudWatch on your cluster",
       "description": "Add AWS-native logs, metrics and traces to a cluster you already operate.",
