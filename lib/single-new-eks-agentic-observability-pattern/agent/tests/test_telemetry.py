@@ -43,3 +43,32 @@ def test_resource_defaults():
     attributes = telemetry.build_resource({}).attributes
     assert attributes["service.name"] == telemetry.DEFAULT_SERVICE_NAME
     assert attributes["deployment.environment.name"] == telemetry.DEFAULT_ENVIRONMENT
+
+
+def _local_tree(**options):
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(telemetry.TraceShapeProcessor(SimpleSpanProcessor(exporter), **options))
+    tracer = provider.get_tracer("strands.telemetry.tracer")
+    with tracer.start_as_current_span("invoke_agent demo"):
+        with tracer.start_as_current_span("execute_event_loop_cycle"):
+            with tracer.start_as_current_span("execute_event_loop_cycle"):
+                with tracer.start_as_current_span("chat") as chat:
+                    chat.set_attribute("gen_ai.usage.input_tokens", 10)
+                    chat.set_attribute("gen_ai.request.model", "m")
+    return {s.name: s for s in exporter.get_finished_spans()}, exporter
+
+
+def test_noise_spans_are_dropped_and_children_reparented_to_the_nearest_kept_span():
+    spans, _ = _local_tree(gateway_reports_usage=True)
+    assert set(spans) == {"invoke_agent demo", "chat"}
+    assert spans["chat"].parent.span_id == spans["invoke_agent demo"].context.span_id
+    assert "gen_ai.usage.input_tokens" not in spans["chat"].attributes
+    assert spans["chat"].attributes["gen_ai.request.model"] == "m"
+
+
+def test_keep_all_exports_the_raw_tree_and_agent_usage_can_stay():
+    _, exporter = _local_tree(keep_all=True)
+    assert [s.name for s in exporter.get_finished_spans()].count("execute_event_loop_cycle") == 2
+    spans, _ = _local_tree(gateway_reports_usage=False)
+    assert spans["chat"].attributes["gen_ai.usage.input_tokens"] == 10
