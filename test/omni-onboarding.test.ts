@@ -154,3 +154,18 @@ test('the context accepts the JSON string form passed with -c and defaults the a
     expect(cloudWatchAddOn(template).Properties.AddonVersion).toBe(DEFAULT_ADDON_VERSION);
 });
 
+test.each([
+    ['an add-on build older than 8.0.0', { cloudWatchAddOnVersion: 'v5.3.1-eksbuild.1' }, /v8\.0\.0 or later/],
+    ['a malformed add-on version', { cloudWatchAddOnVersion: 'latest' }, /cloudWatchAddOnVersion/],
+    ['a shared namespace', { namespace: 'amazon-cloudwatch' }, /dedicated namespace/],
+    ['a resource attribute separator in the environment', { environmentName: 'a,b=c' }, /environmentName/],
+    ['a space in another Region', { spaceRegion: 'eu-west-1' }, /space is in eu-west-1/]
+])('enabled onboarding rejects %s', async (_name, override, message) => {
+    process.env.COA_AWS_REGION = 'us-east-1';
+    try {
+        await expect(synthesizeNative({ omniOnboarding: { ...enabled, ...override } })).rejects.toThrow(message);
+    } finally {
+        delete process.env.COA_AWS_REGION;
+    }
+});
+
