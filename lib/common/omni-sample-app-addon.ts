@@ -141,3 +141,29 @@ const podSecurity = {
     runAsGroup: 65534,
     seccompProfile: { type: 'RuntimeDefault' }
 };
+
+function otelEnv(options: OmniOnboardingOptions, service: string) {
+    const fieldRef = (name: string, fieldPath: string) => ({ name, valueFrom: { fieldRef: { fieldPath } } });
+    return [
+        fieldRef('POD_NAME', 'metadata.name'),
+        fieldRef('POD_UID', 'metadata.uid'),
+        fieldRef('POD_NAMESPACE', 'metadata.namespace'),
+        { name: 'OTEL_SERVICE_NAME', value: service },
+        { name: 'OTEL_RESOURCE_ATTRIBUTES', value: `service.namespace=${options.namespace},` +
+            `deployment.environment.name=${options.environmentName},` +
+            'k8s.namespace.name=$(POD_NAMESPACE),k8s.pod.name=$(POD_NAME),k8s.pod.uid=$(POD_UID)' },
+        { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: AGENT_OTLP_HTTP },
+        { name: 'OTEL_EXPORTER_OTLP_PROTOCOL', value: 'http/protobuf' },
+        { name: 'OTEL_TRACES_EXPORTER', value: 'otlp' },
+        { name: 'OTEL_METRICS_EXPORTER', value: 'otlp' },
+        { name: 'OTEL_LOGS_EXPORTER', value: 'otlp' },
+        { name: 'OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED', value: 'true' },
+        { name: 'OTEL_PYTHON_DISABLED_INSTRUMENTATIONS', value: 'system_metrics' },
+        { name: 'OTEL_METRIC_EXPORT_INTERVAL', value: '30000' },
+        { name: 'OTEL_PROPAGATORS', value: 'tracecontext,baggage' },
+        { name: 'OTEL_SEMCONV_STABILITY_OPT_IN', value: 'http' },
+        { name: 'PYTHONPATH', value: `${OTEL_DIR}/opentelemetry/instrumentation/auto_instrumentation:${OTEL_DIR}` },
+        { name: 'PYTHONDONTWRITEBYTECODE', value: '1' },
+        { name: 'PYTHONUNBUFFERED', value: '1' }
+    ];
+}
