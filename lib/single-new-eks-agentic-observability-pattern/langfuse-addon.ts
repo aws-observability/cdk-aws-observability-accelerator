@@ -80,3 +80,33 @@ export function langfuseValues(storageClass: string): Record<string, unknown> {
         s3: { allInOne: { data: { size: '10Gi', storageClass }, resources: small('100m', '256Mi', '1', '1Gi') } }
     };
 }
+
+export interface LangfuseAddOnProps extends HelmAddOnUserProps {
+    readonly storageClass?: string;
+}
+
+/** Self-hosted Langfuse (web, worker, Postgres, Valkey, ClickHouse, SeaweedFS) in the `langfuse` namespace. */
+export class LangfuseAddOn extends HelmAddOn {
+    readonly options: LangfuseAddOnProps;
+
+    constructor(props: LangfuseAddOnProps = {}) {
+        super({
+            name: 'langfuse',
+            chart: 'langfuse',
+            release: LANGFUSE_RELEASE,
+            version: LANGFUSE_CHART_VERSION,
+            repository: 'https://langfuse.github.io/langfuse-k8s',
+            namespace: LANGFUSE_NAMESPACE,
+            ...props
+        });
+        this.options = props;
+    }
+
+    @blueprints.utils.dependable(ClickHouseOperatorAddOn.name, 'LangfuseCredentialsAddOn')
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const values = blueprints.utils.cloneDeep(langfuseValues(this.options.storageClass ?? AUTO_MODE_STORAGE_CLASS));
+        // First start runs the Postgres and ClickHouse migrations, which takes several minutes.
+        const chart = this.addHelmChart(clusterInfo, { ...values, ...(this.props.values ?? {}) }, false, true, Duration.minutes(15));
+        return Promise.resolve(chart);
+    }
+}
