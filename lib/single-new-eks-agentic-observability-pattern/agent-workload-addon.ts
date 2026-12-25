@@ -21,6 +21,19 @@ export interface AgentWorkloadProps {
     readonly options: AgentObservabilityOptions;
     /** Base URL the agent exports OTLP to (Langfuse), when telemetry is enabled. */
     readonly langfuseBaseUrl?: string;
+    /**
+     * ADOT environment for `telemetryDestination: cloudwatch` (from `cloudWatchAgentEnv`). When set, the
+     * image is built with the ADOT requirements and the agent starts under `opentelemetry-instrument`.
+     */
+    readonly cloudWatchEnv?: Record<string, string>;
+}
+
+/** Container command for the agent; the CloudWatch path must start under the OpenTelemetry launcher. */
+export function agentCommand(props: AgentWorkloadProps): string[] | undefined {
+    if (!props.cloudWatchEnv) {
+        return undefined;
+    }
+    return ['opentelemetry-instrument', 'uvicorn', 'app:app', '--host', '0.0.0.0', '--port', String(AGENT_PORT), '--no-access-log'];
 }
 
 /** Model ID the agent requests from Bifrost (`provider/model`). */
@@ -116,7 +129,7 @@ export function networkPolicy(name: string, namespace: string, podName: string, 
 /** Agent environment. Credentials come from a Secret reference, never from literal values. */
 export function agentEnv(props: AgentWorkloadProps): Record<string, unknown>[] {
     const { options } = props;
-    const destination = props.langfuseBaseUrl ? options.telemetryDestination : 'none';
+    const destination = props.cloudWatchEnv ? 'cloudwatch' : props.langfuseBaseUrl ? options.telemetryDestination : 'none';
     const env: Record<string, unknown>[] = [
         { name: 'AGENT_NAME', value: AGENT_NAME },
         { name: 'MODEL_MODE', value: options.modelMode },
@@ -136,6 +149,16 @@ export function agentEnv(props: AgentWorkloadProps): Record<string, unknown>[] {
             { name: 'LANGFUSE_SECRET_KEY', valueFrom: { secretKeyRef: { name: AGENT_LANGFUSE_SECRET, key: 'LANGFUSE_SECRET_KEY' } } }
         );
     }
+    if (props.cloudWatchEnv) {
+        // Appended after POD_NAME so Kubernetes can expand $(POD_NAME) in OTEL_RESOURCE_ATTRIBUTES.
+        for (const [name, value] of Object.entries(props.cloudWatchEnv)) {
+            const existing = env.findIndex(item => item.name === name);
+            if (existing >= 0) {
+                env.splice(existing, 1);
+            }
+            env.push({ name, value });
+        }
+    }
     return env;
 }
 
@@ -150,6 +173,7 @@ export function agentManifests(props: AgentWorkloadProps, image: string): Record
         deployment(AGENT_NAME, props.options.agentReplicas, {
             name: 'agent',
             image,
+            ...(agentCommand(props) ? { command: agentCommand(props) } : {}),
             ports: [{ name: 'http', containerPort: AGENT_PORT }],
             env: agentEnv(props),
             resources: { requests: { cpu: '100m', memory: '256Mi' }, limits: { cpu: '500m', memory: '512Mi' } },
@@ -161,7 +185,7 @@ export function agentManifests(props: AgentWorkloadProps, image: string): Record
     ];
 }
 
-const OPTIONAL_PREREQUISITES = ['LangfuseCredentialsAddOn', 'BifrostAddOn'];
+const OPTIONAL_PREREQUISITES = ['LangfuseCredentialsAddOn', 'BifrostAddOn', 'CloudWatchDestinationAddOn'];
 
 /**
  * The sample agent layer: the agent image (built from `agent/` as a CDK Docker image asset),
@@ -178,7 +202,8 @@ export class AgentWorkloadAddOn implements blueprints.ClusterAddOn {
         const stack = Stack.of(cluster);
         const image = new ecrAssets.DockerImageAsset(stack, 'SampleAgentImage', {
             directory: AGENT_SOURCE_DIR,
-            platform: ecrAssets.Platform.LINUX_AMD64
+            platform: ecrAssets.Platform.LINUX_AMD64,
+            ...(this.props.cloudWatchEnv ? { buildArgs: { REQUIREMENTS: 'requirements-cloudwatch.txt' } } : {})
         });
         const manifests = agentManifests(this.props, image.imageUri);
         if (clusterInfo.getScheduledAddOn('LangfuseCredentialsAddOn') === undefined) {
