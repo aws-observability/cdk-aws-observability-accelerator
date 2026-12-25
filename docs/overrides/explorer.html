@@ -1,39 +1,45 @@
 {% extends "main.html" %}
-{% set first = patterns[0] %}
+{% set first = patterns | selectattr('id', 'equalto', 'single-new-eks-gpu-opensource-observability') | first %}
 
 {% block container %}
 <div id="pattern-explorer" class="explorer" data-md-component="content" data-base="{{ '.' | url }}">
-  <section class="explorer-hero" aria-labelledby="eks-observability-pattern-explorer">
+  <section class="explorer-hero" id="eks-observability-pattern-explorer" aria-labelledby="from-gpus-to-agent-traces">
     <div class="explorer-wrap hero-layout">
       <div class="hero-intro">
         <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> {{ config.site_name }}</p>
-        <h1 id="eks-observability-pattern-explorer" tabindex="-1">See inside<br><em>Amazon EKS.</em></h1>
-        <p class="hero-description">Describe your cluster to find an observability pattern. Preview its dashboard and bring the CDK walkthrough into your AI assistant.</p>
+        <h1 id="from-gpus-to-agent-traces" tabindex="-1">From GPUs to<br><em>agent traces.</em></h1>
+        <p class="hero-description">See what slowed a response or blocked a tool call. Start with <a href="{{ 'self-managed-ai/' | url }}">self-managed AI on EKS</a>, or explore planned <a href="{{ 'managed-ai/' | url }}">managed AI</a> and <a href="{{ 'aiops/' | url }}">AIOps</a> accelerators.</p>
         <form class="intent-form" id="intent-form" hidden>
-          <label for="pattern-intent">Describe your setup</label>
+          <label for="pattern-intent">What do you want to observe?</label>
           <div class="intent-box">
-            <textarea id="pattern-intent" rows="2" maxlength="1200" placeholder="I need a new Auto Mode cluster with AMP and Grafana…"></textarea>
-            <button class="find-button" type="submit">Find patterns <span aria-hidden="true">↗</span></button>
+            <textarea id="pattern-intent" rows="2" maxlength="1200" placeholder="Show me NVIDIA GPU utilization in Grafana…"></textarea>
+            <button class="find-button" type="submit">Find a match <span aria-hidden="true">↗</span></button>
           </div>
           <div class="example-intents" aria-label="Example requests">
-            <button type="button" data-request="A new EKS Auto Mode cluster with AMP and Grafana">Auto Mode + Grafana</button>
-            <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+            <button type="button" data-request="Monitor my Amazon Bedrock model invocations">Bedrock models</button>
+            <button type="button" data-request="Trace my agent on AgentCore">AgentCore traces</button>
+            <button type="button" data-request="Investigate an alarm with AWS Ops Agent">AIOps incidents</button>
           </div>
-          <p class="matching-note">Matched in your browser. <a href="#architecture">See how the telemetry flows ↓</a></p>
+          <p class="matching-note">Matched in your browser. <a href="#start">Browse accelerators ↓</a></p>
         </form>
         <div class="hero-assistants">
           <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
           {% with assistant_label="Assistant shortcuts" %}{% include "partials/assistant-links.html" %}{% endwith %}
         </div>
-        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} patterns ↓</a>
+        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} EKS patterns ↓</a>
       </div>
       <div class="preview-stage">
-        <figure class="dashboard-frame" id="dashboard-frame">
-          <figcaption class="frame-bar"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Dashboard preview</span><button type="button" id="expand-preview" hidden aria-label="Expand dashboard preview">⤢</button></figcaption>
+        <figure class="dashboard-frame" id="dashboard-frame" data-example="{{ first.id }}">
+          <figcaption class="frame-bar"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="frame-title">Dashboard preview</span><button type="button" id="expand-preview" hidden aria-label="Expand dashboard preview">⤢</button></figcaption>
           <div class="dashboard-image">
             <img id="preview-image" src="{{ first.preview.thumbnail | url }}" width="1080" height="610" alt="{{ first.preview.title }} example dashboard">
             <div class="preview-empty" id="preview-empty" hidden></div>
+            <div class="roadmap-preview" id="roadmap-preview" hidden>
+              <span class="roadmap-icon" aria-hidden="true">{% include ".icons/material/map-marker-path.svg" %}</span>
+              <strong id="roadmap-title"></strong><p id="roadmap-description"></p>
+              <a id="roadmap-guide">Explore the roadmap <span aria-hidden="true">→</span></a>
+            </div>
           </div>
           <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><div class="frame-actions"><a id="preview-map" href="{{ first.guide | url }}#architecture">Architecture</a> <a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div></div>
           <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
@@ -47,7 +53,7 @@
   {% include "partials/signals.html" %}
 
   <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
-    <div class="catalog-heading"><div><p class="eyebrow">Pattern catalog</p><h2 id="catalog-title" tabindex="-1">Explore the patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse all guides <span aria-hidden="true">↗</span></a></div>
+    <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
     <form id="catalog-filters" class="catalog-filters" hidden>
       {% for key, label, any in [('cluster','Cluster','All clusters'),('compute','Compute','All compute'),('destination','Telemetry','All destinations'),('accounts','Accounts','All accounts')] %}
       <div class="filter-field"><label for="filter-{{ key }}">{{ label }}</label><select id="filter-{{ key }}" name="{{ key }}"><option value="">{{ any }}</option>
@@ -56,7 +62,7 @@
       {% endfor %}
       <button type="reset" class="clear-button">Clear filters</button>
     </form>
-    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} patterns</p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
+    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} EKS patterns</p><p id="roadmap-result" hidden><a>Explore the roadmap →</a></p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
     <div class="pattern-grid" id="pattern-grid">
       {% for pattern in patterns %}
       <article class="pattern-card" data-id="{{ pattern.id }}">
@@ -71,7 +77,7 @@
   </section>
   <aside class="assistant-band" aria-labelledby="assistant-title">
     <div class="explorer-wrap assistant-layout">
-      <div><h2 id="assistant-title">Try an agentic walkthrough.</h2>
+      <div><h2 id="assistant-title">Explore a pattern with your assistant</h2>
         <p>Copy a prompt from a guide. Your assistant uses the local pattern advisor to find prerequisites, explain dashboard choices and plan verification.</p></div>
       {% with assistant_label="Assistant setup" %}{% include "partials/assistant-links.html" %}{% endwith %}
     </div>
