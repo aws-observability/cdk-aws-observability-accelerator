@@ -1,5 +1,6 @@
 """Connect the published SVG topologies to the guides, explorer and offline viewer."""
 
+import json
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -13,6 +14,12 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 def on_config(config):
+    docs = Path(config.docs_dir)
+    snapshot = json.loads((docs / "assets/architecture/stack-inventory.json").read_text())
+    guides = {p.stem for p in (docs / "patterns").glob("*/*.md")}
+    if set(snapshot["patterns"]) != guides:
+        raise PluginError("The deployment inventory must cover every pattern walkthrough")
+    config.extra["stack_inventory"] = snapshot
     diagrams = {}
     for path in (Path(config.docs_dir) / "images/architecture").glob("*.svg"):
         svg = ET.parse(path).getroot()
@@ -39,16 +46,33 @@ def on_config(config):
 
 
 def renderer(config, page):
-    template = Environment(
-        loader=FileSystemLoader(config.theme.dirs), autoescape=select_autoescape()
-    ).get_template("partials/architecture-map.html")
+    env = Environment(loader=FileSystemLoader(config.theme.dirs), autoescape=select_autoescape())
+    template = env.get_template("partials/architecture-map.html")
+    inventory = env.get_template("partials/deployment-inventory.html")
 
     def render(key):
         diagram = config.extra["architecture_diagrams"].get(key)
         if diagram is None:
             raise PluginError(f"No architecture for {key} on {page.file.src_uri}")
         url = get_relative_url(f"images/architecture/{key}.svg", page.url)
-        return template.render(**diagram, url=url, key=key)
+        html = template.render(**diagram, url=url, key=key)
+        if page.file.src_uri.startswith("patterns/") and key == Path(page.file.src_uri).stem:
+            data = config.extra["stack_inventory"]
+            groups = data["patterns"][key]
+            related_key = None
+            if key == "single-new-eks-cost-monitoring-ingress-observability":
+                related_key = "kubecost-telemetry"
+            elif any(chart.startswith("flux2 · ") for group in groups for chart in group["charts"]):
+                related_key = "grafana-dashboard-delivery"
+            html += inventory.render(
+                groups=groups,
+                version=data["blueprints"],
+                related=render(related_key) if related_key else None,
+                related_title=(
+                    config.extra["architecture_diagrams"][related_key]["title"] if related_key else None
+                ),
+            )
+        return html
 
     return render
 

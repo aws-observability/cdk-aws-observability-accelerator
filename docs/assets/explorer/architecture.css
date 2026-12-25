@@ -56,3 +56,37 @@
   .architecture-map .map-caption { padding: 12px; }
 }
 @media print { .architecture-map { break-inside: avoid; }.map-description,.map-expand,.topology-viewer { display: none; } }
+.md-typeset details.map-panel {
+  margin: .5rem 0; border: 1px solid var(--line); border-radius: .55rem; box-shadow: none;
+  background: var(--surface); color: var(--ink); overflow: hidden;
+}
+.md-typeset .map-panel > summary {
+  margin: 0; padding: .65rem 1.7rem .65rem .75rem; background: var(--tint); color: var(--link);
+  font: 650 .76rem/1.4 var(--md-text-font-family); cursor: pointer;
+}
+.map-panel > summary > span { display: inline-flex; align-items: center; gap: .45rem; }
+.map-panel > summary svg { width: 1rem; height: 1rem; fill: currentColor; }
+.md-typeset .map-panel > summary::before { display: none; }
+.md-typeset .map-panel > summary::after { inset-inline-end: .6rem; }
+.md-typeset .extra-view .architecture-map { border: 0; border-radius: 0; margin: 0; }
+.inventory-content { padding: .35rem .8rem .8rem; font-size: .76rem; }
+.inventory-content > p { max-width: 70ch; }
+.inventory-scope { display: block; margin-top: 1.1rem; padding-top: .65rem; border-top: 1px solid var(--line); font: 680 1rem/1.4 var(--display); }
+.inventory-heading { font-weight: 680; margin-bottom: .35rem; }
+.md-typeset .inventory-content .inventory-chips, .md-typeset .inventory-content .pipeline-list { list-style: none; padding: 0; margin: .3rem 0 .8rem; }
+.inventory-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.md-typeset .inventory-chips li { margin: 0; padding: .13rem .4rem; border: 1px solid var(--line); border-radius: .3rem; font: .62rem/1.5 var(--mono); }
+.md-typeset .pipeline-list li { margin: .35rem 0; padding: .4rem .6rem; border-inline-start: 2px solid var(--link); background: var(--paper); }
+.md-typeset .pipeline-stages { margin: .25rem 0; }
+.pipeline-stages div { display: grid; grid-template-columns: 4.15rem 1fr; align-items: baseline; }
+.md-typeset .pipeline-stages dt, .md-typeset .pipeline-stages dd { margin: 0; }
+.pipeline-stages dt { color: var(--muted); font-size: .66rem; }
+.pipeline-stages dd { font: .67rem/1.55 var(--mono); overflow-wrap: anywhere; }
+.md-typeset .pipeline-list .job-list li { border: 0; padding: 0; background: transparent; }
+.md-typeset .pipeline-list small { display: block; color: var(--muted); font: .67rem/1.55 var(--mono); opacity: 1; }
+.md-typeset .inventory-content details { margin: .4rem 0 0; border: 1px solid var(--line); border-radius: .35rem; box-shadow: none; }
+.md-typeset .inventory-content details > summary { padding-block: .35rem; color: var(--ink); background: var(--paper); }
+.inventory-content :is(li,dt,span,code) { overflow-wrap: anywhere; }
+.inventory-objects, .inventory-types { font: .65rem/1.55 var(--mono); }
+.inventory-types div { display: flex; justify-content: space-between; gap: .5rem; padding: .12rem 0; border-bottom: 1px solid var(--line); }
+.inventory-types dt, .inventory-types dd { margin: 0; }
