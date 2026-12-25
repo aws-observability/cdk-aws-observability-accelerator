@@ -9,7 +9,7 @@ The content on this site is maintained by the Solutions Architects from the
 AWS observability team with support from the AWS service teams and other
 volunteers from across the organization.
 
-Our goal is to make it easier to use AWS Native and Open Source Observability Services.
+We build patterns that help teams understand how self-managed AI, managed agents and application services behave using AWS and open-source observability services.
 
 The core team includes the following people.
 
