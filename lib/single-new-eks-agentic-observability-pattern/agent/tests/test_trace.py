@@ -56,3 +56,12 @@ def test_resource_identifies_the_service_and_environment(client, spans):
     resource = spans.get_finished_spans()[0].resource.attributes
     assert resource["service.name"] == "eks-sample-agent-test"
     assert resource["deployment.environment.name"] == "test"
+
+
+def test_model_usage_is_left_to_the_gateway_so_it_is_counted_once(client, spans):
+    _invoke(client)
+    for span in spans.get_finished_spans():
+        assert not [k for k in span.attributes if k.startswith("gen_ai.usage.")], span.name
+    chats = [s for s in spans.get_finished_spans() if s.name == "chat"]
+    assert all(s.attributes["gen_ai.request.model"] == "openai/fixture-model" for s in chats)
+    assert all(s.attributes["langfuse.observation.type"] == "span" for s in chats)
