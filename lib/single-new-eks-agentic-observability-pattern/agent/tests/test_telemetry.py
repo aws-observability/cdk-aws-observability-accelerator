@@ -31,3 +31,15 @@ def test_langfuse_exporter_is_built_for_the_langfuse_destination():
 def test_langfuse_without_keys_fails_fast():
     with pytest.raises(ValueError, match="LANGFUSE_SECRET_KEY"):
         telemetry.langfuse_otlp_settings({"LANGFUSE_BASE_URL": "http://x"})
+
+
+def test_unknown_destination_is_rejected_and_none_is_the_default():
+    with pytest.raises(ValueError, match="Unsupported TELEMETRY_DESTINATION"):
+        telemetry.build_exporter({"TELEMETRY_DESTINATION": "zipkin"})
+    assert isinstance(telemetry.build_exporter({}), telemetry._DiscardingExporter)
+
+
+def test_resource_defaults():
+    attributes = telemetry.build_resource({}).attributes
+    assert attributes["service.name"] == telemetry.DEFAULT_SERVICE_NAME
+    assert attributes["deployment.environment.name"] == telemetry.DEFAULT_ENVIRONMENT
