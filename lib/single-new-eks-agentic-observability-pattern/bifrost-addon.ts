@@ -32,3 +32,23 @@ const defaultProps = {
     repository: 'https://maximhq.github.io/bifrost/helm-charts',
     namespace: GATEWAY_NAMESPACE
 };
+
+/** The one provider Bifrost routes to: the fixture model or a single Bedrock model. */
+export function bifrostProviders(props: BifrostAddOnProps, region: string): Record<string, unknown> {
+    if (props.modelMode === 'fixture') {
+        return {
+            openai: {
+                // Not a credential: the fixture model ignores it, but the provider requires a key entry.
+                keys: [{ name: 'fixture', value: 'fixture-no-auth', weight: 1, models: [FIXTURE_MODEL_ID] }],
+                network_config: { base_url: props.fixtureBaseUrl, allow_private_network: true, max_retries: 0 }
+            }
+        };
+    }
+    return {
+        bedrock: {
+            // No static keys: the AWS SDK default chain resolves the Pod Identity credentials.
+            keys: [{ name: 'pod-identity', value: '', weight: 1, models: [props.bedrock.modelId], bedrock_key_config: { region } }],
+            network_config: { max_retries: 1, default_request_timeout_in_seconds: 60 }
+        }
+    };
+}
