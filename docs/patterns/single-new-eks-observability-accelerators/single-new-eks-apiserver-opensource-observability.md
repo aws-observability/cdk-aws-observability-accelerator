@@ -1,3 +1,9 @@
+---
+title: "Monitor the Kubernetes API server on a new cluster"
+description: "Enable the API server monitoring configuration and verify its Grafana dashboard."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - API Server Monitoring
 
 ## Objective

@@ -1,4 +1,5 @@
 ---
+assistant_task: "Ask which metrics backend and time range I am using. Help me choose the first query from this guide and explain how an empty result differs from an unhealthy target."
 title: Explore metrics
 description: Check which EKS targets are reporting, then narrow a CPU change to a cluster or node.
 ---

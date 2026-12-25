@@ -1,3 +1,9 @@
+---
+title: "Monitor the ADOT Collector on an existing cluster"
+description: "Check collector throughput, rejected data and export failures in Grafana."
+advisor_base: "existing-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - OTEL Collector Monitoring
 
 ## Objective

@@ -1,3 +1,9 @@
+---
+title: "Monitor NGINX on an existing cluster"
+description: "Scrape NGINX metrics and check that the dashboard receives traffic from your workload."
+advisor_base: "existing-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - NGINX Monitoring
 
 ## Architecture

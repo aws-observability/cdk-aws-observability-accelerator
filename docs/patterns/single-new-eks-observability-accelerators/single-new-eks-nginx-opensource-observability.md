@@ -1,3 +1,9 @@
+---
+title: "Monitor NGINX on a new cluster"
+description: "Deploy the NGINX example and verify its Prometheus metrics in Grafana."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - NGINX Monitoring
 
 ## Objective

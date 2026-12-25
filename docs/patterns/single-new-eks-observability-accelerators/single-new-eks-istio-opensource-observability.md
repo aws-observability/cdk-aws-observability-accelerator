@@ -1,3 +1,9 @@
+---
+title: "Monitor an Istio service mesh"
+description: "Follow Bookinfo traffic through Istio’s control plane, services and Envoy dashboards."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - Istio Monitoring
 
 ## Objective

@@ -1,4 +1,5 @@
 ---
+assistant_task: "Ask whether I have an existing cluster, which compute I use and where I want telemetry. Use recommend_patterns, then show the local setup commands and the prerequisites for the best match."
 title: Set up the accelerator
 description: Set up your checkout, install the CDK toolchain, and prepare an AWS environment for your first pattern.
 ---

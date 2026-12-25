@@ -1,3 +1,9 @@
+---
+title: "Monitor the ADOT Collector on a new cluster"
+description: "Inspect the collector’s own telemetry alongside the metrics it sends to AMP."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - OTEL Collector Monitoring
 
 ## Objective

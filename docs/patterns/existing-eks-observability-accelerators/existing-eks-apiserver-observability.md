@@ -1,3 +1,9 @@
+---
+title: "Monitor the Kubernetes API server on an existing cluster"
+description: "Enable API server metrics and inspect request traffic and latency in Grafana."
+advisor_base: "existing-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - API Server Monitoring
 
 ## Objective 

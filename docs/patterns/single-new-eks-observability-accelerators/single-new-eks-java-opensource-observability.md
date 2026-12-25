@@ -1,3 +1,9 @@
+---
+title: "Monitor a Java workload with JMX"
+description: "Export JVM metrics to AMP and inspect the Java workload dashboard in Grafana."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - Java Monitoring
 
 ## Objective

@@ -1,4 +1,5 @@
 ---
+assistant_task: "Ask for the workload, Region, time window and log group. Help me adapt the Logs Insights query in this guide and identify which field could connect a matching event to a trace."
 title: Explore logs
 description: Find a workload event in CloudWatch Logs Insights, then run the same query from Grafana.
 ---

@@ -1,3 +1,8 @@
+---
+title: "Contributors"
+description: "Meet the maintainers and find the community’s contributions on GitHub."
+---
+
 # Contributors
 
 The content on this site is maintained by the Solutions Architects from the

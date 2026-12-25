@@ -1,4 +1,5 @@
 ---
+assistant_task: "Ask for the service name, Region and sample time. Walk me through this guide’s receiver and X-Ray checks, then explain how I could correlate one sampled trace with its logs."
 title: Explore traces
 description: Follow an instrumented EKS request through AWS Distro for OpenTelemetry to its spans in AWS X-Ray.
 ---

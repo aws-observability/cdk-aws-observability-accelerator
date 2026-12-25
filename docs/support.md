@@ -1,3 +1,9 @@
+---
+title: "Support and feedback"
+description: "Report a problem, suggest a pattern or contribute a fix to the accelerator."
+assistant_task: "Help me prepare a reproducible issue. Ask for the accelerator version, pattern, failing step and expected result. Draft a short report using the details I provide."
+---
+
 # Support & Feedback
 
 AWS Observability Accelerator for CDK is maintained by AWS Solution Architects.

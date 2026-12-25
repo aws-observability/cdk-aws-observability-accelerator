@@ -1,3 +1,9 @@
+---
+title: "Collect container logs with ADOT"
+description: "Send EKS workload logs to CloudWatch Logs and look up events from a running container."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
 # Single Cluster Open Source Observability - Container Logs Collection
 
 ## Objective
