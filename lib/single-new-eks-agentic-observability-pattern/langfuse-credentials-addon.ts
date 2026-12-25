@@ -18,3 +18,24 @@ export interface LangfuseCredentialsAddOnProps {
     /** Secrets Manager secret with `publicKey` and `secretKey`. Created by the stack when self-hosted. */
     readonly secretName: string;
 }
+
+/** Name of the companion secret holding the self-hosted Langfuse admin password. */
+export function adminSecretName(secretName: string): string {
+    return `${secretName}-admin`;
+}
+
+/** ARN patterns (with the random suffix Secrets Manager appends) the External Secrets Operator may read. */
+export function langfuseSecretArns(props: LangfuseCredentialsAddOnProps, region: string, account: string): string[] {
+    const arn = (name: string) => `arn:${Aws.PARTITION}:secretsmanager:${region}:${account}:secret:${name}-??????`;
+    const names = props.mode === 'self-hosted' ? [props.secretName, adminSecretName(props.secretName)] : [props.secretName];
+    return names.map(arn);
+}
+
+/** Least-privilege policy for the External Secrets Operator: read only the Langfuse secrets. */
+export function externalSecretsPolicy(props: LangfuseCredentialsAddOnProps, region: string, account: string): iam.PolicyStatement {
+    return new iam.PolicyStatement({
+        sid: 'ReadLangfuseSecretsOnly',
+        actions: ['secretsmanager:GetSecretValue', 'secretsmanager:DescribeSecret'],
+        resources: langfuseSecretArns(props, region, account)
+    });
+}
