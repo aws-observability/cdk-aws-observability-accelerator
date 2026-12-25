@@ -160,3 +160,42 @@ export function agentManifests(props: AgentWorkloadProps, image: string): Record
         networkPolicy('bifrost-from-agents', GATEWAY_NAMESPACE, 'bifrost', AGENT_NAMESPACE, 8080)
     ];
 }
+
+const OPTIONAL_PREREQUISITES = ['LangfuseCredentialsAddOn', 'BifrostAddOn'];
+
+/**
+ * The sample agent layer: the agent image (built from `agent/` as a CDK Docker image asset),
+ * the agent and, in fixture mode, the fixture model. The telemetry destination is selected
+ * only through environment variables, so other patterns can reuse this add-on as is.
+ */
+export class AgentWorkloadAddOn implements blueprints.ClusterAddOn {
+    id?: string;
+
+    constructor(readonly props: AgentWorkloadProps) {}
+
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const cluster = clusterInfo.cluster;
+        const stack = Stack.of(cluster);
+        const image = new ecrAssets.DockerImageAsset(stack, 'SampleAgentImage', {
+            directory: AGENT_SOURCE_DIR,
+            platform: ecrAssets.Platform.LINUX_AMD64
+        });
+        const manifests = agentManifests(this.props, image.imageUri);
+        if (clusterInfo.getScheduledAddOn('LangfuseCredentialsAddOn') === undefined) {
+            // Without the credentials add-on nothing else creates the agent namespace.
+            manifests.unshift({ apiVersion: 'v1', kind: 'Namespace', metadata: { name: AGENT_NAMESPACE, labels: labels(AGENT_NAMESPACE) } });
+        }
+        if (this.props.options.modelMode === 'fixture') {
+            manifests.push(...fixtureManifests(image.imageUri));
+        }
+        const workload = new eks.KubernetesManifest(stack, 'SampleAgentWorkload', { cluster, manifest: manifests, overwrite: true });
+        workload.node.addDependency(image);
+        // Wait for the Secrets and the gateway when this pattern provides them; a pattern that
+        // swaps the destination can reuse the add-on without either.
+        const prerequisites = OPTIONAL_PREREQUISITES.map(name => clusterInfo.getScheduledAddOn(name)).filter(p => p !== undefined);
+        return Promise.all(prerequisites).then(constructs => {
+            constructs.forEach(construct => workload.node.addDependency(construct));
+            return workload;
+        });
+    }
+}
