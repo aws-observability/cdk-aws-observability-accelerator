@@ -37,3 +37,22 @@ export const TRAFFIC = 'omni-traffic';
 const PORT = 8080;
 const AGENT_OTLP_HTTP = 'http://cloudwatch-agent.amazon-cloudwatch.svc.cluster.local:4318';
 const OTEL_DIR = '/otel-auto-instrumentation-python';
+
+export interface OmniOnboardingOptions {
+    /** Namespace that holds the sample; also used as `service.namespace`. */
+    readonly namespace: string;
+    /** Value of `deployment.environment.name` on every signal the sample sends. */
+    readonly environmentName: string;
+    /** amazon-cloudwatch-observability add-on version, 8.0.0 or later (default DEFAULT_ADDON_VERSION). */
+    readonly cloudWatchAddOnVersion: string;
+    /** Deploy the sample workloads. Set false to remove them and keep the add-on settings. */
+    readonly sampleApp: boolean;
+    /** Account that hosts the Omni space. Must match the deployment account when set. */
+    readonly spaceAccount?: string;
+    /** Region that hosts the Omni space. Must match the deployment Region when set. */
+    readonly spaceRegion?: string;
+}
+
+function invalid(message: string): never {
+    throw new Error(`${OMNI_CONTEXT_KEY}: ${message}`);
+}
