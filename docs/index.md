@@ -1,7 +1,7 @@
 ---
 title: Explore accelerators
 template: explorer.html
-description: Explore self-managed and managed AI observability. Find deployable EKS patterns and follow the Bedrock, AgentCore and AIOps roadmaps.
+description: AWS Native and Open-source AWS CDK patterns for observability on Amazon EKS. Explore the Bedrock, AgentCore and AIOps roadmaps.
 hide:
   - navigation
   - toc

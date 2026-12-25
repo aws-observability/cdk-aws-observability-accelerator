@@ -8,7 +8,7 @@
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
-Where did the time go in an AI request? For a model you run on EKS, an investigation might start with GPU utilization or a serving queue. For a managed agent, it might start with a model invocation or a slow tool call. **AWS Observability Accelerators** brings those questions together in one collection of AWS CDK patterns, dashboards and investigation guides. [Open the interactive explorer][pattern-explorer].
+Where did the time go in an AI request? For a model you run on EKS, an investigation might start with GPU utilization or a serving queue. For a managed agent, it might start with a model invocation or a slow tool call. **AWS Observability Accelerators** brings those questions together in one collection of AWS Native and Open-source AWS CDK patterns, dashboards and investigation guides. [Open the interactive explorer][pattern-explorer].
 
 [![AWS Observability Accelerators landing page showing one request through metrics, logs and traces][explorer-preview]][pattern-explorer]
 
