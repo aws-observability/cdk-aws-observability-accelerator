@@ -104,3 +104,28 @@ export function agentObservabilityOptions(scope: Construct): AgentObservabilityO
     }
     return options;
 }
+
+const GEO_PREFIXES = ['us', 'us-gov', 'eu', 'apac', 'jp', 'au', 'ca', 'global'];
+
+/**
+ * IAM resources Bifrost needs to invoke exactly one model.
+ *
+ * A cross-Region inference profile (`us.anthropic...`) needs the profile ARN in the stack's
+ * Region and the underlying foundation model in every Region the profile can route to.
+ * A plain model ID needs only the foundation model in the stack's Region.
+ */
+export function bedrockResourceArns(modelId: string, partition: string, region: string, account: string): string[] {
+    const [prefix, ...rest] = modelId.split('.');
+    if (GEO_PREFIXES.includes(prefix) && rest.length > 1) {
+        const foundationModel = rest.join('.');
+        const arns = [
+            `arn:${partition}:bedrock:${region}:${account}:inference-profile/${modelId}`,
+            `arn:${partition}:bedrock:*::foundation-model/${foundationModel}`
+        ];
+        if (prefix === 'global') {
+            arns.push(`arn:${partition}:bedrock:::foundation-model/${foundationModel}`);
+        }
+        return arns;
+    }
+    return [`arn:${partition}:bedrock:${region}::foundation-model/${modelId}`];
+}
