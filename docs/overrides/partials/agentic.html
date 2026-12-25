@@ -37,3 +37,12 @@
           <span class="kind-agent">agent</span><span class="kind-llm">model turn</span><span class="kind-gateway">gateway</span><span class="kind-model">model</span><span class="kind-tool">tool</span>
         </p>
       </div>
+      <figure class="agentic-shot">
+        <a href="{{ 'patterns/images/agentic-observability/langfuse-trace-bedrock.png' | url }}" aria-label="Open the full-size Langfuse trace screenshot">
+          <img src="{{ 'assets/explorer/previews/langfuse-trace-bedrock.webp' | url }}" width="1080" height="675" loading="lazy"
+            alt="Langfuse trace of one agent request. The invoke_agent eks-sample-agent span contains two chat spans. Each one calls Bifrost at /v1/chat/completions, which calls the Claude Haiku 4.5 model on Amazon Bedrock. The lookup_eks_runbook tool span runs between them. Input and output show REDACTED.">
+        </a>
+        <figcaption><span>Langfuse · Bedrock mode</span> Prompt and response bodies are redacted by default.</figcaption>
+      </figure>
+    </div>
+
