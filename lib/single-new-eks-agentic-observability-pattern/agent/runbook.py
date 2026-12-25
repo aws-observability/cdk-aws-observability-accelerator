@@ -24,3 +24,12 @@ RUNBOOK: dict[str, str] = {
         "that block UDP and TCP port 53."
     ),
 }
+
+DEFAULT_TOPIC = "pod-crashloop"
+
+KEYWORDS: dict[str, tuple[str, ...]] = {
+    "pod-crashloop": ("crash", "restart", "backoff", "oom"),
+    "image-pull": ("image", "pull", "registry", "ecr"),
+    "pending-pod": ("pending", "schedul", "capacity", "nodepool"),
+    "dns": ("dns", "resolve", "coredns", "lookup"),
+}
