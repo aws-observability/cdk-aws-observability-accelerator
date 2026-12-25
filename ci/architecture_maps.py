@@ -1,5 +1,6 @@
 """Connect the published SVG topologies to the guides, explorer and offline viewer."""
 
+import html
 import json
 import re
 from pathlib import Path
@@ -9,6 +10,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from mkdocs.exceptions import PluginError
 from mkdocs.utils import get_relative_url
 
+ROUTE_MAP = re.compile(r'<pre class="mermaid"><code>(flowchart LR\n%% accelerator-map\n.*?)</code></pre>', re.DOTALL)
+ROUTE_NODE = re.compile(r'([A-Za-z0-9_]+)\["([^"]+)"\]')
+ROUTE_ICONS = {"eks": "eks", "cw": "cw", "amp": "amp", "amg": "amg", "xray": "xray", "fargate": "fargate"}
 FIGURE = re.compile(r'<p>\s*<img\b[^>]*\bsrc="[^"]*images/architecture/([a-z0-9-]+)\.svg"[^>]*>\s*</p>')
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -78,7 +82,46 @@ def renderer(config, page):
     return render
 
 
+def route_map(source, page):
+    """Render a Mermaid accelerator map as a static figure, so guides need no script or network."""
+    lines = html.unescape(source).splitlines()
+    meta = {key: line.split(":", 1)[1].strip() for line in lines for key in ("accTitle", "accDescr")
+            if line.strip().startswith(key + ":")}
+    routes, label = [], None
+    for line in (line.strip() for line in lines):
+        if line.startswith("subgraph "):
+            label = re.search(r'\["([^"]+)"\]', line)[1]
+        elif "-->" in line and label:
+            nodes = ROUTE_NODE.findall(line)
+            verbs = re.findall(r"-->\|([^|]+)\|", line)
+            if len(verbs) != len(nodes) - 1:
+                raise PluginError(f"Unreadable accelerator-map route on {page.file.src_uri}: {line}")
+            routes.append((label, nodes, verbs))
+    if "accTitle" not in meta or not routes:
+        raise PluginError(f"An accelerator-map needs accTitle and routes on {page.file.src_uri}")
+
+    def node(key, text):
+        icon = ROUTE_ICONS.get(key.split("_", 1)[0])
+        art = (f'<img src="{get_relative_url(f"assets/architecture/{icon}.png", page.url)}" alt="" '
+               'width="22" height="22">' if icon else '<span class="route-dot" aria-hidden="true"></span>')
+        return f'<li class="route-node">{art}<span>{html.escape(text)}</span></li>'
+
+    items = []
+    for name, nodes, verbs in routes:
+        steps = [node(*nodes[0])]
+        for verb, target in zip(verbs, nodes[1:]):
+            steps.append(f'<li class="route-edge"><span>{html.escape(verb)}</span></li>')
+            steps.append(node(*target))
+        items.append(f'<li class="route"><strong class="route-label">{html.escape(name)}</strong>'
+                     f'<ol class="route-steps">{"".join(steps)}</ol></li>')
+    return (f'<figure class="route-map"><figcaption><strong>{html.escape(meta["accTitle"])}</strong>'
+            f'<span>{html.escape(meta.get("accDescr", ""))}</span></figcaption>'
+            f'<ol class="route-list">{"".join(items)}</ol></figure>')
+
+
 def on_page_content(content, page, config, files):
+    if "%% accelerator-map" in content:
+        content = ROUTE_MAP.sub(lambda match: route_map(match[1], page), content)
     if "images/architecture/" in content:
         render = renderer(config, page)
         content = FIGURE.sub(lambda match: render(match[1]), content)
