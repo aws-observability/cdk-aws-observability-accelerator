@@ -1,8 +1,27 @@
 {% extends "base.html" %}
 
 {% block extrahead %}
+{% set share_title = config.site_name if not page or page.is_homepage else (page.meta.title or page.title) ~ ' · ' ~ config.site_name %}
+<meta property="og:site_name" content="{{ config.site_name | e }}">
+<meta property="og:title" content="{{ share_title | e }}">
+<meta property="og:description" content="{{ ((page.meta.description if page else none) or config.site_description) | e }}">
+<meta property="og:type" content="website">
+{% if page and page.is_homepage %}
+<meta property="og:image" content="{{ config.site_url }}images/accelerators-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AWS Observability Accelerators with an illustrated metric surface, log events and trace spans">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+{% if page and page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url | e }}">{% endif %}
 
 <script>
+  (() => {
+    const published = new URL({{ config.site_url | tojson }});
+    if (location.origin !== published.origin || !location.pathname.startsWith(published.pathname)) {
+      document.documentElement.dataset.sitePreview = "";
+      return;
+    }
     (function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})(
       'cwr',
       '1244d427-de32-4423-b7fe-3d6903e95178',
@@ -19,6 +38,31 @@
         enableXRay: false
       }
     );
-  </script>
+  })();
+</script>
 
-  {% endblock %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const searchQuery = document.querySelector('input[data-md-component="search-query"]');
+  if (searchQuery) {
+    // Material reads changes on keyup. Context-menu paste and dictation can emit input alone.
+    const updateSearch = () => searchQuery.dispatchEvent(new Event("keyup"));
+    searchQuery.addEventListener("input", event => {
+      if (!event.isComposing) updateSearch();
+    });
+    searchQuery.addEventListener("compositionend", updateSearch);
+  }
+  if (document.documentElement.hasAttribute("data-site-preview")) {
+    // Previews display the GitHub facts baked into the page without contacting GitHub.
+    for (const link of document.querySelectorAll('[data-md-component="source"]')) {
+      link.removeAttribute("data-md-component");
+    }
+  }
+</script>
+{{ super() }}
+{% if page and (page.file.src_uri == "index.md" or 'class="architecture-map"' in page.content) %}
+  {% include "partials/topology-viewer.html" %}
+{% endif %}
+{% endblock %}

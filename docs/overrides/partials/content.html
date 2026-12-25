@@ -1,0 +1,87 @@
+{% include "partials/tags.html" %}
+{% include "partials/actions.html" %}
+{% set src = page.file.src_uri %}
+{% set is_pattern = src.startswith('patterns/') %}
+{% set is_signal = signal_preview %}
+{% set base_pattern = guide_pattern or advisor_base %}
+{% set family = src.split('.')[0] if is_signal else
+  'grafana' if base_pattern and ('Grafana' in base_pattern.destination or 'AMP' in base_pattern.destination) else
+  'cloudwatch' if base_pattern and 'CloudWatch' in base_pattern.destination else
+  'assistant' if src == 'pattern-advisor.md' else 'guide' %}
+<header data-family="{{ family }}" class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
+  <div class="guide-intro">
+    <nav class="guide-path" aria-label="Breadcrumb">
+      <a href="{{ '.' | url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      {% if (is_pattern and src != 'patterns/index.md') or src == 'self-managed-ai.md' %}<a href="{{ 'patterns/' | url }}">Amazon EKS</a>
+      {% elif src == 'agentcore.md' %}<a href="{{ 'managed-ai/' | url }}">Managed AI</a>
+      {% elif is_signal %}<a href="{{ '.' | url }}#signals">Signal guides</a>
+      {% elif src == 'pattern-advisor.md' %}<span>AI assistants</span>
+      {% elif src == 'getting-started.md' %}<span>Getting started</span>
+      {% elif is_pattern or page.meta.delivery_status %}<a href="{{ '.' | url }}#start">Workload paths</a>
+      {% else %}<span>Project</span>{% endif %}
+    </nav>
+    {% if (guide_pattern or page.meta.title) and article_heading and page.toc.items %}
+      {% set anchor = page.toc.items[0].id %}
+      <h1 id="{{ anchor }}">{{ guide_pattern.title if guide_pattern else page.meta.title }}<a class="headerlink" href="#{{ anchor }}" title="Permanent link">¶</a></h1>
+    {% elif article_heading %}{{ article_heading }}{% else %}<h1>{{ page.title }}</h1>{% endif %}
+    {% if guide_pattern or page.meta.description %}<p class="guide-summary">{{ guide_pattern.description if guide_pattern else page.meta.description }}</p>{% endif %}
+    {% if page.meta.delivery_status %}<p class="delivery-status">{{ page.meta.delivery_status }}</p>{% endif %}
+    {% if guide_pattern %}
+      <dl class="guide-facts">
+        <div><dt>Cluster</dt><dd>{{ guide_pattern.cluster }}</dd></div>
+        <div><dt>Compute</dt><dd>{{ guide_pattern.compute }}</dd></div>
+        <div><dt>Telemetry</dt><dd>{{ guide_pattern.destination }}</dd></div>
+      </dl>
+    {% elif src == 'pattern-advisor.md' %}
+      <div class="guide-assistants">
+        <a class="assistant-guide-link" href="#install-the-pattern-advisor">Install the advisor <span aria-hidden="true">↓</span></a>
+        {% with assistant_label="Assistant instructions" %}{% include "partials/assistant-links.html" %}{% endwith %}
+      </div>
+    {% elif is_signal %}
+      <nav class="signal-switch" aria-label="Switch signal">
+        {% for file, path, label, icon in [('metrics.md','metrics/','Metrics','chart-line'),('logs.md','logs/','Logs','text-box-outline'),('tracing.md','tracing/','Traces','source-branch')] %}
+          <a href="{{ path | url }}" {% if src == file %}aria-current="page"{% endif %}><span aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    {% if src == 'getting-started.md' %}
+      <nav class="setup-jumps" aria-label="Set up your checkout">
+        <a href="#repo-setup">Clone and install <span aria-hidden="true">↓</span></a>
+        <a href="#workstation-setup-options">Workstation options <span aria-hidden="true">↓</span></a>
+        <a href="{{ 'pattern-advisor/' | url }}">Set up an AI assistant <span aria-hidden="true">→</span></a>
+      </nav>
+    {% endif %}
+  </div>
+  {% if signal_preview %}
+    <figure class="signal-figure">
+      <a href="{{ signal_preview.image | url }}"><img src="{{ signal_preview.thumbnail | url }}" alt="{{ signal_preview.caption }}"></a>
+      <figcaption>{{ signal_preview.caption }}</figcaption>
+    </figure>
+  {% endif %}
+</header>
+{% include "partials/page-outline.html" %}
+{% if cluster_counts %}
+  <nav class="cluster-paths" aria-label="Browse pattern and workload guides">
+    {% for kind, label, anchor, icon in [('Existing','Observe an existing cluster','existing-clusters','layers-triple-outline'), ('New','Create a new cluster','new-clusters','cube-outline')] %}
+      <a href="#{{ anchor }}"><span class="cluster-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span><span><strong>{{ label }}</strong><small>{{ cluster_counts[kind] }} CDK patterns</small></span><span aria-hidden="true">↓</span></a>
+    {% endfor %}
+    <a href="#workload-guides"><span class="cluster-icon" aria-hidden="true">{% include ".icons/material/chart-timeline-variant.svg" %}</span><span><strong>Extend a stack</strong><small>{{ config.extra.workload_guides | length }} workload guides</small></span><span aria-hidden="true">↓</span></a>
+  </nav>
+{% endif %}
+{% if guide_sections %}
+  <nav class="guide-steps" aria-label="Guide shortcuts">{% for label, anchor in guide_sections %}<a href="#{{ anchor }}">{{ label }} <span aria-hidden="true">↓</span></a>{% endfor %}</nav>
+{% endif %}
+{% if guide_pattern or advisor_base or page.meta.assistant_task %}{% include "partials/assistant-prompt.html" %}{% endif %}
+<div class="guide-body">{{ article_body if article_heading else page.content }}</div>
+{% include "partials/source-file.html" %}
+{% include "partials/feedback.html" %}
+{% include "partials/comments.html" %}
+{% if signal_preview or '<img' in page.content %}
+<dialog class="guide-viewer" id="guide-viewer" aria-labelledby="figure-title">
+  <div class="viewer-head"><strong id="figure-title"></strong><form method="dialog"><button type="submit" aria-label="Close figure">×</button></form></div>
+  <img id="figure-image" alt="">
+  <a id="figure-source">Open original image ↗</a>
+</dialog>
+<script type="module" src="{{ 'assets/explorer/figures.mjs' | url }}"></script>
+{% endif %}

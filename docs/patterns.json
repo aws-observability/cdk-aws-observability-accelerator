@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "patterns": [
+    {
+      "id": "single-new-eks-automode-opensource-observability",
+      "title": "Grafana on EKS Auto Mode",
+      "description": "Collect metrics in AMP and explore Kubernetes workloads in Grafana on an EKS-managed fleet.",
+      "cluster": "New",
+      "compute": "Auto Mode",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.",
+      "cost": "EKS compute, AMP ingestion and storage, and the Grafana workspace.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get grafanadashboards -A",
+      "preview": {
+        "image": "patterns/images/automode-nodes.png",
+        "title": "Grafana · Auto Mode nodes"
+      }
+    },
+    {
+      "id": "single-new-eks-awsnative-observability",
+      "title": "CloudWatch on EKS",
+      "description": "Use Container Insights, CloudWatch Logs and X-Ray with a new managed node group.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.",
+      "cost": "EKS control plane, EC2 nodes and CloudWatch telemetry.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get pods -n amazon-cloudwatch",
+      "preview": {
+        "image": "patterns/images/perf-mon.png",
+        "title": "CloudWatch · EKS performance"
+      }
+    },
+    {
+      "id": "existing-eks-awsnative-observability",
+      "title": "Add CloudWatch to EKS",
+      "description": "Add AWS-native logs, metrics and traces to a cluster you already operate.",
+      "cluster": "Existing",
+      "compute": "Existing nodes",
+      "destination": "CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster.",
+      "cost": "CloudWatch ingestion and storage, X-Ray traces and the existing cluster.",
+      "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.",
+      "verifyCommand": "kubectl get pods -n amazon-cloudwatch",
+      "preview": {
+        "image": "patterns/images/awsnative-container-insights-1.png",
+        "title": "CloudWatch · Kubernetes namespaces"
+      }
+    },
+    {
+      "id": "single-new-eks-automode-awsnative-observability",
+      "title": "CloudWatch on EKS Auto Mode",
+      "description": "Inspect workloads and control-plane logs on an Auto Mode cluster using CloudWatch.",
+      "cluster": "New",
+      "compute": "Auto Mode",
+      "destination": "CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.",
+      "cost": "Auto Mode compute and management, CloudWatch telemetry and X-Ray.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get pods -n amazon-cloudwatch",
+      "preview": {
+        "image": "patterns/images/automode-perfmonitoring.png",
+        "title": "CloudWatch · Auto Mode performance"
+      }
+    },
+    {
+      "id": "single-new-eks-opensource-observability",
+      "title": "Prometheus and Grafana on EKS",
+      "description": "Deploy Prometheus rules and Grafana dashboards for a new EC2-backed cluster.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.",
+      "cost": "EKS compute, AMP ingestion and storage, and the Grafana workspace.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get grafanadashboards -A",
+      "preview": {
+        "image": "patterns/images/grafana-cluster.png",
+        "title": "Grafana · Cluster resources"
+      }
+    },
+    {
+      "id": "existing-eks-opensource-observability",
+      "title": "Add Prometheus and Grafana to EKS",
+      "description": "Install ADOT, Prometheus rules and Grafana dashboards on an existing cluster.",
+      "cluster": "Existing",
+      "compute": "Existing nodes",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster. An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.",
+      "cost": "AMP ingestion and storage, Grafana, and existing cluster compute.",
+      "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.",
+      "verifyCommand": "kubectl get grafanadashboards -A",
+      "preview": {
+        "image": "patterns/images/grafana-namespace-workloads.png",
+        "title": "Grafana · Namespace workloads"
+      }
+    },
+    {
+      "id": "single-new-eks-mixed-observability",
+      "title": "CloudWatch with OpenTelemetry",
+      "description": "Send selected metrics, logs and traces to AWS destinations through an ADOT pipeline.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "ADOT + CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.",
+      "cost": "EKS control plane, EC2 nodes and CloudWatch telemetry. X-Ray tracing also incurs usage.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get opentelemetrycollectors -A",
+      "preview": {
+        "image": "patterns/images/mixed-graph.png",
+        "title": "CloudWatch · ADOT metrics"
+      }
+    },
+    {
+      "id": "existing-eks-mixed-observability",
+      "title": "Add CloudWatch with OpenTelemetry",
+      "description": "Add ADOT collection for CloudWatch metrics and X-Ray traces to your own cluster.",
+      "cluster": "Existing",
+      "compute": "Existing nodes",
+      "destination": "ADOT + CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster.",
+      "cost": "CloudWatch telemetry, X-Ray traces and the existing cluster.",
+      "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.",
+      "verifyCommand": "kubectl get opentelemetrycollectors -A",
+      "preview": {
+        "image": "patterns/images/mixed-graph.png",
+        "title": "CloudWatch · ADOT metrics"
+      }
+    },
+    {
+      "id": "single-new-eks-awsnative-fargate-observability",
+      "title": "CloudWatch on EKS Fargate",
+      "description": "Collect Fargate metrics in CloudWatch and application traces in X-Ray. Configure the Fargate log router for pod logs.",
+      "cluster": "New",
+      "compute": "Fargate",
+      "destination": "CloudWatch",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A bootstrapped account with available EKS Fargate capacity.",
+      "cost": "EKS control plane, Fargate pods and CloudWatch telemetry.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get pods -A",
+      "preview": {
+        "image": "patterns/images/holly-fargate-metrics.png",
+        "title": "CloudWatch · Fargate workload metrics"
+      }
+    },
+    {
+      "id": "single-new-eks-fargate-opensource-observability",
+      "title": "Grafana on EKS Fargate",
+      "description": "Collect metrics from Fargate workloads and explore them with Prometheus and Grafana.",
+      "cluster": "New",
+      "compute": "Fargate",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.",
+      "cost": "Fargate pods, AMP ingestion and storage, and Grafana.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get pods -A",
+      "preview": {
+        "image": "patterns/images/cluster-dashboard-fargate-oss.png",
+        "title": "Grafana · Fargate resources"
+      }
+    },
+    {
+      "id": "single-new-eks-gpu-opensource-observability",
+      "title": "NVIDIA GPU telemetry",
+      "description": "Inspect GPU utilization and Kubernetes workload metrics with DCGM and Grafana.",
+      "cluster": "New",
+      "compute": "NVIDIA GPU",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. EC2 accelerator quota and capacity are required.",
+      "cost": "GPU instance hours, AMP ingestion and Grafana.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get nodes \"-o=custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\\.com/gpu\"",
+      "preview": {
+        "image": "patterns/images/gpu/gpu_dcgm_1.png",
+        "title": "Grafana · NVIDIA GPU telemetry"
+      }
+    },
+    {
+      "id": "single-new-eks-inferentia-opensource-observability",
+      "title": "AWS Inferentia telemetry",
+      "description": "Use Neuron Monitor to inspect Inferentia device metrics in Prometheus and Grafana.",
+      "cluster": "New",
+      "compute": "Inferentia",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. Reserve sufficient Inf1 or Inf2 quota and capacity.",
+      "cost": "Accelerator instance hours, AMP ingestion and Grafana.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get ds neuron-monitor --namespace kube-system",
+      "preview": {
+        "image": "patterns/images/neuron/inferentia-inf1-grafana-1.png",
+        "title": "Grafana · Inferentia devices"
+      }
+    },
+    {
+      "id": "single-new-eks-graviton-opensource-observability",
+      "title": "Grafana on AWS Graviton",
+      "description": "Collect metrics and visualize workloads running on Arm-based Graviton nodes.",
+      "cluster": "New",
+      "compute": "Graviton",
+      "destination": "AMP + Grafana",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. Use Arm-compatible workload images.",
+      "cost": "Graviton instance hours, AMP ingestion and Grafana.",
+      "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
+      "verifyCommand": "kubectl get grafanadashboards -A",
+      "preview": {
+        "image": "patterns/images/grafana-cluster.png",
+        "title": "Grafana · Cluster resources"
+      }
+    },
+    {
+      "id": "single-new-eks-cost-monitoring",
+      "title": "Cost allocation with Kubecost",
+      "description": "Explore namespace and workload spend with Kubecost backed by AMP.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "Kubecost + AMP",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A Route 53 hosted zone for the secured Kubecost endpoint and the guide’s CDK context.",
+      "cost": "EKS compute, AMP, load balancer, DNS and associated telemetry.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get pods -A",
+      "preview": {
+        "image": "patterns/images/kubecost-dashboard.png",
+        "title": "Kubecost · Cost allocation"
+      },
+      "stack": "single-new-eks-cost-monitoring-observability-accelerator cognito-idp-stack"
+    },
+    {
+      "id": "multi-acc-new-eks-mixed-observability",
+      "title": "Cross-account EKS observability",
+      "description": "Compare AMP and CloudWatch telemetry across EKS clusters using a central Grafana workspace.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "AMP + CloudWatch",
+      "accounts": "Multiple",
+      "guide": "patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/",
+      "validation": "validating-grafana-dashboards",
+      "teardown": "clean-up",
+      "prerequisites": "Bootstrapped pipeline, monitoring and workload accounts, cross-account roles, Grafana and the pipeline configuration in SSM.",
+      "cost": "Multiple EKS clusters, the delivery pipeline, telemetry, Grafana and data transfer.",
+      "ownership": "Remove the pipeline stack and follow the guide’s per-account cleanup.",
+      "verifyCommand": "kubectl --context \"$COA_PROD1_KUBE_CONTEXT\" get pods -n geordie",
+      "stack": "multi-account-COA-pipeline",
+      "preview": {
+        "image": "patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-amp1.png",
+        "title": "Grafana · Cross-account workloads"
+      }
+    },
+    {
+      "id": "single-new-eks-cluster",
+      "title": "EKS cluster starter",
+      "description": "Create a base cluster for trying the existing-cluster observability patterns.",
+      "cluster": "New",
+      "compute": "EC2",
+      "destination": "Cluster only",
+      "accounts": "Single",
+      "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-cluster/",
+      "validation": "verify-the-resources",
+      "teardown": "teardown",
+      "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.",
+      "cost": "EKS control plane, EC2 nodes and networking.",
+      "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
+      "verifyCommand": "kubectl get nodes -o wide"
+    }
+  ]
+}

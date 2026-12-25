@@ -1,0 +1,13 @@
+{% extends "main.html" %}
+{% block content %}
+  <header class="guide-cover missing-page">
+    <p class="guide-path">HTTP 404</p>
+    <h1>Page not found</h1>
+    <p class="guide-summary">Browse accelerators for applications and agents, or find the guide for a deployed EKS pattern.</p>
+    <nav class="recovery-links" aria-label="Continue browsing">
+      <a href="{{ '.' | url }}"><span>{% include ".icons/material/magnify.svg" %}</span>Explore accelerators</a>
+      <a href="{{ 'patterns/' | url }}"><span>{% include ".icons/material/layers-triple-outline.svg" %}</span>Browse EKS guides</a>
+      <a href="{{ 'pattern-advisor/' | url }}"><span>{% include ".icons/material/chat-outline.svg" %}</span>Use the pattern advisor</a>
+    </nav>
+  </header>
+{% endblock %}

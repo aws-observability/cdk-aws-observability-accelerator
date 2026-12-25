@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { ampCollector } from '../common/amp-collector';
 import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
@@ -133,6 +134,6 @@ export default class SingleNewEksFargateOpenSourceObservabilityConstruct {
             .resourceProvider("blueprint-fargate-pod-role", nodeRole)
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('Grafana on EKS Fargate', collectorStackProps));
     }
 }

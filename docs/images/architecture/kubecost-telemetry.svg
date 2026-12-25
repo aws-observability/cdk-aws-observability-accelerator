@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 695" width="1080" height="695" role="img" aria-labelledby="title desc" data-summary="Chart Prometheus scrapes Kubecost over the internal Service. ADOT also writes cluster metrics to AMP, but its Kubecost job targets the ingress hostname on port 9003. The Ingress requests only ports 80 and 443 (#225). Fluent Bit and node-local ADOT filelog send logs separately.">
+  <title id="title">Kubecost collectors and log delivery</title>
+  <desc id="desc">Chart Prometheus scrapes Kubecost over the internal Service. ADOT also writes cluster metrics to AMP, but its Kubecost job targets the ingress hostname on port 9003. The Ingress requests only ports 80 and 443 (#225). Fluent Bit and node-local ADOT filelog send logs separately. Workload account contains Managed-node EKS cluster. Managed-node EKS cluster contains kubecost namespace. kubecost namespace contains Chart Service. kubecost namespace contains Prometheus server. Managed-node EKS cluster contains Node hosting the ADOT Deployment. Node hosting the ADOT Deployment contains ADOT scrape target. Node hosting the ADOT Deployment contains Container log files. Node hosting the ADOT Deployment contains ADOT Collector. Node hosting the ADOT Deployment contains Fluent Bit. Workload account contains Managed Prometheus. Workload account contains CloudWatch Logs. Workload account contains CloudWatch Logs. Chart Service → scraped samples → Prometheus server. Container log files → filelog reads → ADOT Collector. Container log files → tail pod logs → Fluent Bit. Prometheus server → remote write → Managed Prometheus. ADOT Collector → remote write → Managed Prometheus. ADOT Collector → export logs → CloudWatch Logs. Fluent Bit → log delivery → CloudWatch Logs.</desc>
+  <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
+@media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
+text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
+.scope-name{font-size:18px;font-weight:700}.scope-note{font-size:13px;fill:var(--muted)}
+.node-title{font-size:16px;font-weight:700}.node-detail{font-size:13px;fill:var(--muted)}
+.wire-label{font-size:13px;font-weight:600;fill:var(--wire)}
+</style>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--wire)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <symbol id="icon-eks" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-amp" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-cw" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAIAAAABc2X6AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAUKADAAQAAAABAAAAUAAAAAAx4ExPAAAMEElEQVR4Ae1aB3AU1xnW7l6vOoFAopheBAhhwBTbCBFEE30QY2EQiBgmtomDKU5wbMexITAGYkgYEwMmNAEyZTDEpto0E7pMNUVgmqlqd7pe9/KtVpwOXdHunQSRuJ0b6d2///vf+9/f/3fEg9gPop6nh3yemGV4jTBc2yUekXBEwrXsBCIqXcsE6sNORMI+R1LLABEJ1zKB+rATkbDPkdQygKA6+CFElKhPK3GfVoL2cYIWdQmZMIoi6UcG122t/fgt2w95jp/uVse6XGgSVVsPkzEy+R+SZeO6EipJkOUdFx+Ylx6xbD0f5XYHQauOV1XJsHR0J9VnQwmFGBt1nL9v/fZnR+5dZ16+22iLckdR8SqqVay4T0vJkPZkrAI49hO39dO/cV4rqA7GAtGsIoYJQjV/qGxCNyxj23fVMHef8+eHAZcUCSTpScr3U8n6SrfZrntzk233lUDIVQ6nZsqTwyVKEOpFI2SZL7mtDv3MHYZPdtMFxmA0XbTzwgPLhlyygUqY1FA6PNF1Xw9IsClV964KGIbRyqf0inLRut9utH5zgePe3Dan7btLbodLnNxCktoG6u26o+U4Nxy0cOOwsEtjKCd2oP9wp23vVb5bMS0+ZPryaJSAjP73GOoFDd/pIeCHxzBMd94QhBzzyuP4hLA8phg+3W0/coOMlipnp3lTIOvICZnIG1Il47DisGRoe2Gnhgiwhjl7Q9+Nk9ZN/jr25HTJoATRK81cd3TKP6eKerck68qjaLfzRhHMxPSPQzCB0JfwmhmWDUO80EP4ZMeJ2140eQ/dFgepEIt6NAWf8t/3EiY2ICRC10MDISCp+krRy82kIxIdub/SDw28SftMCF2lqQYqCAR7tWw660OWN8C07ChIIVYTYoFl89mCFxcUJM1/1GJO0cAvEdKp5nU0OVlUszq86fpMCJ1hHHwUQdiP3nTrrT5keQPoIpN5+VEkXsZ535dM2eJ6oGdIuGgkoUWDltkOXCM1UvWCYbzp+kwInWFhp0agZj8eljJ778fwt335CfOMiw56A5mxw6Wfsd1tsouSWwg7Nqj4luf30Bkm6zHpIX1Px3PFYOh0sdnva9ddnWXrObySjEz0i8AdGDrDbHlAV4U+c9ku6xeFnRtzQQ6CExLDFImAJGhbH3QJOVMqPIXHfuoOVhF1bxLz7WT5W68gSoe2KO84LBnZUflRf6pRNNaDX3VeeRTawnxnuW4V2/ZcEae2FnVrgo/i/VTzV8eNCw+g/OBFik+1JCDVC4ZLx3bBAg5k/+tPW7ddoLX+rY7XJrgjE3IRcm/pmM7i/m2jSML5S6Fu4kZeh86DYfUX6ah4IVX9rP9Ycs5UR+3O+AUnzUVowg7xqsUj4bQRz4pHrHRezed4alwZlo7rqv58BLgtHrmyKhs0Qkrcq7kYSeWrzakGakIqxL7RMHD9qrPtz7PtusKYboCuCLKx6JUZ4n5tXDeKCpOXuO2cck9ODIN07KnpqNeREiAN4niWlaARhGREIiotqmmMB5MusSKdhN56II6z9wyz99h/vOGBeA+wsToHpqBtZvzsB+PfD3i/CjTmxLA0PUm9dDRSvKJ+/wp03oEW8AtH2hT9VYaoVwu8deYVWLedh0NyXi9ECwEQNImE7eLEA9tKRiUh2QTEkvMTWgt+ZYj0O2ZzFtLs/KT5XPbGyUuL+7bGqlaE/gDahbfcHwhEs3E8BEvnG1FmWTadQVWEkhhwKBHSSeSV0GT7yduQm2xST8XMPtKMzoJWsdrX1/n6SPvhX5CWIGqIur2ALkKl2+DEsCCRSegC6VWla3gjQLaaDZngFo5Am7UekkFhoJjaWzwwAa88mODZuv2iaclh0xc/wpg168ah0xC9akzx6NXIND1ozMDtth24LsvsKugQz4VhTokH22R0PSxN6J9YjfeX6BUZKHpgmXCt9CMjpBd7ZCrCDLiF74G40AxAiwuaLH/zZRTJ0tdedF5+VDR4OYAoV1RPNgnY5en7JRhQcUouu+EkYVLBeBG3mTGwcB7JsA4oANDi047PhrmycQ46bF5zCpJEauEhjngjn54iSWunXjKKaqg2fn5QNz47ZufvZFndzOtOVWiJshk4ES3zTA8y4CRhOE+QCLfnRJHKD/qBDiwTmqyYlsJEdYOtOGOt/r3t3twCBw5Sl7Wh5N1tOA7FrFRksoAwXSSSUH40oAI/hJpp+rv1lgpwv185Mey6x+iMoFl5/PBLKzhQ1LMplBmMmdfnUo018hkp8FW6yTn2Q9cDTUQrV/+XXXirmjsEIdq0+CASAbTyySe1V9CcaQygQxKIjjecE8OOk4z3E3Zv4j2T7xgtK0yx7rgIocmnvEqIBJYtZ237rwWnY15xDO4N3lv6ehdaa7EdvI6ug2QgQ6rsIQg2vDmO3XoMCvafE8PYGWig1R78xijYOjivnk2BwLRyCQKpFcbm5ceCT2HfmlYwaJLB7fDXtpe5o4Cy4C/7AA4jR2RyBL7reIzL/OfEsOPMPdv3eYRSLH/7Ve/JvMZsCuG8VUTGyjGGuGCWXCjYIVWcV2mvgzV1sjQbARC+XfnXgRiY/nmYY47AiWFQNC7cD4qKab3hP/CV9yMgcbEIo6ULTWhEYjr9gPELXB6UB267C8qFRBItYUxhKWAgSmkFVwp5wNq5kAIOp7AEPBiS4eNdyk/TkGOiP275+gzHBcrQUAM5XLBbNCXZ8MajyS6kCCEJy0dqyVYXtMHGkkVOWiIX2ffn4UQ47oerhEEOdyKIltgxYmP0yjFIfXDkHJcBGttVhvthOpK0m0RtVHqxWikFQetYmH3ZrDgmtWajBjvRkn0aOUmlRDwIXCXMTjB8ssd5tQCXwFDsMt120h5aFayIzbtR6+W3nQsc180iqB+OCTk58mS03eFsWXdYTsHfCOkKwMgf8VfYuRH+4pcE/hA5wXhImKWHwqWwxyI4CWR8THEjIMs/QirK64MfPjAfQEof6x7GwbLBibUI5JVQcvZtoL/ojcon98RbK2oMTE8r9dX7GFKhPZzKw2CkqcdHRjyJRXh9L033UdDE5s6AJRf2WAz9rHvoHegqJFwyZWsF1fAQgslotmShg4XiUZuZjYuOmG1vQJ8LuixkCqyQnsfbDWkyM8lFl32g294fMOn5lBJnestbzkGkTIKJy+RJOeitS9M7adaMZe7NfB5UUTE7JoFbTCyZtg1mrPyYiUCoMXxweQDCukzjsU4pqvP8fWT/uCvD3TcySiRwqPKFifGyrO64qUKeTAgFVJwK5i2f2ls9fxiaPrB87Zi1rrslyg/7S4YnggzVRCNoH2/bdZk5aP5P2CrNc8my3pjdheoHeSWSauXsQaxlVqTkpM0bco1z9tI6i2xid3hKxB7j3H3yd3vjMhluTzcuG68qzqrs+1OVMDYDIRNKCfrp0pEdUQnglgy9XvzeBwkJ08GxOlEDOM/dt6w7rX9vhxUpLR2FGljxp76w85K3NiMIITkVD2grTKgvHpCAMd+rvKctYUYABKGYnqL4428wQGWL62WmhPDRT1g7unyKWX3Zpj864cVpy9hrcWSmmpwJgoT6cH7ajDWIF5XJtfz9s2C4dHVISTV3MFQa39CpQq7uul6Ipgq6lmScSoAmXkpLtn2JPjsZrybVEvyKT5eZzRbnyDQ1a8eiBwIJayest//3ZjlPQUfPjGHsClEaxinNfInJpfw9yGfNq06gMSxoXQ8ihWNDw1372mo2tYIKqJemIy2BLZS8vYUpPDk8z5Jhz/YQgdCOR7JZVldozc7L+cwPmW6XN31QAzJq3KYeuAXPZVcNJKGaM1g2qQcsonjUKtzOe2gGGvxfMBxocxXgcM7R68bB4cE568avh4azCKgQUbc6Tt8pSlteYYrv17ATD1+S1QYBn9r0Vdadl8C5ZnOWJ5ihK4I1BQlxXFauSQyDH3hp/N7PvPokijb8lk3+TjLKL9kbPfCqQhswEPM1SaW9eUDTE1fE3hDdxA3W7y55Q/yOn3bi4XcTIQBhwI4zd5nbGaUEcRiNXibZ5PDUVAlzYM0/Sg2zYf9M8IFGGOZzWjURNyLhmig1PnuOSJjPadVE3IiEa6LU+Ow5ImE+p1UTcSMSrolS47Pn507C/wO23CTJMH3BaQAAAABJRU5ErkJggg==" />
+    </symbol>
+  </defs>
+  <rect x="0" y="0" width="1080" height="695" rx="14" fill="var(--paper)" />
+  <g>
+    <g data-zone="account" data-parent="" data-title="Workload account">
+      <rect x="16" y="18" width="1048" height="653" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="31" y="32" width="5" height="15" rx="2" fill="var(--account)" />
+      <text x="44" y="47" class="scope-name">Workload account</text>
+      <text x="1049" y="46" class="scope-note" text-anchor="end">AWS Region</text>
+    </g>
+    <g data-zone="eks" data-parent="account" data-title="Managed-node EKS cluster">
+      <rect x="37" y="74" width="1006" height="385" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
+      <use href="#icon-eks" x="50" y="85" width="25" height="25" />
+      <text x="84" y="103" class="scope-name">Managed-node EKS cluster</text>
+    </g>
+    <g data-zone="cost" data-parent="eks" data-title="kubecost namespace">
+      <rect x="58" y="131" width="269" height="291" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="73" y="145" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="86" y="160" class="scope-name">kubecost namespace</text>
+    </g>
+    <g data-zone="node" data-parent="eks" data-title="Node hosting the ADOT Deployment">
+      <rect x="345" y="131" width="678" height="291" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="360" y="145" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="373" y="160" class="scope-name">Node hosting the ADOT Deployment</text>
+    </g>
+  </g>
+  <g fill="none">
+    <polyline points="191.5,253 191.5,324" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="svc" data-to="prom" data-label="Chart Service → scraped samples → Prometheus server" />
+    <g data-gap="No listener on 9003">
+      <style>:root{--gap:#95431a}@media(prefers-color-scheme:dark){:root{--gap:#ffad83}}</style>
+      <path d="M496.0 323V295.5 M496.0 281.5V254 M492.0 284.5l8 8 M492.0 292.5l8 -8" stroke="var(--gap)" stroke-width="2.5" stroke-dasharray="3 2" />
+    </g>
+    <polyline points="752,253 752,284 565.16,284 565.16,323" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="files" data-to="collector" data-label="Container log files → filelog reads → ADOT Collector" />
+    <polyline points="926,253 926,286 855.5,286 855.5,323" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="files" data-to="fluent" data-label="Container log files → tail pod logs → Fluent Bit" />
+    <polyline points="191.5,391 191.5,489 169,489 169,552" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="prom" data-to="amp" data-label="Prometheus server → remote write → Managed Prometheus" />
+    <polyline points="421.52,392 421.52,482 307,482 307,552" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="collector" data-to="amp" data-label="ADOT Collector → remote write → Managed Prometheus" />
+    <polyline points="575.8,392 575.8,508 558,508 558,552" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="collector" data-to="adotlogs" data-label="ADOT Collector → export logs → CloudWatch Logs" />
+    <polyline points="855.5,392 855.5,508 864.5,508 864.5,552" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="fluent" data-to="fblogs" data-label="Fluent Bit → log delivery → CloudWatch Logs" />
+  </g>
+  <g>
+    <g data-node="svc" data-parent="cost" data-title="Chart Service">
+      <title>Chart Service · Cost metrics on port 9003</title>
+      <rect x="76" y="188" width="231" height="65" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="87" y="204.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="90" y="207.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="128" y="210.5" class="node-title">Chart Service</text>
+      <text x="128" y="228.5" class="node-detail">Cost metrics on port</text>
+      <text x="128" y="243.5" class="node-detail">9003</text>
+    </g>
+    <g data-node="prom" data-parent="cost" data-title="Prometheus server">
+      <title>Prometheus server · Signed remote write</title>
+      <rect x="76" y="324" width="231" height="67" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="87" y="341.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="90" y="344.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="128" y="355.0" class="node-title">Prometheus server</text>
+      <text x="128" y="373.0" class="node-detail">Signed remote write</text>
+    </g>
+    <g data-node="target" data-parent="node" data-title="ADOT scrape target">
+      <title>ADOT scrape target · Ingress hostname · HTTP 9003</title>
+      <rect x="363" y="185" width="266" height="69" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="374" y="203.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="377" y="206.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="415" y="209.5" class="node-title">ADOT scrape target</text>
+      <text x="415" y="227.5" class="node-detail">Ingress hostname · HTTP</text>
+      <text x="415" y="242.5" class="node-detail">9003</text>
+    </g>
+    <g data-node="files" data-parent="node" data-title="Container log files">
+      <title>Container log files · Local /var/log</title>
+      <rect x="692" y="188" width="300" height="65" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="703" y="204.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="706" y="207.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="744" y="218.0" class="node-title">Container log files</text>
+      <text x="744" y="236.0" class="node-detail">Local / var/ log</text>
+    </g>
+    <g data-node="collector" data-parent="node" data-title="ADOT Collector">
+      <title>ADOT Collector · Prometheus and filelog receivers</title>
+      <rect x="363" y="323" width="266" height="69" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="374" y="341.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="377" y="344.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="415" y="347.5" class="node-title">ADOT Collector</text>
+      <text x="415" y="365.5" class="node-detail">Prometheus and filelog</text>
+      <text x="415" y="380.5" class="node-detail">receivers</text>
+    </g>
+    <g data-node="fluent" data-parent="node" data-title="Fluent Bit">
+      <title>Fluent Bit · DaemonSet on eligible nodes</title>
+      <rect x="720" y="323" width="271" height="69" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="731" y="341.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="734" y="344.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="772" y="355.0" class="node-title">Fluent Bit</text>
+      <text x="772" y="373.0" class="node-detail">DaemonSet on eligible nodes</text>
+    </g>
+    <g data-node="amp" data-parent="account" data-title="Managed Prometheus">
+      <title>Managed Prometheus · AMP workspace</title>
+      <rect x="100" y="552" width="276" height="70" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-amp" x="111" y="571.0" width="32" height="32" />
+      <text x="152" y="584.5" class="node-title">Managed Prometheus</text>
+      <text x="152" y="602.5" class="node-detail">AMP workspace</text>
+    </g>
+    <g data-node="adotlogs" data-parent="account" data-title="CloudWatch Logs">
+      <title>CloudWatch Logs · ADOT log group</title>
+      <rect x="426" y="552" width="264" height="70" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cw" x="437" y="571.0" width="32" height="32" />
+      <text x="478" y="584.5" class="node-title">CloudWatch Logs</text>
+      <text x="478" y="602.5" class="node-detail">ADOT log group</text>
+    </g>
+    <g data-node="fblogs" data-parent="account" data-title="CloudWatch Logs">
+      <title>CloudWatch Logs · Fluent Bit log groups</title>
+      <rect x="731" y="552" width="267" height="70" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cw" x="742" y="571.0" width="32" height="32" />
+      <text x="783" y="584.5" class="node-title">CloudWatch Logs</text>
+      <text x="783" y="602.5" class="node-detail">Fluent Bit log groups</text>
+    </g>
+  </g>
+  <g>
+    <text x="246" y="293" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">scraped samples</text>
+    <text x="484.0" y="292.5" class="wire-label" text-anchor="end" stroke="var(--paper)" stroke-width="4" paint-order="stroke">No listener on 9003</text>
+    <text x="653" y="279" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">filelog reads</text>
+    <text x="916" y="284" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">tail pod logs</text>
+    <text x="197" y="493" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">remote write</text>
+    <text x="373" y="476" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">remote write</text>
+    <text x="605" y="509" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">export logs</text>
+    <text x="909" y="505" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">log delivery</text>
+  </g>
+</svg>

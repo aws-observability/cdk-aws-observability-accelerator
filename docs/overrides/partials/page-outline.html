@@ -1,0 +1,16 @@
+{% set items = page.toc.items %}
+{% set sections = items[0].children if items and items[0].level == 1 else items %}
+{% if sections | length > 1 %}
+<details class="page-outline">
+  <summary>{% include ".icons/material/format-list-bulleted.svg" %} On this page</summary>
+  <nav aria-label="Article sections">
+    <ul>{% for item in sections %}
+      <li><a href="#{{ item.id }}">{{ item.title | striptags }}</a>
+        {% if item.children %}<ul>{% for sub in item.children %}
+          <li><a href="#{{ sub.id }}">{{ sub.title | striptags }}</a></li>
+        {% endfor %}</ul>{% endif %}
+      </li>
+    {% endfor %}</ul>
+  </nav>
+</details>
+{% endif %}

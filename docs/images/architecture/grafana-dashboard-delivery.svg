@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 773" width="1080" height="773" role="img" aria-labelledby="title desc" data-summary="Flux reads the dashboard repository. External Secrets reads the SSM parameter. The Grafana Operator uses the resulting Secret to configure the external workspace and its AMP, CloudWatch and X-Ray data sources.">
+  <title id="title">How dashboards reach Grafana</title>
+  <desc id="desc">Flux reads the dashboard repository. External Secrets reads the SSM parameter. The Grafana Operator uses the resulting Secret to configure the external workspace and its AMP, CloudWatch and X-Ray data sources. Dashboard source contains Git repository. Workload account contains Parameter Store. Workload account contains EKS cluster. EKS cluster contains Flux controllers. EKS cluster contains Grafana resources. EKS cluster contains External Secrets Operator. EKS cluster contains Kubernetes Secret. EKS cluster contains Grafana Operator. Supplied workspace contains Amazon Managed Grafana. Flux controllers → fetch manifests → Git repository. Flux controllers → applies CRs → Grafana resources. Grafana Operator → watches → Grafana resources. External Secrets Operator → reads parameter → Parameter Store. External Secrets Operator → writes Secret → Kubernetes Secret. Grafana Operator → reads → Kubernetes Secret. Grafana Operator → configure dashboards and data sources → Amazon Managed Grafana.</desc>
+  <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
+@media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
+text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
+.scope-name{font-size:18px;font-weight:700}.scope-note{font-size:13px;fill:var(--muted)}
+.node-title{font-size:16px;font-weight:700}.node-detail{font-size:13px;fill:var(--muted)}
+.wire-label{font-size:13px;font-weight:600;fill:var(--wire)}
+</style>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--wire)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <symbol id="icon-ssm" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-eks" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-amg" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+  </defs>
+  <rect x="0" y="0" width="1080" height="773" rx="14" fill="var(--paper)" />
+  <g>
+    <g data-zone="remote" data-parent="" data-title="Dashboard source">
+      <rect x="20" y="18" width="480" height="125" rx="12" fill="var(--external)" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="8 5" />
+      <rect x="35" y="32" width="5" height="15" rx="2" fill="var(--green)" />
+      <text x="48" y="47" class="scope-name">Dashboard source</text>
+    </g>
+    <g data-zone="account" data-parent="" data-title="Workload account">
+      <rect x="20" y="175" width="1040" height="425" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="35" y="189" width="5" height="15" rx="2" fill="var(--account)" />
+      <text x="48" y="204" class="scope-name">Workload account</text>
+    </g>
+    <g data-zone="cluster" data-parent="account" data-title="EKS cluster">
+      <rect x="40" y="301" width="1000" height="280" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
+      <use href="#icon-eks" x="53" y="312" width="25" height="25" />
+      <text x="87" y="330" class="scope-name">EKS cluster</text>
+    </g>
+    <g data-zone="external" data-parent="" data-title="Supplied workspace">
+      <rect x="234" y="614" width="612" height="110" rx="12" fill="var(--external)" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="8 5" />
+      <rect x="249" y="628" width="5" height="15" rx="2" fill="var(--green)" />
+      <text x="262" y="643" class="scope-name">Supplied workspace</text>
+    </g>
+  </g>
+  <g fill="none">
+    <polyline points="196.5,359 196.5,163 260,163 260,121" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="flux" data-to="git" data-label="Flux controllers → fetch manifests → Git repository" stroke-dasharray="5 4" />
+    <polyline points="196.5,429 196.5,474" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="flux" data-to="resources" data-label="Flux controllers → applies CRs → Grafana resources" stroke-dasharray="5 4" />
+    <polyline points="383,510 331,510" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="operator" data-to="resources" data-label="Grafana Operator → watches → Grafana resources" stroke-dasharray="5 4" />
+    <polyline points="856.5,359 856.5,284 802.5,284 802.5,266" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="eso" data-to="ssm" data-label="External Secrets Operator → reads parameter → Parameter Store" stroke-dasharray="5 4" />
+    <polyline points="856.5,429 856.5,474" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="eso" data-to="secret" data-label="External Secrets Operator → writes Secret → Kubernetes Secret" stroke-dasharray="5 4" />
+    <polyline points="640,510 701,510" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="operator" data-to="secret" data-label="Grafana Operator → reads → Kubernetes Secret" stroke-dasharray="5 4" />
+    <polyline points="511.5,546 511.5,602 540,602 540,663" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="operator" data-to="amg" data-label="Grafana Operator → configure dashboards and data sources → Amazon Managed Grafana" stroke-dasharray="5 4" />
+  </g>
+  <g>
+    <g data-node="git" data-parent="remote" data-title="Git repository">
+      <title>Git repository · Dashboard manifests</title>
+      <rect x="45" y="66" width="430" height="55" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="56" y="77.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="59" y="80.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="97" y="91.0" class="node-title">Git repository</text>
+      <text x="97" y="109.0" class="node-detail">Dashboard manifests</text>
+    </g>
+    <g data-node="ssm" data-parent="account" data-title="Parameter Store">
+      <title>Parameter Store · Supplied Grafana credential</title>
+      <rect x="593" y="204" width="419" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-ssm" x="604" y="219.0" width="32" height="32" />
+      <text x="645" y="232.5" class="node-title">Parameter Store</text>
+      <text x="645" y="250.5" class="node-detail">Supplied Grafana credential</text>
+    </g>
+    <g data-node="flux" data-parent="cluster" data-title="Flux controllers">
+      <title>Flux controllers · GitRepository and Kustomization</title>
+      <rect x="62" y="359" width="269" height="70" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="73" y="378.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="76" y="381.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M6 4v14m0-8h9a3 3 0 0 0 3-3V5 M4 3h4v3H4z M4 18h4v3H4z M16 2h4v3h-4z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="114" y="384.0" class="node-title">Flux controllers</text>
+      <text x="114" y="402.0" class="node-detail">GitRepository and</text>
+      <text x="114" y="417.0" class="node-detail">Kustomization</text>
+    </g>
+    <g data-node="resources" data-parent="cluster" data-title="Grafana resources">
+      <title>Grafana resources · Instance, dashboards and data sources</title>
+      <rect x="62" y="474" width="269" height="72" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="73" y="494.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="76" y="497.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="114" y="500.0" class="node-title">Grafana resources</text>
+      <text x="114" y="518.0" class="node-detail">Instance, dashboards and</text>
+      <text x="114" y="533.0" class="node-detail">data sources</text>
+    </g>
+    <g data-node="eso" data-parent="cluster" data-title="External Secrets Operator">
+      <title>External Secrets Operator · ExternalSecret and ClusterSecretStore</title>
+      <rect x="701" y="359" width="311" height="70" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="712" y="378.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="715" y="381.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M6 4v14m0-8h9a3 3 0 0 0 3-3V5 M4 3h4v3H4z M4 18h4v3H4z M16 2h4v3h-4z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="753" y="384.0" class="node-title">External Secrets Operator</text>
+      <text x="753" y="402.0" class="node-detail">ExternalSecret and</text>
+      <text x="753" y="417.0" class="node-detail">ClusterSecretStore</text>
+    </g>
+    <g data-node="secret" data-parent="cluster" data-title="Kubernetes Secret">
+      <title>Kubernetes Secret · grafana-admin-credentials</title>
+      <rect x="701" y="474" width="311" height="72" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="712" y="494.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="715" y="497.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="753" y="507.5" class="node-title">Kubernetes Secret</text>
+      <text x="753" y="525.5" class="node-detail">grafana-admin-credentials</text>
+    </g>
+    <g data-node="operator" data-parent="cluster" data-title="Grafana Operator">
+      <title>Grafana Operator · Reconciles the resources</title>
+      <rect x="383" y="474" width="257" height="72" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="394" y="494.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="397" y="497.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M6 4v14m0-8h9a3 3 0 0 0 3-3V5 M4 3h4v3H4z M4 18h4v3H4z M16 2h4v3h-4z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="435" y="507.5" class="node-title">Grafana Operator</text>
+      <text x="435" y="525.5" class="node-detail">Reconciles the resources</text>
+    </g>
+    <g data-node="amg" data-parent="external" data-title="Amazon Managed Grafana">
+      <title>Amazon Managed Grafana</title>
+      <rect x="258" y="663" width="564" height="46" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-amg" x="269" y="670.0" width="32" height="32" />
+      <text x="310" y="691.0" class="node-title">Amazon Managed Grafana</text>
+    </g>
+  </g>
+  <g>
+    <text x="247" y="162" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">fetch manifests</text>
+    <text x="239" y="453" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">applies CRs</text>
+    <text x="357" y="501" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">watches</text>
+    <text x="887" y="285" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">reads parameter</text>
+    <text x="911" y="453" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">writes Secret</text>
+    <text x="671" y="501" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">reads</text>
+    <text x="647" y="603" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">configure dashboards and data sources</text>
+  </g>
+</svg>

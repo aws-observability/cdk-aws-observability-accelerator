@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { ampCollector } from '../common/amp-collector';
 import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
@@ -23,6 +24,7 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
 
         const cognitoIdpStackOut = new CognitoIdpStack (scope,'cognito-idp-stack', subdomain,
             {
+                description: 'AWS CDK Observability Accelerator - Kubecost dashboard sign-in',
                 env: {
                     account: process.env.CDK_DEFAULT_ACCOUNT,
                     region: process.env.CDK_DEFAULT_REGION,
@@ -118,7 +120,7 @@ export default class SingleNewEksCostMonitoringPattern extends cdk.Stack {
             .resourceProvider(GlobalResources.Certificate, new blueprints.CreateCertificateProvider('secure-ingress-cert', `${subdomain}`, GlobalResources.HostedZone))
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
             .addOns(...addOns)
-            .buildAsync(scope, stackId, collectorStackProps);
+            .buildAsync(scope, stackId, patternStackProps('Cost allocation with Kubecost', collectorStackProps));
     }
 }
 

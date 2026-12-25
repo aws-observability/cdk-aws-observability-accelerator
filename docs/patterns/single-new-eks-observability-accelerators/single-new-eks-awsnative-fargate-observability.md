@@ -1,58 +1,49 @@
-# Single Cluster AWS Native Observability - Fargate
+# CloudWatch on EKS Fargate
+
+<a id="single-cluster-aws-native-observability-fargate"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Fargate Cluster Native Observability pattern using AWS native tools such as CloudWatch Logs and Container Insights.
+![ADOT on EKS Fargate](../../images/architecture/single-new-eks-awsnative-fargate-observability.svg)
 
-![Architecture](../images/fargate-container-insights.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-awsnative-fargate-observability-construct/index.ts).
 
-This example makes use of CloudWatch Container Insights as a vizualization and metric-aggregation layer.
-Amazon CloudWatch Container Insights helps customers collect, aggregate, and summarize metrics and logs from containerized applications and microservices. Metrics data is collected as performance log events using the embedded metric format. These performance log events use a structured JSON schema that enables high-cardinality data to be ingested and stored at scale. From this data, CloudWatch creates aggregated metrics at the cluster, node, pod, task, and service level as CloudWatch metrics. The metrics that Container Insights collects are available in CloudWatch automatic dashboards.
-
- AWS Distro for OpenTelemetry (ADOT) is a secure, AWS-supported distribution of the OpenTelemetry project. With ADOT, users can instrument their applications just once to send correlated metrics and traces to multiple monitoring solutions. With ADOT support for CloudWatch Container Insights, customers can collect system metrics such as CPU, memory, disk, and network usage from Amazon EKS clusters running on Amazon Elastic Cloud Compute (Amazon EC2), providing the same experience as Amazon CloudWatch agent. In EKS Fargate networking architecture, a pod is not allowed to directly reach the kubelet on that worker node. Hence, the ADOT Collector calls the Kubernetes API Server to proxy the connection to the kubelet on a worker node, and collect kubelet’s cAdvisor metrics for workloads on that node. 
-
-By combining Container Insights and CloudWatch logs, we are able to provide a foundation for EKS (Amazon Elastic Kubernetes Service) Observability. Monitoring EKS for metrics has two categories:
-the control plane and the Amazon EKS nodes (with Kubernetes objects).
-The Amazon EKS control plane consists of control plane nodes that run the Kubernetes software,
-such as etcd and the Kubernetes API server. To read more on the components of an Amazon EKS cluster,
-please read the [service documentation](https://docs.aws.amazon.com/eks/latest/userguide/clusters.html).
-
+The stack schedules its collectors on EKS Fargate. The CloudWatch collector scrapes Prometheus endpoints and reads kubelet metrics through the Kubernetes API server. It emits selected metrics to `ContainerInsights/Prometheus` in CloudWatch. A second collector receives OTLP spans from instrumented applications and exports them to AWS X-Ray.
 
 ## Objective
 
-- Deploys one production grade Amazon EKS Fargate cluster
-- Enables Control Plane Logging. 
-- Logs with CloudWatch Logs
-- Enables CloudWatch Container Insights.
-- Installs Prometheus Node Exporter and Metrics Server for infrastructure metrics.
+- Create an EKS Fargate cluster with profiles for the collectors and their operators.
+- Collect cluster and application metrics with ADOT, kube-state-metrics and Metrics Server.
+- Send application traces to X-Ray. For pod logs, configure the [Fargate log router](#viewing-logs).
 
 ## Prerequisites:
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
-3. Install project dependencies by running `npm install` in the main folder of this cloned repository
+3. Verify the project-local CLI with `npx cdk --version`.
 
-4. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+4. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -62,10 +53,10 @@ make pattern single-new-eks-awsnative-fargate-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-awsnative-fargate-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-awsnative-singleneweksawsnativeobs-xxxxxxxx
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 
@@ -74,22 +65,8 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-```
-Output:
-NAME                                   STATUS   ROLES    AGE   VERSION               INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION                  CONTAINER-RUNTIME
-fargate-ip-10-0-102-84.ec2.internal    Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.102.84    <none>        Amazon Linux 2   5.10.184-175.749.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-124-175.ec2.internal   Ready    <none>   12m   v1.27.1-eks-2f008fe   10.0.124.175   <none>        Amazon Linux 2   5.10.184-175.749.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-126-244.ec2.internal   Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.126.244   <none>        Amazon Linux 2   5.10.184-175.749.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-132-165.ec2.internal   Ready    <none>   12m   v1.27.1-eks-2f008fe   10.0.132.165   <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-159-96.ec2.internal    Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.159.96    <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-170-28.ec2.internal    Ready    <none>   14m   v1.27.1-eks-2f008fe   10.0.170.28    <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-173-57.ec2.internal    Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.173.57    <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-175-87.ec2.internal    Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.175.87    <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-187-27.ec2.internal    Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.187.27    <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-188-225.ec2.internal   Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.188.225   <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-189-234.ec2.internal   Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.189.234   <none>        Amazon Linux 2   5.10.186-179.751.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-96-29.ec2.internal     Ready    <none>   15m   v1.27.1-eks-2f008fe   10.0.96.29     <none>        Amazon Linux 2   5.10.184-175.749.amzn2.x86_64   containerd://1.6.6
-```
+
+After a workload is scheduled on Fargate, check that its node reports `Ready` and that the pod is running. Fargate creates compute for scheduled pods.
 
 ```bash
 kubectl get pods -o wide -A
@@ -126,14 +103,13 @@ opentelemetry-operator-system   Active   17m
 
 ## Viewing Logs
 
-By default, we deploy a FluentBit daemon set in the cluster to collect worker logs for all namespaces. Logs are collected and exported to Amazon CloudWatch Logs, which enables you to centralize the logs from all of your systems, applications,
-and AWS services that you use, in a single, highly scalable service.
+The stack installs a Fluent Bit DaemonSet for EC2 worker nodes. Fargate pods require the built-in log router and an `aws-logging` ConfigMap. This native stack does not create that ConfigMap. Configure the router and its pod execution role before following the workload log queries below. [EKS Fargate logging](https://docs.aws.amazon.com/eks/latest/userguide/fargate-logging.html)
 
 ## Using CloudWatch Logs Insights to Query Logs
 
 Navigate to CloudWatch, then go to "Logs Insights"
 
-In the dropdown, select any of the logs that begin with "/aws/eks/single-new-eks-awsnative-fargate-observability-accelerator" and run a query.
+Select the log group named in your Fargate log router configuration, then run a query.
 
 Example with "kubesystem" log group:
 
@@ -149,7 +125,7 @@ Metrics are collected by the cloudWatchAdotAddon as based on the metricsNameSele
 
 Navigate to Cloudwatch, then go to "Metrics"
 
-Select "All Metrics" from the dropdown and select any logs in the ContainerInsights namespace
+Select **All metrics**, then open the `ContainerInsights/Prometheus` namespace used by the ADOT CloudWatch collector.
 
 Example with "EKS_Cluster" metrics
 
@@ -157,7 +133,7 @@ Example with "EKS_Cluster" metrics
 
 ## Monitoring workloads on EKS
 
-Although the default metrics exposed by cloudWatchAdotAddon are useful for getting some standardized metrics from our application we often instrument our own application with OLTP to expose metrics. Fortunately, the otel-collector-cloudwatch-collector can be specified as the endpoint for collecting these metrics and getting metrics and logs to cloudwatch. 
+The CloudWatch collector scrapes matching pods with its Prometheus receiver and exports selected metrics in embedded metric format. The separate X-Ray collector receives OTLP traces on port 4317.
 
 We will be fetching metrics from `ho11y` a synthetic signal generator allowing you to test observability solutions for microservices. It emits logs, metrics, and traces in a configurable manner. 
 
@@ -199,7 +175,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "frontend"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: HO11Y_INJECT_FAILURE
           value: "enabled"
         - name: DOWNSTREAM0
@@ -236,7 +212,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "downstream0"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: DOWNSTREAM0
           value: "https://mhausenblas.info/"
         imagePullPolicy: Always
@@ -269,7 +245,7 @@ spec:
         - name: OTEL_RESOURCE_ATTRIB
           value: "downstream1"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "otel-collector-cloudwatch-collector.default.svc.cluster.local:4317"
+          value: "otel-collector-xray-collector.default.svc.cluster.local:4317"
         - name: DOWNSTREAM0
           value: "https://o11y.news/2021-03-01/"
         - name: DOWNSTREAM1

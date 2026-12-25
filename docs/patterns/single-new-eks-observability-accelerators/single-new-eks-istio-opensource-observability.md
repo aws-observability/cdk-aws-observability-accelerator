@@ -1,4 +1,18 @@
-# Single Cluster Open Source Observability - Istio Monitoring
+---
+title: "Istio mesh telemetry"
+description: "Follow Bookinfo traffic through Istio’s control plane, services and Envoy dashboards."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
+# Istio mesh telemetry
+
+<a id="single-cluster-open-source-observability-istio-monitoring"></a>
+
+## Architecture
+
+![Istio service mesh metrics](../../images/architecture/single-new-eks-istio-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 ## Objective
 
@@ -15,14 +29,14 @@ This pattern configures an Amazon Elastic Kubernetes Service (Amazon EKS) cluste
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {
@@ -58,7 +72,7 @@ Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source O
         }
       ]
     },
-    "Istio.pattern.enabled": true
+    "istio.pattern.enabled": true
   }
 ```
 
@@ -70,19 +84,19 @@ Once completed the rest of the _Deploying_ steps, you can move on with the deplo
 
 Go to the Dashboards panel of your Grafana workspace. You will see a list of Istio dashboards under the `Observability Accelerator Dashboards`
 
-![image](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/75c98c21-58f0-4876-8e6f-d88e625ea400)
+![Istio dashboards in the Grafana Observability Accelerator folder](../images/istio/dashboard-folder.webp)
 
 
-Open one of the Istio dasbhoards and you will be able to view its visualization
+Open the Istio Control Plane dashboard to inspect Envoy connections and XDS requests.
 
-![image](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/4cd23a12-70ec-43a6-8410-3c1191530a82)
+![Istio control plane dashboard showing Envoy connections and XDS requests](../images/istio/envoy-overview.webp)
 
 
 ### 2. Amazon Managed Service for Prometheus rules and alerts
 
 Open the Amazon Managed Service for Prometheus console and view the details of your workspace. Under the `Rules management` tab, you will find new rules deployed.
 
-![image](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/33c89dcb-853a-479c-a210-3870144161e5)
+![Active Istio and infrastructure rule namespaces in the AMP workspace](../images/istio/amp-rules.webp)
 
 
 !!! note
@@ -94,17 +108,18 @@ In this section we will deploy Istio's Bookinfo sample application and extract m
 
 ### 1. Deploy the Bookinfo Application
 
-1. Using the AWS CLI, configure kubectl so you can connect to your EKS cluster. Update for your region and EKS cluster name
+1. Using the AWS CLI, configure kubectl so you can connect to your EKS cluster. Set `AWS_REGION` and `CLUSTER_NAME` to the Region and name of your cluster.
 ```sh
-aws eks update-kubeconfig --region <enter-your-region> --name <cluster-name>
+aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
 ```
 2. Label the default namespace for automatic Istio sidecar injection
 ```sh
 kubectl label namespace default istio-injection=enabled
 ```
-3. Navigate to the Istio folder location. For example, if using Istio v1.18.2 in Downloads folder:
+3. Open the unpacked Istio distribution that matches the control plane. Set `ISTIO_DIR` to that directory, which contains the Bookinfo samples.
 ```sh
-cd ~/Downloads/istio-1.18.2
+cd "$ISTIO_DIR"
+test -f samples/bookinfo/platform/kube/bookinfo.yaml
 ```
 4. Deploy the Bookinfo sample application
 ```sh
@@ -134,23 +149,24 @@ for i in $(seq 1 100); do curl -s -o /dev/null "http://$GATEWAY_URL/productpage"
 
 Log back into your Amazon Managed Grafana workspace and navigate to the dashboard side panel. Click on the `Observability Accelerator Dashboards` folder and open the `Istio Service` Dashboard. Use the Service dropdown menu to select the `reviews.default.svc.cluster.local` service. This gives details about metrics for the service, client workloads (workloads that are calling this service), and service workloads (workloads that are providing this service).
 
-![04CBB260-EE0E-405E-BD23-EBCF8333A29D](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/60b9e537-4e69-476e-861d-7969bf1b91ef)
+![Request volume and duration for the Bookinfo reviews service](../images/istio/bookinfo-service.webp)
 
 
 Explore the Istio Control Plane, Mesh, and Performance dashboards as well.
 
-Control Plane 
-![68AC86D7-4959-4527-A723-A19E8FD9E8F5_1_105_c](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/7c0fa04d-beed-45f4-a5dc-97418323b4a9)
+**Control plane**
 
-![AD2E46A3-4BC0-4F5A-BEA0-27D2136E6C06](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/3c913641-8101-459d-87c1-d418433c1960)
+![Envoy connection and request panels in the control plane dashboard](../images/istio/envoy-details.webp)
 
-Mesh 
-![9B04E4D9-6A47-4E4F-AF42-E3A2426B344C](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/366e33f5-5a54-4bef-afa6-c218aa31bdab)
+![Istio control plane resource and push metrics](../images/istio/control-plane.webp)
 
-Performance
+**Mesh**
 
+![Request and service health summary in the Istio mesh dashboard](../images/istio/mesh.webp)
 
-![9429081E-E4CC-4674-81BD-DB7F0B15BC87](https://github.com/preddy727/cdk-aws-observability-accelerator/assets/47993564/5a797d88-06b5-4063-91b0-28c7647f0c9d)
+**Performance**
+
+![Istio resource usage and control plane metrics in the performance dashboard](../images/istio/performance.webp)
 
 ## Teardown
 

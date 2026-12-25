@@ -1,0 +1,24 @@
+AWS Observability Accelerators
+Website preview
+
+Extract the entire ZIP to a folder. In a terminal, open that folder (the one
+containing index.html) and run:
+
+    python3 -m http.server 8000 --bind 127.0.0.1
+
+On Windows, you can use:
+
+    py -m http.server 8000 --bind 127.0.0.1
+
+Open http://127.0.0.1:8000/ in your browser. Press Ctrl+C to stop the server.
+
+Select Find a pattern, or scroll down from the introduction to the finder. Try
+“Monitor NVIDIA GPUs” to preview a dashboard, or “Trace my agent on AgentCore”
+to open its roadmap. The workload paths follow the finder. EKS patterns are
+available for deployment. Managed AI and AIOps link to planned accelerators.
+
+Each EKS pattern guide includes its architecture and a Deployment inventory. Expand
+that panel to inspect the CDK resources, Helm charts and collector pipelines.
+The diagrams, fonts, dashboard previews and assistant icons are included.
+Use the assistant guide at /pattern-advisor/ if you also want to connect your
+own client. Viewing the site requires no AWS credentials or Node.js setup.

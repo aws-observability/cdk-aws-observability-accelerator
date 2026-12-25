@@ -1,8 +1,22 @@
-# Single Cluster Open Source Observability - NGINX Monitoring
+---
+title: "NGINX traffic metrics"
+description: "Deploy the NGINX example and verify its Prometheus metrics in Grafana."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
+# NGINX traffic metrics
+
+<a id="single-cluster-open-source-observability-nginx-monitoring"></a>
+
+## Architecture
+
+![NGINX workload metrics](../../images/architecture/single-new-eks-nginx-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with Nginx based workloads.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with Nginx based workloads.
 
 It also enables control plane logging to provide comprehensive overview of cluster health.
 
@@ -10,14 +24,14 @@ It also enables control plane logging to provide comprehensive overview of clust
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {
@@ -63,7 +77,7 @@ Once completed the rest of the _Deploying_ steps, you can move on with the deplo
 
 In this section we will deploy sample application and extract metrics using AWS OpenTelemetry collector.
 
-1. Add NGINX ingress controller add-on into [lib/single-new-eks-opensource-observability-pattern/index.ts](../../../lib/single-new-eks-opensource-observability-pattern/index.ts) in add-on array.
+1. Add NGINX ingress controller add-on into [lib/single-new-eks-opensource-observability-pattern/index.ts](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/index.ts) in add-on array.
 ```
         const addOns: Array<blueprints.ClusterAddOn> = [
             new blueprints.addons.CloudWatchLogsAddon({

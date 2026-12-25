@@ -1,21 +1,35 @@
-# Single Cluster Open Source Observability - OTEL Collector Monitoring
+---
+title: "ADOT Collector health on existing EKS"
+description: "Check collector throughput, rejected data and export failures in Grafana."
+advisor_base: "existing-eks-opensource-observability"
+---
+
+# ADOT Collector health on existing EKS
+
+<a id="single-cluster-open-source-observability-otel-collector-monitoring"></a>
 
 ## Objective
 
 This pattern aims to add Observability on top of an existing EKS cluster and adds monitoring for ADOT collector health, with open source managed AWS services.
 
-## Prerequisites:
+## Architecture
+
+![Inside the collector metrics pipeline](../../images/architecture/existing-eks-adotmetrics-collection-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
+## Prerequisites
 
 Ensure that you have installed the following tools on your machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 You will also need:
 
-1. Either an existing EKS cluster, or you can setup a new one with  [Single New EKS Cluster Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
+1. Either an existing EKS cluster, or you can setup a new one with  [EKS cluster starter](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
@@ -30,7 +44,7 @@ You will also need:
     }
 ```
 
-2. Edit `~/.cdk.json` by setting the kubectl role name; if you used Single New EKS Cluster Observability Accelerator to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
+2. Edit `~/.cdk.json` by setting the kubectl role name; if you used EKS cluster starter to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
 
 ```json
     "context": {
@@ -46,7 +60,7 @@ You will also need:
 For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
@@ -54,9 +68,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
 Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -70,14 +84,14 @@ Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mand
     # creates a new token
     export AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
@@ -98,11 +112,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository.
+6. From the accelerator checkout, install the locked dependencies with `npm ci`.
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory.
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
    "context": {
@@ -139,7 +153,7 @@ Example settings: Update the context in `cdk.json` file located in `cdk-eks-blue
   }
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -148,18 +162,9 @@ make pattern existing-eks-opensource-observability deploy
 
 ## Visualization
 
-The OpenTelemetry collector produces metrics to monitor the entire pipeline. 
+Open **OpenTelemetry Health Collector** in the **Observability Accelerator Dashboards** folder of your Grafana workspace. The dashboard uses the collector's own metrics to show where it accepts, queues, exports or drops telemetry.
 
-Login to your Grafana workspace and navigate to the Dashboards panel. You should see three new dashboard named `OpenTelemetry Health Collector`, under `Observability Accelerator Dashboards`
-
-This dashboard shows useful telemetry information about the ADOT collector itself which can be helpful when you want to troubleshoot any issues with the collector or understand how much resources the collector is consuming.
-
-Below diagram shows an example data flow and the components in an ADOT collector:
-
-![ADOTCollectorComponents](../images/ADOTCollectorComponents.png)
-
-
-In this dashboard, there are five sections. Each section has [metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector) relevant to the various [components](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/#data-flow-overview) of the AWS Distro for OpenTelemetry (ADOT) collector :
+Its five sections follow the collector pipeline. [Collector health metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector)
 
 ### Receivers
 Shows the receiver’s accepted and refused rate/count of spans and metric points that are pushed into the telemetry pipeline.
@@ -186,13 +191,12 @@ Shows the metrics and spans data flow through the collector’s components.
 
 ![dataflow](../images/ADOTDataflow.png)
 
-Note:
-    To read more about the metrics and the dashboard used, visit the upstream documentation [here](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/).
+[Explore the upstream collector data-flow dashboard](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/).
 
 
 ## Disable ADOT health monitoring
 
-Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
    "context": {
@@ -208,7 +212,7 @@ You can teardown the whole CDK stack with the following command:
 make pattern existing-eks-opensource-observability destroy
 ```
 
-If you setup your cluster with Single New EKS Cluster Observability Accelerator, you also need to run:
+If you setup your cluster with EKS cluster starter, you also need to run:
 
 ```bash
 make pattern single-new-eks-cluster destroy

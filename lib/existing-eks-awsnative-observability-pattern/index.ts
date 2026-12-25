@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
 // import { Construct } from 'constructs';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
@@ -48,6 +49,6 @@ export default class ExistingEksAwsNativeObservabilityPattern {
             .clusterProvider(importClusterProvider)
             .resourceProvider(blueprints.GlobalResources.Vpc, new blueprints.VpcProvider(vpcId)) // this is required with import cluster provider
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('Add CloudWatch to EKS', collectorStackProps));
     }
 }

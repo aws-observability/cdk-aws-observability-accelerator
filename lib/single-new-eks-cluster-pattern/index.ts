@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { clusterAutoscaler, kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -20,6 +21,6 @@ export default class SingleNewEksPattern {
             .version(kubernetesVersion(scope))
             .enableControlPlaneLogging()
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, patternStackProps('EKS cluster starter'));
     }
 }
