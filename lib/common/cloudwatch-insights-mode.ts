@@ -55,3 +55,26 @@ export function cloudWatchInsightsAddOnVersion(scope: Construct, mode: CloudWatc
     }
     return value;
 }
+
+// Configuration values documented for amazon-cloudwatch-observability 6.2.0 and later:
+// https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/container-insights-eks-otel.html
+const configurationValues: Record<CloudWatchInsightsMode, Record<string, unknown> | undefined> = {
+    classic: undefined,
+    otel: { containerInsights: { enabled: false }, otelContainerInsights: { enabled: true } },
+    dual: { containerInsights: { enabled: true }, otelContainerInsights: { enabled: true } }
+};
+
+/**
+ * Builds the props for `ObservabilityBuilder.withCloudWatchInsightsProps()`. Call it before
+ * `enableNativePatternAddOns()`, which creates the add-on from the props set at that point.
+ * The classic default returns empty props, so the synthesized add-on is unchanged.
+ */
+export function cloudWatchInsightsProps(scope: Construct): addons.CloudWatchInsightsAddOnProps {
+    const mode = cloudWatchInsightsMode(scope);
+    const version = cloudWatchInsightsAddOnVersion(scope, mode);
+    const values = configurationValues[mode];
+    return {
+        ...(version ? { version } : {}),
+        ...(values ? { customCloudWatchAgentConfig: values } : {})
+    };
+}
