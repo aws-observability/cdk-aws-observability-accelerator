@@ -711,7 +711,7 @@ def agentic():
 def agent_sessions():
     d = Diagram(
         "Agent sessions in CloudWatch Omni",
-        "Two agent replicas export OTLP spans tagged with session.id to the X-Ray OTLP endpoint through EKS Pod Identity. The spans land in a custom log group that the supplied Omni space groups into Agent sessions.",
+        "Two agent replicas export OTLP spans tagged with session.id to the X-Ray OTLP endpoint through EKS Pod Identity. The spans land in a custom log group that the supplied Omni space groups into Agent sessions. Model requests still go through Bifrost, as in the base pattern.",
         600,
     )
     d.zone("region", (16, 18, 1048, 560), "Workload account", note="AWS Region")
