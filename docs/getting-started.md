@@ -11,7 +11,7 @@ description: Prepare your checkout and AWS environment, inspect a CDK stack and 
 
 Choose a [deployable Amazon EKS pattern](patterns/index.md) and use its walkthrough to check your prerequisites. For an AI workload, check [self-managed AI](self-managed-ai.md) for available telemetry patterns or [managed AI](managed-ai.md) for planned Bedrock and AgentCore accelerators. [AIOps investigations](aiops.md) covers incident workflows.
 
-[Release notes](releases/v1.10.0.md) · [E2E test runs](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml) · [Project license](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/LICENSE)
+[Release notes](releases/v1.10.0.md) · [Support and feedback](support.md) · [E2E test runs](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml) · [Project license](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/LICENSE)
 
 --8<-- "README.md:cdk-setup"
 
