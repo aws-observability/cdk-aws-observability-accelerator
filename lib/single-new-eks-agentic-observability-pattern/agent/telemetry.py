@@ -83,3 +83,33 @@ def apply_semconv_opt_in(env: MutableMapping[str, str] = os.environ) -> str:
             tokens.append(token)
     env["OTEL_SEMCONV_STABILITY_OPT_IN"] = ",".join(tokens)
     return env["OTEL_SEMCONV_STABILITY_OPT_IN"]
+
+
+def is_noise_span(name: str | None, scope: str | None = None) -> bool:
+    lowered = (name or "").lower()
+    if any(fragment in lowered for fragment in NOISE_SPAN_FRAGMENTS):
+        return True
+    scope_name = (scope or "").lower()
+    return any(scope_name == s or scope_name.startswith(s + ".") for s in NOISE_SCOPES)
+
+
+def _scope_name(span) -> str:
+    scope = getattr(span, "instrumentation_scope", None)
+    return getattr(scope, "name", "") or ""
+
+
+def _copy_span(span: ReadableSpan, *, parent: SpanContext | None, attributes: Mapping) -> ReadableSpan:
+    return ReadableSpan(
+        name=span.name,
+        context=span.get_span_context(),
+        parent=parent,
+        resource=span.resource,
+        attributes=attributes,
+        events=span.events,
+        links=span.links,
+        kind=span.kind,
+        status=span.status,
+        start_time=span.start_time,
+        end_time=span.end_time,
+        instrumentation_scope=span.instrumentation_scope,
+    )
