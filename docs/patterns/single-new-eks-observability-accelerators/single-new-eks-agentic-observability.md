@@ -59,3 +59,16 @@ What the pattern sets up:
 | Network | All Services are `ClusterIP`. NetworkPolicies let only the `agents` namespace reach Bifrost, and only Bifrost reach the fixture model |
 | Pods | Explicit requests and limits, non-root, read-only root file system, all capabilities dropped |
 | Application Signals | The CloudWatch Observability add-on's auto-monitor excludes the `agents`, `llm-gateway` and `langfuse` namespaces, because those workloads send their own traces |
+
+## Prerequisites
+
+Ensure that you have installed the following tools on your machine.
+
+1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
+3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
+4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+5. Docker, to build the agent image during deployment
+6. Python 3.10 or later, to run the trace checker
+
+For Bedrock mode you also need access to the model in your Region. The default is the Claude Haiku 4.5 cross-Region inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`, which is available in US Regions.
