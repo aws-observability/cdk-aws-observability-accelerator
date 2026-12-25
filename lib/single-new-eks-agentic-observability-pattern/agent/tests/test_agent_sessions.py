@@ -55,3 +55,17 @@ def test_interleaved_conversations_on_two_replicas_group_by_session(client, span
     }
     # The root of each turn records the pod that served it, so a session shows both replicas.
     assert [r.attributes["k8s.pod.name"] for r in _roots(spans)] == [pod for _, pod in plan]
+
+
+def test_every_span_of_a_turn_carries_its_session_id(client, spans, monkeypatch):
+    body = _turn(client, monkeypatch, "agent-0", PROMPTS["A"][0], None)
+    finished = spans.get_finished_spans()
+    assert {s.name for s in finished} >= {"chat", "execute_tool lookup_eks_runbook"}
+    assert {s.attributes.get("session.id") for s in finished} == {body["session_id"]}
+
+
+def test_a_new_conversation_gets_a_fresh_session_id(client, spans, monkeypatch):
+    first = _turn(client, monkeypatch, "agent-0", PROMPTS["A"][0], None)
+    second = _turn(client, monkeypatch, "agent-0", PROMPTS["A"][0], None)
+    assert first["session_id"] != second["session_id"]
+    assert first["session_id"].startswith("sess-")
