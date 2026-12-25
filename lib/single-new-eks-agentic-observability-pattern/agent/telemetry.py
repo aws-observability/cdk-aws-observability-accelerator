@@ -178,3 +178,23 @@ class TraceShapeProcessor(SpanProcessor):
 
     def force_flush(self, timeout_millis: int = 30_000) -> bool:
         return self._delegate.force_flush(timeout_millis)
+
+
+def langfuse_otlp_settings(env: Mapping[str, str] = os.environ) -> tuple[str, dict[str, str]]:
+    """Endpoint and headers for Langfuse's OTLP/HTTP traces route.
+
+    Langfuse authenticates OTLP with HTTP Basic auth over ``public_key:secret_key`` and
+    reads ``x-langfuse-ingestion-version``. The keys come from a Kubernetes Secret that is
+    synchronized from AWS Secrets Manager; they are never baked into the image.
+    """
+    base_url = (env.get("LANGFUSE_BASE_URL") or "").rstrip("/")
+    public_key = env.get("LANGFUSE_PUBLIC_KEY") or ""
+    secret_key = env.get("LANGFUSE_SECRET_KEY") or ""
+    if not base_url or not public_key or not secret_key:
+        raise ValueError("TELEMETRY_DESTINATION=langfuse needs LANGFUSE_BASE_URL, LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY")
+    token = base64.b64encode(f"{public_key}:{secret_key}".encode()).decode()
+    headers = {
+        "Authorization": f"Basic {token}",
+        "x-langfuse-ingestion-version": env.get("LANGFUSE_INGESTION_VERSION", "4"),
+    }
+    return f"{base_url}/api/public/otel/v1/traces", headers
