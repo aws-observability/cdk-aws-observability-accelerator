@@ -1,4 +1,6 @@
-# Single Cluster AWS Native Observability - Fargate
+# CloudWatch on EKS Fargate
+
+<a id="single-cluster-aws-native-observability-fargate"></a>
 
 ## Architecture
 

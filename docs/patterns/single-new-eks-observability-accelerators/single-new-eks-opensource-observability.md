@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability
+# Prometheus and Grafana on EKS
+
+<a id="single-cluster-open-source-observability"></a>
 
 ## Architecture
 

@@ -60,10 +60,11 @@
 </header>
 {% include "partials/page-outline.html" %}
 {% if cluster_counts %}
-  <nav class="cluster-paths" aria-label="Find a guide by cluster">
+  <nav class="cluster-paths" aria-label="Browse pattern and workload guides">
     {% for kind, label, anchor, icon in [('Existing','Observe an existing cluster','existing-clusters','layers-triple-outline'), ('New','Create a new cluster','new-clusters','cube-outline')] %}
       <a href="#{{ anchor }}"><span class="cluster-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span><span><strong>{{ label }}</strong><small>{{ cluster_counts[kind] }} CDK patterns</small></span><span aria-hidden="true">↓</span></a>
     {% endfor %}
+    <a href="#workload-guides"><span class="cluster-icon" aria-hidden="true">{% include ".icons/material/chart-timeline-variant.svg" %}</span><span><strong>Extend a stack</strong><small>{{ config.extra.workload_guides | length }} workload guides</small></span><span aria-hidden="true">↓</span></a>
   </nav>
 {% endif %}
 {% if guide_sections %}

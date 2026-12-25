@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { ampCollector } from '../common/amp-collector';
 import { collectorStackProps } from '../common/collector-manifest';
 import { istioAddOns, kubernetesVersion } from '../common/cluster-config';
@@ -95,6 +96,6 @@ export default class SingleNewEksAutoModeOpenSourceObservabilityPattern {
         .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
         .clusterProvider(new blueprints.AutomodeClusterProvider(automodeProps))
         .addOns(...addOns)
-        .build(scope, stackId, collectorStackProps);
+        .build(scope, stackId, patternStackProps('Grafana on EKS Auto Mode', collectorStackProps));
     }
 }

@@ -44,9 +44,11 @@ def check_headers_and_prompts(browser, site, url):
     stacks = {pattern["id"] for pattern in catalog}
     canonical = {pattern["guide"]: pattern["id"] for pattern in catalog}
     project = Path(__file__).resolve().parents[1]
+    readme = (project / "README.md").read_text()
     for file in sorted(site.rglob("*.html")):
         route = file.relative_to(site).as_posix().removesuffix("index.html")
         page.goto(url + route, wait_until="domcontentloaded")
+        expect(page).to_have_title(re.compile("AWS CDK Observability Accelerator"))
         header = page.locator(".md-header__source .md-source")
         expect(header).to_be_visible()
         expect(header).to_have_attribute("href", "https://github.com/aws-observability/cdk-aws-observability-accelerator")
@@ -67,6 +69,12 @@ def check_headers_and_prompts(browser, site, url):
         source = "docs/" + (route + "index.md" if route == "patterns/" else route.rstrip("/") + ".md")
         assert "Read " + source + " in this checkout" in text and (project / source).is_file(), route
         if route.startswith("patterns/") and route != "patterns/":
+            guide_source = (project / source).read_text()
+            title = re.search(r"^# (.+)$", guide_source, re.MULTILINE)[1]
+            expect(page.locator(".guide-cover h1")).to_contain_text(title)
+            assert f"[{title}]({source})" in readme, source
+            for old_anchor in re.findall(r'<a id="([^"]+)"></a>', guide_source):
+                expect(page.locator("#" + old_anchor)).to_have_count(1)
             slug = route.rstrip("/").split("/")[-1]
             diagram = page.locator(f'.guide-body figure[data-topology="{slug}"]')
             expect(diagram).to_have_count(1)
@@ -92,6 +100,18 @@ def check_headers_and_prompts(browser, site, url):
                 assert match[1] == canonical[route], route
             else:
                 assert re.search(r"make pattern\s+" + re.escape(match[1]) + r"\s+(?:deploy|destroy|synth)\b", (project / source).read_text()), route
+    page.goto(url + "patterns/")
+    page.locator('.cluster-paths a[href="#workload-guides"]').click()
+    workloads = page.locator("#workload-guides + p + ul a")
+    extension_count = sum(
+        "advisor_base:" in guide.read_text() for guide in (project / "docs/patterns").glob("*/*.md")
+    )
+    expect(workloads).to_have_count(extension_count)
+    link = workloads.filter(has_text="JVM metrics with JMX")
+    expect(link.locator("small")).to_have_text("Uses Prometheus and Grafana on EKS")
+    link.click()
+    expect(page.locator("h1")).to_contain_text("JVM metrics with JMX")
+    expect(page.locator("#single-cluster-open-source-observability-java-monitoring")).to_have_count(1)
     context.close()
 
 
@@ -122,7 +142,7 @@ def check(browser, url, screenshots):
     card = page.locator(".pattern-card:visible")
     expect(card).to_have_attribute("data-id", "existing-eks-awsnative-observability")
     card.get_by_text("View plan").click()
-    expect(page.get_by_role("dialog", name="CloudWatch on your cluster")).to_be_visible()
+    expect(page.get_by_role("dialog", name="Add CloudWatch to EKS")).to_be_visible()
     expected_command = "make pattern existing-eks-awsnative-observability synth"
     expect(page.locator("#plan-commands")).to_contain_text(expected_command)
     page.get_by_role("button", name="Copy synthesize command").click()
@@ -205,6 +225,10 @@ def check(browser, url, screenshots):
         expect(shortcut).to_contain_text(f"{count} CDK patterns")
         shortcut.click()
         expect(page.locator(f"#{kind}-clusters")).to_be_in_viewport()
+    page.locator('.cluster-paths a[href="#workload-guides"]').click()
+    expect(page.locator("#workload-guides")).to_be_in_viewport()
+    if screenshots:
+        page.screenshot(path=screenshots / "workload-guide-directory.png")
     page.goto(guide_url)
     expect(page.locator("#verify-the-resources")).to_be_visible()
     page.goto(url + "#repo-setup")

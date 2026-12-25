@@ -245,7 +245,15 @@ async function describe(entry, directory) {
     await Promise.all(blueprints.map((b) => b.waitForAsyncTasks()));
     // The pipeline builder attaches its stages when the blueprint promises resolve.
     await afterMicrotasks();
-    app.synth();
+    const assembly = app.synth();
+    const title = catalog.find((p) => p.id === entry.pattern).title;
+    const expected = "AWS CDK Observability Accelerator - " + title;
+    const primaryStacks = assembly.stacks.filter(
+        (stack) => stack.template.Description?.split(" Blueprints tracking (")[0] === expected,
+    );
+    assert.equal(
+        primaryStacks.length, 1, "The primary stack description must match the catalog title: " + entry.guide,
+    );
     const groups = new Map();
     function visit(dir, scope) {
         for (const name of fs.readdirSync(dir).sort()) {

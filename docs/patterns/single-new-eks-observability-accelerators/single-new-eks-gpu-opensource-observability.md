@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability - NVIDIA GPU
+# NVIDIA GPU telemetry
+
+<a id="single-cluster-open-source-observability-nvidia-gpu"></a>
 
 Graphics Processing Units (GPUs) play an integral part in the Machine Learning (ML) workflow, by providing the scalable performance needed for fast ML training and cost-effective ML inference. On top of that, they are used in flexible remote virtual workstations and powerful HPC computations.
 

@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability - Graviton
+# Grafana on AWS Graviton
+
+<a id="single-cluster-open-source-observability-graviton"></a>
 
 ## Architecture
 

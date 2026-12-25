@@ -1,10 +1,12 @@
 ---
-title: "Monitor NGINX on a new cluster"
+title: "NGINX traffic metrics"
 description: "Deploy the NGINX example and verify its Prometheus metrics in Grafana."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - NGINX Monitoring
+# NGINX traffic metrics
+
+<a id="single-cluster-open-source-observability-nginx-monitoring"></a>
 
 ## Architecture
 
@@ -14,7 +16,7 @@ advisor_base: "single-new-eks-opensource-observability"
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with Nginx based workloads.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with Nginx based workloads.
 
 It also enables control plane logging to provide comprehensive overview of cluster health.
 
@@ -29,7 +31,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

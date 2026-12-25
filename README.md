@@ -1,4 +1,6 @@
-# AWS Observability Accelerator for CDK
+# AWS CDK Observability Accelerator
+
+<a id="aws-observability-accelerator-for-cdk"></a>
 
 ![GitHub](https://img.shields.io/github/license/aws-observability/cdk-aws-observability-accelerator)
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
@@ -40,36 +42,25 @@ accDescr: The sample agent calls the model through Bifrost, and its spans go eit
 
 The accelerator provides AWS CDK patterns for new and existing Amazon EKS clusters. Choose where to send your telemetry, then use the pattern’s guide to configure collection and verify the result in Amazon CloudWatch or Grafana.
 
-The patterns cover the following workloads and signals.
+Start with one of the 16 deployable CDK patterns. Nine workload guides configure those stacks for specific telemetry, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 walkthroughs][pattern-guides].
 
-- ADOT Collector monitoring
-- Amazon CloudWatch dashboards
-- Amazon Managed Grafana Dashboards
-- Amazon Managed Service for Prometheus - Alerting rules
-- Amazon Managed Service for Prometheus - Recording rules
-- Cost monitoring
-- Curated metrics with CloudWatch Container Insights
-- Curated metrics with ADOT and Amazon Service for Prometheus Exporter
-- GPU Infrastructure and Workload monitoring
-- Inferentia Infrastructure and Workload monitoring
-- Istio Service Mesh monitoring
-- NGINX monitoring
-- Java/JMX Workload monitoring
-- Logs using Fluent Bit and the ADOT exporter
-- Trace collection with the ADOT X-Ray exporter
-- Trace collection with the X-Ray daemon
+Depending on the stack, you can follow a request in AWS X-Ray, query Fluent Bit logs in CloudWatch Logs, inspect Container Insights metrics, or use Amazon Managed Grafana with Prometheus recording and alerting rules.
 
-## Single EKS Cluster AWS Native Observability Accelerator
+## CloudWatch on EKS
+
+<a id="single-eks-cluster-aws-native-observability-accelerator"></a>
 
 ![CloudWatch on a new EKS cluster][native-architecture]
 
-## Single EKS Cluster Open Source Observability Accelerator
+## Prometheus and Grafana on EKS
+
+<a id="single-eks-cluster-open-source-observability-accelerator"></a>
 
 ![Prometheus and Grafana on a new EKS cluster][oss-architecture]
 
 ## Patterns
 
-The [pattern explorer][pattern-explorer] links each stack to its walkthrough. CDK entry points live in `bin/`, and the underlying constructs are in the [lib directory](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib).
+The [pattern explorer][pattern-explorer] links each stack to its walkthrough. Each of the 16 CDK stacks uses its guide title in the CloudFormation description. Workload guides use the stack named in their walkthrough. CDK entry points live in `bin/`, and the underlying constructs are in the [lib directory](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib).
 
 ## Usage
 
@@ -186,6 +177,29 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 <!-- --8<-- [end:site-overview] -->
 
+## Pattern directory
+
+<details>
+<summary>See the pattern directory</summary>
+
+**Build an EKS cluster**
+
+[AWS Inferentia telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md) · [CloudWatch on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md) · [CloudWatch on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md) · [CloudWatch on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md) · [CloudWatch with OpenTelemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md) · [Cost allocation with Kubecost](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md) · [EKS cluster starter](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md) · [Grafana on AWS Graviton](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md) · [Grafana on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md) · [Grafana on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md) · [NVIDIA GPU telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md) · [Prometheus and Grafana on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md)
+
+**Use an existing cluster**
+
+[Add CloudWatch to EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md) · [Add CloudWatch with OpenTelemetry](docs/patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md) · [Add Prometheus and Grafana to EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md)
+
+**Operate across accounts**
+
+[Cross-account EKS observability](docs/patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability.md)
+
+**Extend a stack**
+
+[ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md)
+
+</details>
+
 [v1.10.0-notes]: docs/releases/v1.10.0.md
 [v1.11.0-notes]: docs/releases/v1.11.0.md
 [agentic-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
@@ -200,3 +214,4 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 [native-architecture]: docs/images/architecture/single-new-eks-awsnative-observability.svg
 [oss-architecture]: docs/images/architecture/single-new-eks-opensource-observability.svg
+[pattern-guides]: https://aws-observability.github.io/cdk-aws-observability-accelerator/patterns/

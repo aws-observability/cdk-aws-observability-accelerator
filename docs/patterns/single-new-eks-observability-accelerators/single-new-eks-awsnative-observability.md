@@ -1,4 +1,6 @@
-# Single Cluster AWS Native Observability
+# CloudWatch on EKS
+
+<a id="single-cluster-aws-native-observability"></a>
 
 ## Architecture
 

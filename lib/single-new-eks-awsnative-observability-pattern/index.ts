@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { kubernetesVersion } from '../common/cluster-config';
 import { cloudWatchInsightsProps } from '../common/cloudwatch-insights-mode';
 import { Construct } from 'constructs';
@@ -39,6 +40,6 @@ export default class SingleNewEksClusterAWSNativeobservabilityPattern {
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
-            .build(scope, stackId);
+            .build(scope, stackId, patternStackProps('CloudWatch on EKS'));
     }
 }

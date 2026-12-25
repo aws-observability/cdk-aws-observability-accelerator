@@ -1,4 +1,6 @@
-# Single Cluster Opensource Observability - Fargate
+# Grafana on EKS Fargate
+
+<a id="single-cluster-opensource-observability-fargate"></a>
 
 ## Architecture
 
@@ -39,7 +41,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern till step 7.
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern till step 7.
 At step 8, execute the following
 
 ```bash
@@ -128,7 +130,7 @@ You can also visualize cluster metrics for specific namespaces by clicking on a 
 
 ### Deploy Sample Java Workload
 
-We'll deploy a sample java workload in our newly created EKS cluster running on AWS Fargate. To do that, follow the instructions in [New EKS Cluster Java Open Source Observability Accelerator](./single-new-eks-java-opensource-observability.md) pattern till step number 4.
+We'll deploy a sample java workload in our newly created EKS cluster running on AWS Fargate. To do that, follow the instructions in [JVM metrics with JMX](./single-new-eks-java-opensource-observability.md) pattern till step number 4.
 
 Since we're deploying the sample workload on AWS Fargate compute, we need to create a Fargate profile for running the java application.
 
@@ -155,7 +157,7 @@ singleneweksfargateopensourceo-8faabc1806d44e4bb0f656aa6785e276 grafana-operator
 singleneweksfargateopensourceo-8faabc1806d44e4bb0f656aa6785e276 opentelemetry-operator-system   <none>          arn:aws:iam::200202725330:role/single-new-eks-fargate-op-singleneweksfargateopens-FDF881YCTAAT  subnet-0d9ae01b957d93732,subnet-07e7079de2ee19ee1,subnet-0d1f688becf9864ff        <none>  ACTIVE
 ```
 
-Now run step 5 of the instructions at [New EKS Cluster Java Open Source Observability Accelerator](./single-new-eks-java-opensource-observability.md) pattern.
+Now run step 5 of the instructions at [JVM metrics with JMX](./single-new-eks-java-opensource-observability.md) pattern.
 
 Check whether the Sample Java Workload got deployed successfully
 

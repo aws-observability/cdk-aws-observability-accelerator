@@ -192,7 +192,7 @@
 .md-typeset :is(.note, .info) > :is(.admonition-title, summary) { background: var(--tint); }
 .md-typeset :is(.note, .info) > :is(.admonition-title, summary)::before { background-color: var(--link); }
 
-.md-typeset .cluster-paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin-top: .75rem; }
+.md-typeset .cluster-paths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .55rem; margin-top: .75rem; }
 .cluster-paths a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .6rem; padding: .72rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); background: var(--surface); }
 .cluster-paths a:hover { border-color: var(--link); }
 .cluster-paths .cluster-icon { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; border-radius: .45rem; background: #e5dcf2; color: #503c73; }
@@ -257,3 +257,13 @@
 .recovery-links a { display: flex; gap: .4rem; align-items: center; padding: .65rem; min-height: 2.4rem; border-radius: .45rem; background: var(--surface); border: 1px solid var(--border-control); font-size: .77rem; font-weight: 650; color: var(--link); }
 .recovery-links a:hover { border-color: var(--link); }
 .recovery-links svg { display: block; width: 1.05rem; height: 1.05rem; fill: currentColor; }
+
+.cluster-paths a:nth-child(3) .cluster-icon { background: #f5e2c8; color: #684321; }
+.md-typeset #workload-guides + p + ul { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); list-style: none; margin: .7rem 0 0; padding: 0; }
+.md-typeset #workload-guides + p + ul > li { display: flex; margin: 0; }
+.md-typeset #workload-guides + p + ul a { position: relative; width: 100%; padding: .7rem 1.45rem .7rem .75rem; border: 1px solid var(--border-control); border-radius: .5rem; background: var(--surface); color: var(--ink); text-decoration: none; }
+.md-typeset #workload-guides + p + ul a:is(:hover, :focus-visible) { background: var(--tint); border-color: var(--link); }
+#workload-guides + p + ul a::after { content: ""; position: absolute; top: 1rem; right: .65rem; width: .3rem; height: .3rem; border: solid var(--link); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+#workload-guides + p + ul a > span { color: var(--link); font-weight: 650; }
+#workload-guides + p + ul a:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: .12em; }
+.md-typeset #workload-guides + p + ul small { display: block; margin-top: .22rem; color: var(--muted); opacity: 1; font-size: .67rem; font-weight: 450; }

@@ -1,4 +1,6 @@
-# Single Cluster Observability - Kubecost Cost Monitoring with Secure Ingress using Cognito
+# Cost allocation with Kubecost
+
+<a id="single-cluster-observability-kubecost-cost-monitoring-with-secure-ingress-using-cognito"></a>
 
 Kubecost attributes EKS spending to workloads and namespaces. This stack stores cost metrics in Amazon Managed Service for Prometheus (AMP). The chart provides the cost dashboard and the stack requests HTTPS access through an Application Load Balancer and Amazon Cognito.
 
@@ -72,7 +74,7 @@ EOF
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern till step 7.
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern till step 7.
 At step 8, execute the following
 
 ```bash
