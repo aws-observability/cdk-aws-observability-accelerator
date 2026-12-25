@@ -72,3 +72,11 @@ def test_keep_all_exports_the_raw_tree_and_agent_usage_can_stay():
     assert [s.name for s in exporter.get_finished_spans()].count("execute_event_loop_cycle") == 2
     spans, _ = _local_tree(gateway_reports_usage=False)
     assert spans["chat"].attributes["gen_ai.usage.input_tokens"] == 10
+
+
+def test_inject_trace_headers_writes_a_w3c_traceparent():
+    provider = TracerProvider()
+    with provider.get_tracer("t").start_as_current_span("chat") as span:
+        headers = telemetry.inject_trace_headers({})
+    trace_id = format(span.get_span_context().trace_id, "032x")
+    assert headers["traceparent"].split("-")[1] == trace_id
