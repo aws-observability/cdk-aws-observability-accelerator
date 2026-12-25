@@ -116,3 +116,8 @@ export function langfuseExternalSecrets(props: LangfuseCredentialsAddOnProps) {
     }
     return manifests;
 }
+
+/** Namespaces the pattern owns. They are created here so every Secret exists before its workload. */
+export function patternNamespaces(mode: LangfuseMode): string[] {
+    return mode === 'self-hosted' ? [AGENT_NAMESPACE, GATEWAY_NAMESPACE, LANGFUSE_NAMESPACE] : [AGENT_NAMESPACE, GATEWAY_NAMESPACE];
+}
