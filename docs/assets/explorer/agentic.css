@@ -45,3 +45,10 @@
 .span-bar { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 3px; background: #abcfc114; }
 .span-bar i {
   position: absolute; top: 0; bottom: 0; left: var(--start); width: max(var(--width), 3px); border-radius: 3px;
+  background: var(--signal); transform-origin: left;
+  animation: span-arrives 9s ease-out infinite paused; animation-delay: calc(var(--order) * .32s);
+}
+.motion-enabled .span-bar i { animation-play-state: running; }
+/* The first and last frames show the full trace, so a paused or static board is complete. */
+@keyframes span-arrives { 0%, 4% { transform: scaleX(1); opacity: 1; } 8% { transform: scaleX(0); opacity: .2; } 30%, 100% { transform: scaleX(1); opacity: 1; } }
+.span-row.kind-tool .span-bar i { box-shadow: 0 0 8px 1px #ff9fb8aa; }
