@@ -248,7 +248,7 @@ The teardown below removes the add-on with the stack. The log groups that the ag
 ## Onboard a service into CloudWatch Omni (optional)
 
 The `omniOnboarding` context option also works on an existing cluster. See
-[Onboard an EKS service into an existing CloudWatch Omni space](../single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md).
+[EKS service onboarding to CloudWatch Omni](../single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md).
 
 ## Teardown
 
