@@ -297,3 +297,21 @@ export function omniSampleManifests(options: OmniOnboardingOptions): Record<stri
         trafficGenerator(options)
     ];
 }
+
+/**
+ * Deploys the sample namespace and workloads after the CloudWatch Observability add-on,
+ * whose agent DaemonSet serves the OTLP endpoint the sample exports to.
+ */
+export class OmniSampleAppAddOn implements blueprints.ClusterAddOn {
+    constructor(readonly options: OmniOnboardingOptions) {}
+
+    @blueprints.utils.dependable(blueprints.addons.CloudWatchInsights.name)
+    deploy(clusterInfo: blueprints.ClusterInfo): Promise<Construct> {
+        const cluster = clusterInfo.cluster;
+        const namespace = blueprints.utils.createNamespace(this.options.namespace, cluster, true, true,
+            undefined, labels('omni-sample'));
+        const manifest = cluster.addManifest('omni-sample-app', ...omniSampleManifests(this.options));
+        manifest.node.addDependency(namespace);
+        return Promise.resolve(manifest);
+    }
+}
