@@ -32,11 +32,11 @@ The patterns cover the following workloads and signals.
 
 ## Single EKS Cluster AWS Native Observability Accelerator
 
-![AWSNative-Architecture][native-architecture]
+![CloudWatch on a new EKS cluster][native-architecture]
 
 ## Single EKS Cluster Open Source Observability Accelerator
 
-![OpenSource-Architecture][oss-architecture]
+![Prometheus and Grafana on a new EKS cluster][oss-architecture]
 
 ## Patterns
 
@@ -159,7 +159,8 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 [v1.10.0-notes]: docs/releases/v1.10.0.md
 [explorer-preview]: docs/images/pattern-explorer.webp
-[native-architecture]: docs/images/cloud-native-arch.png
-[oss-architecture]: docs/images/oss-architecture.png
 [pattern-explorer]: https://aws-observability.github.io/cdk-aws-observability-accelerator/
 [advisor-guide]: https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/
+
+[native-architecture]: docs/images/architecture/single-new-eks-awsnative-observability.svg
+[oss-architecture]: docs/images/architecture/single-new-eks-opensource-observability.svg
