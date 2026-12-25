@@ -293,3 +293,13 @@ The agent does not send requests by itself. You pay for Bedrock only when you ca
 **The agent returns `502`.** Check `kubectl -n llm-gateway logs deploy/bifrost`. In Bedrock mode an `AccessDenied` error means the model ID in the request does not match `bedrock.modelId`. The gateway role allows only that model.
 
 **A request to Bifrost from another namespace hangs.** That is the NetworkPolicy. Only pods in the `agents` namespace can reach the gateway.
+
+## Teardown
+
+Run the following command from the root of this repository:
+
+```bash
+make pattern single-new-eks-agentic-observability destroy
+```
+
+This deletes the cluster, the self-hosted Langfuse data and the Secrets Manager secrets the stack created. Secrets Manager keeps deleted secrets for a recovery window before it removes them, so you cannot reuse the same stack name for a new secret until then. For an external Langfuse project, the stack never changes the project or your secret, so both stay. Delete the secret yourself if you no longer need it. If any EBS volumes from the Langfuse stateful sets remain, find them by the `kubernetes.io/created-for/pvc/namespace=langfuse` tag and delete them.
