@@ -179,6 +179,11 @@ test.each([
     ]) });
 });
 
+test('Auto Mode can publish OTel Container Insights', async () => {
+    const template = await synthesize(AutoModePattern, { cloudWatchInsightsMode: 'otel', cloudWatchInsightsAddOnVersion: otelVersion });
+    expect(cloudWatchAddOn(template)).toEqual({ version: otelVersion, values: otelValues });
+});
+
 test('the base cluster installs the autoscaler chart for Kubernetes 1.35', async () => {
     const template = await synthesize(SingleNewEksPattern);
     template.hasResourceProperties('Custom::AWSCDK-EKS-HelmChart', { Chart: 'cluster-autoscaler', Version: '9.59.0' });
