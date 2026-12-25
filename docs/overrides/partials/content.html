@@ -46,6 +46,13 @@
     </figure>
   {% endif %}
 </header>
+{% if cluster_counts %}
+  <nav class="cluster-paths" aria-label="Find a guide by cluster">
+    {% for kind, label, anchor, icon in [('Existing','Observe an existing cluster','existing-clusters','layers-triple-outline'), ('New','Create a new cluster','new-clusters','cube-outline')] %}
+      <a href="#{{ anchor }}"><span class="cluster-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span><span><strong>{{ label }}</strong><small>{{ cluster_counts[kind] }} CDK patterns</small></span><span aria-hidden="true">↓</span></a>
+    {% endfor %}
+  </nav>
+{% endif %}
 {% if guide_sections %}
   <nav class="guide-steps" aria-label="Guide shortcuts">{% for label, anchor in guide_sections %}<a href="#{{ anchor }}">{{ label }} <span aria-hidden="true">↓</span></a>{% endfor %}</nav>
 {% endif %}
