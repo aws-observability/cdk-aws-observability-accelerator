@@ -20,3 +20,9 @@
   background-image: radial-gradient(ellipse at 30% 0%, #23524a55, transparent 68%), linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: auto, 22px 22px, 22px 22px;
 }
+.span-tree { min-width: 0; padding: clamp(14px, 1.6vw, 22px); border: 1px solid #42615c; border-radius: 12px; background: #112c2e; }
+.span-tree-head { display: flex; align-items: center; gap: 9px; font: 12px var(--mono); color: #c0d6cf; }
+.span-tree-head strong { color: #edfff7; font-weight: 600; }
+.span-tree-head > span:last-child { margin-left: auto; color: #a0efc6; }
+.span-tree-note { margin: 8px 0 12px; color: #b5c9c2; font-size: 12px; }
+.explorer .span-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
