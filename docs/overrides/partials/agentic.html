@@ -8,3 +8,28 @@
       <button type="button" class="motion-control" id="agentic-motion" hidden>Pause trace animation</button>
     </div>
 
+    <div class="agentic-board">
+      <div class="span-tree" role="group" aria-labelledby="span-tree-title">
+        <div class="span-tree-head">
+          <span class="request-symbol" aria-hidden="true">↳</span>
+          <strong id="span-tree-title">POST /invoke · one agent request</strong><span>1.73 s</span>
+        </div>
+        <p class="span-tree-note">Spans and durations from the Langfuse trace in the guide. Bar positions are illustrative.</p>
+        <ol class="span-rows">
+          {% for depth, kind, name, detail, duration, start, width in [
+            (0, 'agent', 'invoke_agent eks-sample-agent', 'Strands agent', '1.73 s', 0, 100),
+            (1, 'llm', 'chat', 'Model turn 1', '0.90 s', 0, 52),
+            (2, 'gateway', '/v1/chat/completions', 'Bifrost gateway', '0.76 s', 4, 44),
+            (3, 'model', 'chat us.anthropic.claude-haiku-4-5', 'Amazon Bedrock', '0.69 s', 6, 40),
+            (1, 'tool', 'lookup_eks_runbook', 'Read-only tool', '0.00 s', 53, 1),
+            (1, 'llm', 'chat', 'Model turn 2', '0.82 s', 53, 47),
+            (2, 'gateway', '/v1/chat/completions', 'Bifrost gateway', '0.80 s', 54, 46),
+            (3, 'model', 'chat us.anthropic.claude-haiku-4-5', 'Amazon Bedrock', '0.80 s', 54, 46)
+          ] %}
+          <li class="span-row kind-{{ kind }}" style="--depth: {{ depth }}; --start: {{ start }}%; --width: {{ width }}%; --order: {{ loop.index0 }}">
+            <span class="span-name"><span class="span-kind">{{ kind }}</span><code>{{ name }}</code><small>{{ detail }}</small></span>
+            <span class="span-time">{{ duration }}</span>
+            <span class="span-bar" aria-hidden="true"><i></i></span>
+          </li>
+          {% endfor %}
+        </ol>
