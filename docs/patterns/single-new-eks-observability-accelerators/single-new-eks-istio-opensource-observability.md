@@ -70,7 +70,7 @@ Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source O
         }
       ]
     },
-    "Istio.pattern.enabled": true
+    "istio.pattern.enabled": true
   }
 ```
 
