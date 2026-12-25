@@ -142,9 +142,11 @@ memory limits. The traffic generator runs a 60-request burst (one request every 
 
 New cluster:
 
+Pass the option with `-c` (or set it in `cdk.json`; `make pattern` does not forward `-c`):
+
 ```bash
 make build
-make pattern single-new-eks-awsnative-observability deploy \
+npx cdk --app "npx ts-node bin/single-new-eks-awsnative-observability.ts" deploy \
   -c omniOnboarding='{"enabled":true,"environmentName":"omni-walkthrough","spaceAccount":"111122223333","spaceRegion":"us-west-2"}'
 ```
 
@@ -152,7 +154,7 @@ Existing cluster (set `existing.cluster.name` and `existing.kubectl.rolename` as
 [existing-cluster guide](../existing-eks-observability-accelerators/existing-eks-awsnative-observability.md)):
 
 ```bash
-make pattern existing-eks-awsnative-observability deploy \
+npx cdk --app "npx ts-node bin/existing-eks-awsnative-observability.ts" deploy \
   -c omniOnboarding='{"enabled":true,"environmentName":"omni-walkthrough"}'
 ```
 
@@ -292,15 +294,15 @@ in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/
 Remove the sample and its instrumentation but keep the cluster, the space and every other signal:
 
 ```bash
-make pattern single-new-eks-awsnative-observability deploy \
+npx cdk --app "npx ts-node bin/single-new-eks-awsnative-observability.ts" deploy \
   -c omniOnboarding='{"enabled":true,"sampleApp":false}'
 kubectl get namespace omni-sample   # Expected: NotFound
 ```
 
 This deletes the namespace, both Deployments and Services, the CronJob, the ConfigMap with the instrumented code and
 the sample ServiceAccount. The add-on keeps its 8.x build and OTLP endpoint for other services. To return the
-pattern to its defaults, remove `omniOnboarding` and deploy again; EKS keeps the installed add-on build if the
-default resolves to an older version, so pin `withCloudWatchInsightsProps` explicitly if you need a specific build.
+pattern to its defaults, remove `omniOnboarding` and deploy again: the add-on goes back to the pattern's automatic
+version selection and empty configuration values.
 
 To remove everything the accelerator created, run `make pattern single-new-eks-awsnative-observability destroy`.
 
