@@ -61,3 +61,21 @@ export function agentLayerAddOns(options: AgentObservabilityOptions): blueprints
         new AgentWorkloadAddOn({ options, langfuseBaseUrl: baseUrl })
     ];
 }
+
+/**
+ * Agentic observability with Langfuse: a Strands agent calls a read-only tool and a model through
+ * the Bifrost gateway; the agent and Bifrost each export OTLP directly to Langfuse, and W3C trace
+ * context joins their spans into one trace.
+ */
+export default class SingleNewEksAgenticObservabilityPattern {
+    constructor(scope: Construct, id: string) {
+        const stackId = `${id}-observability-accelerator`;
+        const account = process.env.COA_ACCOUNT_ID! || process.env.CDK_DEFAULT_ACCOUNT!;
+        const region = process.env.COA_AWS_REGION! || process.env.CDK_DEFAULT_REGION!;
+        const options = agentObservabilityOptions(scope);
+
+        agenticBaseBuilder(scope, account, region)
+            .addOns(...langfuseAddOns(options, account, region), ...agentLayerAddOns(options))
+            .build(scope, stackId);
+    }
+}
