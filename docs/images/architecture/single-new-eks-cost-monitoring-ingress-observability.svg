@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 792" width="1080" height="792" role="img" aria-labelledby="title desc" data-summary="Kubecost runs in the EKS cluster. AMP stores and serves its metrics. Route 53, ACM and Cognito support the application load balancer in front of the Kubecost service.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 980" width="1080" height="980" role="img" aria-labelledby="title desc" data-summary="Kubecost writes and queries AMP. The Ingress requests a Cognito-authenticated ALB but names a missing Service. Load balancer and DNS reconciliation depend on resolving that backend (#225).">
   <title id="title">Kubecost metrics and authenticated ingress</title>
-  <desc id="desc">Kubecost runs in the EKS cluster. AMP stores and serves its metrics. Route 53, ACM and Cognito support the application load balancer in front of the Kubecost service. Workload account contains EKS cost monitoring cluster. EKS cost monitoring cluster contains kubecost namespace. kubecost namespace contains Prometheus server. kubecost namespace contains Cost analyzer pod. Cost analyzer pod contains Kubecost cost analyzer. Cost analyzer pod contains SigV4 proxy. Workload account contains Managed Prometheus. Workload account contains Dashboard ingress. Dashboard ingress contains Amazon Route 53. Dashboard ingress contains Application LB. Dashboard ingress contains Cognito. Dashboard ingress contains ACM. Kubecost cost analyzer → query → SigV4 proxy. Prometheus server → signed remote write → Managed Prometheus. SigV4 proxy → signed query → Managed Prometheus. Amazon Route 53 → DNS → Application LB. Application LB → sign-in → Cognito. ACM → listener certificate → Application LB. Application LB → forward authenticated request → Kubecost cost analyzer.</desc>
+  <desc id="desc">Kubecost writes and queries AMP. The Ingress requests a Cognito-authenticated ALB but names a missing Service. Load balancer and DNS reconciliation depend on resolving that backend (#225). Workload account contains EKS cost monitoring cluster. EKS cost monitoring cluster contains kubecost namespace. kubecost namespace contains Prometheus server. kubecost namespace contains Cost analyzer pod. Cost analyzer pod contains Kubecost cost analyzer. Cost analyzer pod contains SigV4 proxy. kubecost namespace contains Chart Service. kubecost namespace contains Ingress kirk-ingress. Workload account contains Managed Prometheus. Dashboard client contains User browser. Workload account contains Requested dashboard ingress. Requested dashboard ingress contains Route 53. Requested dashboard ingress contains Application LB. Requested dashboard ingress contains Cognito. Requested dashboard ingress contains ACM. Kubecost cost analyzer → query → SigV4 proxy. Chart Service → selects pods → Kubecost cost analyzer. Prometheus server → signed remote write → Managed Prometheus. SigV4 proxy → signed query → Managed Prometheus. Route 53 → DNS alias → Application LB. Application LB → sign-in → Cognito. ACM → listener certificate → Application LB. User browser → HTTPS if provisioned → Application LB. Ingress kirk-ingress → requests load balancer → Application LB.</desc>
   <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
 @media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
 text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
@@ -34,121 +34,159 @@ text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
       <image width="64" height="64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAIAAAABc2X6AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAUKADAAQAAAABAAAAUAAAAAAx4ExPAAAE+UlEQVR4Ae2ba2zbVBTHYyex0yYlTcroUq1TW/pYtxWE1glNRSoFJNjEpvEBBmViWmFlaAxN4sNaBCoTYmKsSJsQr0ERDwk0iQ2kIV7atAk69UMnvrBNY4N1feXRJG1Km7Sxk5pjWUQRrl3b8XUT21Zk3Zxz7vX5nf+N763lYn83P2ox0oEbCZZlNYH1rripsKmwzipgTmmdCcrDMRXmlURnBlNhnQnKwzGcwjZeCRYxrDzWU9zSvIgjn0yJi5eCBw4tmZEkhfOfFjglJilJYa5sNzduXbJ+yxVQM3hG4qUlKSxxrIIIM4ELQqYckjScwjJuWtUD3+ZQ2XzpKgMYs8kIzhc+Xh4yGIY2Pcbrni8G6bNPBjCTSuULXw55GO6mtRzAOF7x6dGKT9624Mtw9WW4ZMmWNkfTGsfdja6HW3OYmwq7ag6M46UdO7hkPR1PWHBMYeJKu2kNXLL5fnuljx71p/whe9Uq5wMtSjNX2E9bYJD3WVbeWN/J2GffQMMDXzFNRdYU2PVIq72yAuSd+fHCzPdnU6EIUVvlbL1XoViKumkCjGG2FWVFG5o8zz3JyWtZWGDoVOyLU6zIne3gggBtpJax8ZBeUIwknA+2ENWVoKd9dQWcMQfJdadHAyAv15757hfP7seJumrfh4fBwswnwQv60yN+6uZI/Fw/Q9FcpIpnJMDup7Z59+3KzjI9Oc2SDI/FPj8F8nIuhqIC+3vcT2/nimL1uIm6Kvhw3kgR+c/pn7IHUaWNBDh+fsDdvh0A0lPToa63qOtDC7PxRdOl/roVPnSMc+EuJ9lYW36kGy9xpoLhRP+lRbvkaETyG6aHx/3Pd6cjk8Ds3bszI+kSueKYd/8ultYf8nd2pSYiS8QrciMBhkzooVE26VDEcc8633tvAIZ4elZ3ie/9N8nGOnoswHYMTIjHK/aiAmaZRwP+PQfp8SC5vsH3wWFr6W1CWcJEgPsW2VBDj4xzZRKKzN2OEBiSA6ECe7oAA2Dgab5QuiuP98CCTLGTojsdnhQKU8WOFphlDkcnXu2Fhs13h1DGtnLWFX6tNx2dEopRy44cGBKFVQfOySvXhZJOXmVdtko2DPWhBTC5fg1gzP/xJwdT1HzXqq/fhQ9ssDgLVwvHunrUtDA+knX4f3k7mhrAkrx8zeotLTvQ4drcxgXAjWr2h/PR433JKzfAQuoDGCPsRH2NhWHItfXlR16B9YlJUlN9Jy2YxdOxw7Wlrfi+jbEvT7PAjbXsM5D/9mFcUVQ/I1eYaKjB7OxVvC+ym81E/2Dk6EewtYB2/Odfyw7uLd60wbvvGfgK+23iztXUjVvQRncgB878MmETEu09Eb8wkIGBJTr40uvwZ8btL3daV3jBTq6tK3hgoEpPz8yeOTt54itmbj5Dm2nEz12cG/jd88JOeMSVGgtm7IgayBVO/DY4/FC7ePYLibnoOx/DRzxMFa8Wy5Iqiao1iAmsViXzdRzVfsP8tyyy3wnhe+UWJHs0uX2z4w03pVVTWFwBcW+2AqjbhlPYcMCqTWn+bSl7GvO9QlM3u5dQTC52U2Gl1RNXRtyr9JpK+hlOYRNYyTQppD6GU1jGsiR9aVFLcZFbneJkJCkMb9erxYBuHHhaJmVwzPwPcSllKuAYSVO6gPl4qZvAvJLozGAqrDNBeTimwryS6MxgKqwzQXk4psK8kujMYDiF/wUEx21BInz9LQAAAABJRU5ErkJggg==" />
     </symbol>
   </defs>
-  <rect x="0" y="0" width="1080" height="792" rx="14" fill="var(--paper)" />
+  <rect x="0" y="0" width="1080" height="980" rx="14" fill="var(--paper)" />
   <g>
-    <g data-zone="region" data-parent="" data-title="Workload account">
-      <rect x="16" y="18" width="1048" height="752" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+    <g data-zone="account" data-parent="" data-title="Workload account">
+      <rect x="16" y="18" width="1048" height="828" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
       <rect x="31" y="32" width="5" height="15" rx="2" fill="var(--account)" />
       <text x="44" y="47" class="scope-name">Workload account</text>
     </g>
-    <g data-zone="eks" data-parent="region" data-title="EKS cost monitoring cluster">
-      <rect x="39" y="73" width="1002" height="330" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
-      <use href="#icon-eks" x="52" y="84" width="25" height="25" />
-      <text x="86" y="102" class="scope-name">EKS cost monitoring cluster</text>
+    <g data-zone="eks" data-parent="account" data-title="EKS cost monitoring cluster">
+      <rect x="37" y="72" width="1006" height="403" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
+      <use href="#icon-eks" x="50" y="83" width="25" height="25" />
+      <text x="84" y="101" class="scope-name">EKS cost monitoring cluster</text>
     </g>
     <g data-zone="ns" data-parent="eks" data-title="kubecost namespace">
-      <rect x="61" y="126" width="955" height="254" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
-      <rect x="76" y="140" width="5" height="15" rx="2" fill="var(--blue)" />
-      <text x="89" y="155" class="scope-name">kubecost namespace</text>
+      <rect x="58" y="130" width="965" height="320" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="73" y="144" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="86" y="159" class="scope-name">kubecost namespace</text>
     </g>
     <g data-zone="pod" data-parent="ns" data-title="Cost analyzer pod">
-      <rect x="353" y="178" width="638" height="179" rx="12" fill="var(--telemetry)" stroke="var(--purple)" stroke-width="1.5" />
-      <rect x="368" y="192" width="5" height="15" rx="2" fill="var(--purple)" />
-      <text x="381" y="207" class="scope-name">Cost analyzer pod</text>
+      <rect x="309" y="180" width="385" height="227" rx="12" fill="var(--telemetry)" stroke="var(--purple)" stroke-width="1.5" />
+      <rect x="324" y="194" width="5" height="15" rx="2" fill="var(--purple)" />
+      <text x="337" y="209" class="scope-name">Cost analyzer pod</text>
     </g>
-    <g data-zone="ingress" data-parent="region" data-title="Dashboard ingress">
-      <rect x="40" y="573" width="1001" height="170" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
-      <rect x="55" y="587" width="5" height="15" rx="2" fill="var(--account)" />
-      <text x="68" y="602" class="scope-name">Dashboard ingress</text>
+    <g data-zone="viewer" data-parent="" data-title="Dashboard client">
+      <rect x="303" y="865" width="476" height="94" rx="12" fill="var(--external)" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="8 5" />
+      <rect x="318" y="879" width="5" height="15" rx="2" fill="var(--green)" />
+      <text x="331" y="894" class="scope-name">Dashboard client</text>
+    </g>
+    <g data-zone="access" data-parent="account" data-title="Requested dashboard ingress">
+      <rect x="40" y="662" width="1000" height="164" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="55" y="676" width="5" height="15" rx="2" fill="var(--account)" />
+      <text x="68" y="691" class="scope-name">Requested dashboard ingress</text>
     </g>
   </g>
   <g fill="none">
-    <polyline points="603,281.5 738,281.5" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="ui" data-to="proxy" data-label="Kubecost cost analyzer → query → SigV4 proxy" />
-    <polyline points="203,280 203,429 225,429 225,461" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="prom" data-to="amp" data-label="Prometheus server → signed remote write → Managed Prometheus" />
-    <polyline points="853.5,320 853.5,429 400,429 400,497 361,497" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="proxy" data-to="amp" data-label="SigV4 proxy → signed query → Managed Prometheus" stroke-dasharray="5 4" />
-    <polyline points="280,672.5 340,672.5" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="zone" data-to="alb" data-label="Amazon Route 53 → DNS → Application LB" />
-    <polyline points="564,672.5 645,672.5" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="alb" data-to="auth" data-label="Application LB → sign-in → Cognito" stroke-dasharray="5 4" />
-    <polyline points="973.5,635 973.5,617 501.28,617 501.28,635" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="cert" data-to="alb" data-label="ACM → listener certificate → Application LB" stroke-dasharray="5 4" />
-    <polyline points="452,635 452,548 490,548 490,320" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="alb" data-to="ui" data-label="Application LB → forward authenticated request → Kubecost cost analyzer" />
+    <polyline points="500.5,290 500.5,322" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="ui" data-to="proxy" data-label="Kubecost cost analyzer → query → SigV4 proxy" stroke-dasharray="5 4" />
+    <polyline points="739,255.5 739,252 671,252 671,261" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="svc" data-to="ui" data-label="Chart Service → selects pods → Kubecost cost analyzer" stroke-dasharray="5 4" />
+    <g data-gap="Backend unresolved (#225)">
+      <style>:root{--gap:#95431a}@media(prefers-color-scheme:dark){:root{--gap:#ffad83}}</style>
+      <path d="M869.0 343V327.5 M869.0 313.5V298 M865.0 316.5l8 8 M865.0 324.5l8 -8" stroke="var(--gap)" stroke-width="2.5" stroke-dasharray="3 2" />
+    </g>
+    <polyline points="180,286 180,502 181.36,502 181.36,524" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="prom" data-to="amp" data-label="Prometheus server → signed remote write → Managed Prometheus" />
+    <polyline points="500.5,380 500.5,562 429,562" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="proxy" data-to="amp" data-label="SigV4 proxy → signed query → Managed Prometheus" stroke-dasharray="5 4" />
+    <polyline points="271,758.5 332,758.5" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="dns" data-to="alb" data-label="Route 53 → DNS alias → Application LB" stroke-dasharray="5 4" />
+    <polyline points="553,758.5 631,758.5" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="alb" data-to="auth" data-label="Application LB → sign-in → Cognito" stroke-dasharray="5 4" />
+    <polyline points="925.5,721 925.5,704 508.8,704 508.8,721" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="cert" data-to="alb" data-label="ACM → listener certificate → Application LB" stroke-dasharray="5 4" />
+    <polyline points="539.5,903 539.5,855 442.5,855 442.5,796" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="browser" data-to="alb" data-label="User browser → HTTPS if provisioned → Application LB" />
+    <polyline points="999,383.5 1029,383.5 1029,621 442.5,621 442.5,721" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="ingress" data-to="alb" data-label="Ingress kirk-ingress → requests load balancer → Application LB" stroke-dasharray="5 4" />
   </g>
   <g>
     <g data-node="prom" data-parent="ns" data-title="Prometheus server">
-      <title>Prometheus server · Kubecost service account</title>
-      <rect x="82" y="204" width="242" height="76" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <rect x="93" y="226.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
-      <svg x="96" y="229.0" width="26" height="26" viewBox="0 0 24 24">
+      <title>Prometheus server · Kubecost metrics</title>
+      <rect x="77" y="209" width="206" height="77" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="88" y="231.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="91" y="234.5" width="26" height="26" viewBox="0 0 24 24">
         <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
       </svg>
-      <text x="134" y="239.5" class="node-title">Prometheus server</text>
-      <text x="134" y="257.5" class="node-detail">Kubecost service account</text>
+      <text x="129" y="236.0" class="node-title">Prometheus</text>
+      <text x="129" y="254.0" class="node-title">server</text>
+      <text x="129" y="272.0" class="node-detail">Kubecost metrics</text>
     </g>
     <g data-node="ui" data-parent="pod" data-title="Kubecost cost analyzer">
       <title>Kubecost cost analyzer · Dashboard and cost model</title>
-      <rect x="377" y="243" width="226" height="77" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <rect x="388" y="265.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
-      <svg x="391" y="268.5" width="26" height="26" viewBox="0 0 24 24">
+      <rect x="330" y="232" width="341" height="58" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="341" y="245.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="344" y="248.0" width="26" height="26" viewBox="0 0 24 24">
         <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
       </svg>
-      <text x="429" y="262.5" class="node-title">Kubecost cost</text>
-      <text x="429" y="280.5" class="node-title">analyzer</text>
-      <text x="429" y="298.5" class="node-detail">Dashboard and cost</text>
-      <text x="429" y="313.5" class="node-detail">model</text>
+      <text x="382" y="258.5" class="node-title">Kubecost cost analyzer</text>
+      <text x="382" y="276.5" class="node-detail">Dashboard and cost model</text>
     </g>
     <g data-node="proxy" data-parent="pod" data-title="SigV4 proxy">
-      <title>SigV4 proxy · Signs AMP queries</title>
-      <rect x="738" y="243" width="231" height="77" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <rect x="749" y="265.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
-      <svg x="752" y="268.5" width="26" height="26" viewBox="0 0 24 24">
+      <title>SigV4 proxy · Signs queries to AMP</title>
+      <rect x="330" y="322" width="341" height="58" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="341" y="335.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="344" y="338.0" width="26" height="26" viewBox="0 0 24 24">
         <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
       </svg>
-      <text x="790" y="279.0" class="node-title">SigV4 proxy</text>
-      <text x="790" y="297.0" class="node-detail">Signs AMP queries</text>
+      <text x="382" y="348.5" class="node-title">SigV4 proxy</text>
+      <text x="382" y="366.5" class="node-detail">Signs queries to AMP</text>
     </g>
-    <g data-node="amp" data-parent="region" data-title="Managed Prometheus">
+    <g data-node="svc" data-parent="ns" data-title="Chart Service">
+      <title>Chart Service · kubecost-cost-analyzer · 9090</title>
+      <rect x="739" y="213" width="260" height="85" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-eks" x="750" y="239.5" width="32" height="32" />
+      <text x="791" y="245.5" class="node-title">Chart Service</text>
+      <text x="791" y="263.5" class="node-detail">kubecost-cost-analyzer ·</text>
+      <text x="791" y="278.5" class="node-detail">9090</text>
+    </g>
+    <g data-node="ingress" data-parent="ns" data-title="Ingress kirk-ingress">
+      <title>Ingress kirk-ingress · Upstream backend name mismatch</title>
+      <rect x="739" y="343" width="260" height="81" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-eks" x="750" y="367.5" width="32" height="32" />
+      <text x="791" y="364.5" class="node-title">Ingress kirk-</text>
+      <text x="791" y="382.5" class="node-title">ingress</text>
+      <text x="791" y="400.5" class="node-detail">Upstream backend name</text>
+      <text x="791" y="415.5" class="node-detail">mismatch</text>
+    </g>
+    <g data-node="amp" data-parent="account" data-title="Managed Prometheus">
       <title>Managed Prometheus · AMP workspace</title>
-      <rect x="89" y="461" width="272" height="72" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <use href="#icon-amp" x="100" y="481.0" width="32" height="32" />
-      <text x="141" y="494.5" class="node-title">Managed Prometheus</text>
-      <text x="141" y="512.5" class="node-detail">AMP workspace</text>
+      <rect x="127" y="524" width="302" height="76" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-amp" x="138" y="546.0" width="32" height="32" />
+      <text x="179" y="559.5" class="node-title">Managed Prometheus</text>
+      <text x="179" y="577.5" class="node-detail">AMP workspace</text>
     </g>
-    <g data-node="zone" data-parent="ingress" data-title="Amazon Route 53">
-      <title>Amazon Route 53 · Existing global hosted zone</title>
-      <rect x="60" y="635" width="220" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <use href="#icon-dns" x="71" y="656.5" width="32" height="32" />
-      <text x="112" y="662.5" class="node-title">Amazon Route 53</text>
-      <text x="112" y="680.5" class="node-detail">Existing global</text>
-      <text x="112" y="695.5" class="node-detail">hosted zone</text>
+    <g data-node="browser" data-parent="viewer" data-title="User browser">
+      <title>User browser</title>
+      <rect x="324" y="903" width="431" height="46" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="335" y="910.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="338" y="913.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21c0-8 16-8 16 0" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="376" y="931.0" class="node-title">User browser</text>
     </g>
-    <g data-node="alb" data-parent="ingress" data-title="Application LB">
-      <title>Application LB · HTTPS listener</title>
-      <rect x="340" y="635" width="224" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <use href="#icon-alb" x="351" y="656.5" width="32" height="32" />
-      <text x="392" y="670.0" class="node-title">Application LB</text>
-      <text x="392" y="688.0" class="node-detail">HTTPS listener</text>
+    <g data-node="dns" data-parent="access" data-title="Route 53">
+      <title>Route 53 · Existing hosted zone</title>
+      <rect x="58" y="721" width="213" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-dns" x="69" y="742.5" width="32" height="32" />
+      <text x="110" y="756.0" class="node-title">Route 53</text>
+      <text x="110" y="774.0" class="node-detail">Existing hosted zone</text>
     </g>
-    <g data-node="auth" data-parent="ingress" data-title="Cognito">
+    <g data-node="alb" data-parent="access" data-title="Application LB">
+      <title>Application LB · Requested HTTPS listener</title>
+      <rect x="332" y="721" width="221" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-alb" x="343" y="742.5" width="32" height="32" />
+      <text x="384" y="748.5" class="node-title">Application LB</text>
+      <text x="384" y="766.5" class="node-detail">Requested HTTPS</text>
+      <text x="384" y="781.5" class="node-detail">listener</text>
+    </g>
+    <g data-node="auth" data-parent="access" data-title="Cognito">
       <title>Cognito · User pool</title>
-      <rect x="645" y="635" width="171" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <use href="#icon-cognito" x="656" y="658.0" width="29" height="29" />
-      <text x="694" y="670.0" class="node-title">Cognito</text>
-      <text x="694" y="688.0" class="node-detail">User pool</text>
+      <rect x="631" y="721" width="177" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cognito" x="642" y="744.0" width="29" height="29" />
+      <text x="680" y="756.0" class="node-title">Cognito</text>
+      <text x="680" y="774.0" class="node-detail">User pool</text>
     </g>
-    <g data-node="cert" data-parent="ingress" data-title="ACM">
+    <g data-node="cert" data-parent="access" data-title="ACM">
       <title>ACM · TLS certificate</title>
-      <rect x="846" y="635" width="170" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
-      <use href="#icon-acm" x="857" y="658.0" width="29" height="29" />
-      <text x="895" y="662.5" class="node-title">ACM</text>
-      <text x="895" y="680.5" class="node-detail">TLS</text>
-      <text x="895" y="695.5" class="node-detail">certificate</text>
+      <rect x="836" y="721" width="179" height="75" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-acm" x="847" y="744.0" width="29" height="29" />
+      <text x="885" y="756.0" class="node-title">ACM</text>
+      <text x="885" y="774.0" class="node-detail">TLS certificate</text>
     </g>
   </g>
   <g>
-    <text x="670" y="273" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">query</text>
-    <text x="244" y="431" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">signed remote write</text>
-    <text x="653" y="423" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">signed query</text>
-    <text x="309" y="663" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">DNS</text>
-    <text x="605" y="663" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign-in</text>
-    <text x="741" y="613" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">listener certificate</text>
-    <text x="521" y="548" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">forward authenticated request</text>
+    <text x="527" y="311" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">query</text>
+    <text x="704" y="244" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">selects pods</text>
+    <text x="857.0" y="324.5" class="wire-label" text-anchor="end" stroke="var(--paper)" stroke-width="4" paint-order="stroke">Backend unresolved (#225)</text>
+    <text x="222" y="499" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">signed remote write</text>
+    <text x="525" y="501" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">signed query</text>
+    <text x="301" y="750" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">DNS alias</text>
+    <text x="590" y="750" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign-in</text>
+    <text x="751" y="698" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">listener certificate</text>
+    <text x="554" y="848" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">HTTPS if provisioned</text>
+    <text x="903" y="616" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">requests load balancer</text>
   </g>
 </svg>

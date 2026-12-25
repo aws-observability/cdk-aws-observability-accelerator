@@ -383,50 +383,143 @@ def foundation():
 def cost():
     d = Diagram(
         "Kubecost metrics and authenticated ingress",
-        "Kubecost runs in the EKS cluster. AMP stores and serves its metrics. Route 53, ACM and Cognito support the application load balancer in front of the Kubecost service.",
-        792,
+        "Kubecost writes and queries AMP. The Ingress requests a Cognito-authenticated ALB but names a missing Service. Load balancer and DNS reconciliation depend on resolving that backend (#225).",
+        980,
     )
-    d.zone("region", (16, 18, 1048, 752), "Workload account")
-    d.zone("eks", (39, 73, 1002, 330), "EKS cost monitoring cluster", "cluster", "region", icon="eks")
-    d.zone("ns", (61, 126, 955, 254), "kubecost namespace", "compute", "eks")
-    d.node("prom", "ns", (82, 204, 242, 76), "Prometheus server", "Kubecost service account", "agent")
-    d.zone("pod", (353, 178, 638, 179), "Cost analyzer pod", "collector", "ns")
-    d.node("ui", "pod", (377, 243, 226, 77), "Kubecost cost analyzer", "Dashboard and cost model")
-    d.node("proxy", "pod", (738, 243, 231, 77), "SigV4 proxy", "Signs AMP queries", "agent")
-    d.wire("ui", "proxy", "query", start="e", end="w", at=(670, 273))
-    d.node("amp", "region", (89, 461, 272, 72), "Managed Prometheus", "AMP workspace", "amp")
-    elbow(d, "prom", "amp", "signed remote write", 429, at=(244, 431))
+    d.zone("account", (16, 18, 1048, 828), "Workload account")
+    d.zone("eks", (37, 72, 1006, 403), "EKS cost monitoring cluster", "cluster", "account", icon="eks")
+    d.zone("ns", (58, 130, 965, 320), "kubecost namespace", "compute", "eks")
+    d.node("prom", "ns", (77, 209, 206, 77), "Prometheus server", "Kubecost metrics", "agent")
+    d.zone("pod", (309, 180, 385, 227), "Cost analyzer pod", "collector", "ns")
+    d.node("ui", "pod", (330, 232, 341, 58), "Kubecost cost analyzer", "Dashboard and cost model")
+    d.node("proxy", "pod", (330, 322, 341, 58), "SigV4 proxy", "Signs queries to AMP", "agent")
+    d.node("svc", "ns", (739, 213, 260, 85), "Chart Service", "kubecost-cost-analyzer · 9090", "eks")
+    d.node(
+        "ingress", "ns", (739, 343, 260, 81), "Ingress kirk-ingress", "Upstream backend name mismatch", "eks"
+    )
+    d.wire("ui", "proxy", "query", at=(527, 311), control=True)
+    elbow(d, "svc", "ui", "selects pods", 252, start="w", end="e", at=(704, 244), control=True)
+    d.gap("ingress", "svc", "Backend unresolved (#225)")
+    d.node("amp", "account", (127, 524, 302, 76), "Managed Prometheus", "AMP workspace", "amp")
+    elbow(d, "prom", "amp", "signed remote write", 502, tf=0.18, at=(222, 499))
     d.wire(
-        "proxy",
-        "amp",
-        "signed query",
-        start="s",
-        end="e",
-        via=[(853.5, 429), (400, 429), (400, 497)],
-        at=(653, 423),
-        control=True,
+        "proxy", "amp", "signed query", start="s", end="e", via=[(500.5, 562)], at=(525, 501), control=True
     )
-    d.zone("ingress", (40, 573, 1001, 170), "Dashboard ingress", "account", "region")
-    d.node("zone", "ingress", (60, 635, 220, 75), "Amazon Route 53", "Existing global hosted zone", "dns")
-    d.node("alb", "ingress", (340, 635, 224, 75), "Application LB", "HTTPS listener", "alb")
-    d.node("auth", "ingress", (645, 635, 171, 75), "Cognito", "User pool", "cognito")
-    d.node("cert", "ingress", (846, 635, 170, 75), "ACM", "TLS certificate", "acm")
-    d.wire("zone", "alb", "DNS", start="e", end="w", at=(309, 663))
-    d.wire("alb", "auth", "sign-in", start="e", end="w", at=(605, 663), control=True)
+    d.zone("viewer", (303, 865, 476, 94), "Dashboard client", "external", supplied=True)
+    d.node("browser", "viewer", (324, 903, 431, 46), "User browser", "", "user")
+    d.zone("access", (40, 662, 1000, 164), "Requested dashboard ingress", "account", "account")
+    d.node("dns", "access", (58, 721, 213, 75), "Route 53", "Existing hosted zone", "dns")
+    d.node("alb", "access", (332, 721, 221, 75), "Application LB", "Requested HTTPS listener", "alb")
+    d.node("auth", "access", (631, 721, 177, 75), "Cognito", "User pool", "cognito")
+    d.node("cert", "access", (836, 721, 179, 75), "ACM", "TLS certificate", "acm")
+    d.wire("dns", "alb", "DNS alias", start="e", end="w", at=(301, 750), control=True)
+    d.wire("alb", "auth", "sign-in", start="e", end="w", at=(590, 750), control=True)
     elbow(
-        d,
-        "cert",
+        d, "cert", "alb", "listener certificate", 704, start="n", end="n", tf=0.8, at=(751, 698), control=True
+    )
+    elbow(d, "browser", "alb", "HTTPS if provisioned", 855, start="n", end="s", at=(554, 848))
+    d.wire(
+        "ingress",
         "alb",
-        "listener certificate",
-        617,
-        start="n",
+        "requests load balancer",
+        start="e",
         end="n",
-        sf=0.75,
-        tf=0.72,
-        at=(741, 613),
+        via=[(1029, 383.5), (1029, 621), (442.5, 621)],
+        at=(903, 616),
         control=True,
     )
-    elbow(d, "alb", "ui", "forward authenticated request", 548, start="n", end="s", at=(521, 548))
+    return d
+
+
+def kubecost_telemetry():
+    d = Diagram(
+        "Kubecost collectors and log delivery",
+        "Chart Prometheus scrapes Kubecost over the internal Service. ADOT also writes cluster metrics to AMP, but its Kubecost job targets the ingress hostname on port 9003. The Ingress requests only ports 80 and 443 (#225). Fluent Bit and node-local ADOT filelog send logs separately.",
+        695,
+    )
+    d.zone("account", (16, 18, 1048, 653), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 74, 1006, 385), "Managed-node EKS cluster", "cluster", "account", icon="eks")
+    d.zone("cost", (58, 131, 269, 291), "kubecost namespace", "compute", "eks")
+    d.node("svc", "cost", (76, 188, 231, 65), "Chart Service", "Cost metrics on port 9003")
+    d.node("prom", "cost", (76, 324, 231, 67), "Prometheus server", "Signed remote write", "agent")
+    d.zone("node", (345, 131, 678, 291), "Node hosting the ADOT Deployment", "compute", "eks")
+    d.node(
+        "target", "node", (363, 185, 266, 69), "ADOT scrape target", "Ingress hostname · HTTP 9003", "agent"
+    )
+    d.node("files", "node", (692, 188, 300, 65), "Container log files", "Local /var/log")
+    d.node(
+        "collector",
+        "node",
+        (363, 323, 266, 69),
+        "ADOT Collector",
+        "Prometheus and filelog receivers",
+        "agent",
+    )
+    d.node("fluent", "node", (720, 323, 271, 69), "Fluent Bit", "DaemonSet on eligible nodes", "agent")
+    d.wire("svc", "prom", "scraped samples", at=(246, 293))
+    d.gap("collector", "target", "No listener on 9003")
+    elbow(d, "files", "collector", "filelog reads", 284, sf=0.2, tf=0.76, at=(653, 279))
+    elbow(d, "files", "fluent", "tail pod logs", 286, sf=0.78, at=(916, 284))
+    d.node("amp", "account", (100, 552, 276, 70), "Managed Prometheus", "AMP workspace", "amp")
+    d.node("adotlogs", "account", (426, 552, 264, 70), "CloudWatch Logs", "ADOT log group", "cw")
+    d.node("fblogs", "account", (731, 552, 267, 70), "CloudWatch Logs", "Fluent Bit log groups", "cw")
+    elbow(d, "prom", "amp", "remote write", 489, tf=0.25, at=(197, 493))
+    elbow(d, "collector", "amp", "remote write", 482, sf=0.22, tf=0.75, at=(373, 476))
+    elbow(d, "collector", "adotlogs", "export logs", 508, sf=0.8, at=(605, 509))
+    elbow(d, "fluent", "fblogs", "log delivery", 508, at=(909, 505))
+    return d
+
+
+def dashboard_delivery():
+    d = Diagram(
+        "How dashboards reach Grafana",
+        "Flux reads the dashboard repository. External Secrets reads the SSM parameter. The Grafana Operator uses the resulting Secret to configure the external workspace and its AMP, CloudWatch and X-Ray data sources.",
+        773,
+    )
+    d.zone("remote", (20, 18, 480, 125), "Dashboard source", "external", supplied=True)
+    d.node("git", "remote", (45, 66, 430, 55), "Git repository", "Dashboard manifests", "stack")
+    d.zone("account", (20, 175, 1040, 425), "Workload account")
+    d.node("ssm", "account", (593, 204, 419, 62), "Parameter Store", "Supplied Grafana credential", "ssm")
+    d.zone("cluster", (40, 301, 1000, 280), "EKS cluster", "cluster", "account", icon="eks")
+    d.node(
+        "flux",
+        "cluster",
+        (62, 359, 269, 70),
+        "Flux controllers",
+        "GitRepository and Kustomization",
+        "operator",
+    )
+    d.node(
+        "resources",
+        "cluster",
+        (62, 474, 269, 72),
+        "Grafana resources",
+        "Instance, dashboards and data sources",
+        "stack",
+    )
+    d.node(
+        "eso",
+        "cluster",
+        (701, 359, 311, 70),
+        "External Secrets Operator",
+        "ExternalSecret and ClusterSecretStore",
+        "operator",
+    )
+    d.node(
+        "secret", "cluster", (701, 474, 311, 72), "Kubernetes Secret", "grafana-admin-credentials", "stack"
+    )
+    d.node(
+        "operator", "cluster", (383, 474, 257, 72), "Grafana Operator", "Reconciles the resources", "operator"
+    )
+    elbow(d, "flux", "git", "fetch manifests", 163, start="n", end="s", at=(247, 162), control=True)
+    d.wire("flux", "resources", "applies CRs", at=(239, 453), control=True)
+    d.wire("operator", "resources", "watches", start="w", end="e", at=(357, 501), control=True)
+    elbow(d, "eso", "ssm", "reads parameter", 284, start="n", end="s", at=(887, 285), control=True)
+    d.wire("eso", "secret", "writes Secret", at=(911, 453), control=True)
+    d.wire("operator", "secret", "reads", start="e", end="w", at=(671, 501), control=True)
+    d.zone("external", (234, 614, 612, 110), "Supplied workspace", "external", supplied=True)
+    d.node("amg", "external", (258, 663, 564, 46), "Amazon Managed Grafana", "", "amg")
+    elbow(d, "operator", "amg", "configure dashboards and data sources", 602, at=(647, 603), control=True)
     return d
 
 
@@ -616,6 +709,7 @@ def catalogue():
         ),
         "multi-acc-new-eks-mixed-observability": multi(),
         "assistant-workflow": assistant(),
+        "kubecost-telemetry": kubecost_telemetry(),
     }
     models.update(
         {
