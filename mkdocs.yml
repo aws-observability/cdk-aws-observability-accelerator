@@ -1,4 +1,5 @@
-site_name: AWS CDK Observability Accelerator
+site_name: AWS Observability Accelerators
+site_description: Observability for self-managed AI on Amazon EKS and managed AI on Amazon Bedrock and AgentCore, with AWS CDK application patterns and AIOps investigations.
 docs_dir: "docs"
 exclude_docs: |
   /overrides/
