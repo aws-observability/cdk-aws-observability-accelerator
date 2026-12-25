@@ -10,6 +10,10 @@
 
 Where did the time go in an AI request? For a model you run on EKS, an investigation might start with GPU utilization or a serving queue. For a managed agent, it might start with a model invocation or a slow tool call. **AWS Observability Accelerators** brings those questions together in one collection of AWS CDK patterns, dashboards and investigation guides. [Open the interactive explorer][pattern-explorer].
 
+[![AWS Observability Accelerators landing page showing one request through metrics, logs and traces][explorer-preview]][pattern-explorer]
+
+**Try the explorer.** Select **Find a pattern** on the home page. Enter “I already have an EKS cluster and want CloudWatch” to preview its dashboard, architecture and verification steps. Enter “Trace my agent on AgentCore” to open the managed-agent roadmap. To explore the same catalog in Claude Code, Codex, Kiro or Kiro Crew, [connect the local pattern advisor][advisor-guide].
+
 ## Choose your starting point
 
 | Track | What you can do | Availability |
@@ -19,10 +23,6 @@ Where did the time go in an AI request? For a model you run on EKS, an investiga
 | [AIOps investigations][aiops-guide] | Explore alert intake, read-only EKS investigation and an incident handoff from CloudWatch Omni to AWS Ops Agent. | Planned · [AIOps backlog][aiops-track] |
 
 **Running an application on EKS?** Choose from 16 deployable CDK stacks and nine additional workload walkthroughs, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 EKS guides][eks-guides].
-
-[![AWS Observability Accelerators home page with an NVIDIA GPU dashboard and paths for self-managed AI, managed AI and AIOps][explorer-preview]][pattern-explorer]
-
-**Try the explorer.** Enter “I already have an EKS cluster and want CloudWatch” to preview its dashboard, architecture and verification steps. Enter “Trace my agent on AgentCore” to open the managed-agent roadmap. To explore the same catalog in Claude Code, Codex, Kiro or Kiro Crew, [connect the local pattern advisor][advisor-guide].
 
 ## Explore EKS architectures
 
