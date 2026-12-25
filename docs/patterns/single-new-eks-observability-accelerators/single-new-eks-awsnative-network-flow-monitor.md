@@ -128,7 +128,19 @@ kubectl -n nfm-traffic logs job/iperf3-client | tail -4
 ```
 
 The two pods show different `NODE` values, and the client summary shows the bytes sent and received and the
-`Retr` (TCP retransmit) count.
+`Retr` (TCP retransmit) count. If the first client pod starts before the server listens it fails with
+`Connection refused`, and the Job retries it (up to two retries). A local run on a three-node kind cluster
+(no AWS) printed:
+
+```console
+NAME                            APP             NODE              PHASE
+iperf3-client-vnspb             iperf3-client   coa-217-worker2   Succeeded
+iperf3-server-84c655c77-mcjkk   iperf3-server   coa-217-worker    Running
+
+[ ID] Interval           Transfer     Bitrate         Retr
+[  4]   0.00-60.00  sec   143 MBytes  20.0 Mbits/sec    0            sender
+[  4]   0.00-60.00  sec   143 MBytes  20.0 Mbits/sec                  receiver
+```
 
 ### 3. Find the flow in the EKS console
 
