@@ -36,3 +36,28 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 4. Client-supplied IDs are accepted only if they are 8–128 characters of `[A-Za-z0-9._:-]`, so free text such as an e-mail address cannot become a span attribute. The agent logs only the session ID, trace ID, pod name and duration of each turn, never prompt or answer text.
 
 **What Strands supplies automatically.** Strands Agents creates the `invoke_agent <name>`, `execute_agent_loop_cycle`, `chat` and `execute_tool <tool>` spans with `gen_ai.*` attributes, and copies any `trace_attributes` you pass to its `Agent` onto them ([Strands traces](https://strandsagents.com/latest/documentation/docs/user-guide/observability-evaluation/traces/)). It does not choose a conversation ID for you, and it does not tag the HTTP server span that is the root of the trace in a web service, so the application must do both. Omni uses only `session.id`; `gen_ai.conversation.id` is ignored for grouping.
+
+## Prerequisites
+
+- Everything in the [agentic observability pattern prerequisites](./single-new-eks-agentic-observability.md#prerequisites) (AWS CLI, kubectl, CDK, Node.js, Docker for the agent image).
+- **An existing CloudWatch Omni space** in the same account and Region as the cluster, with its CloudWatch Dataset integration. Setting up a space on the [Omni setup page](https://setup.cloudwatch-omni.global.app.aws/) creates the integration. Forwarding is same-account and same-Region, and log groups in the Delivery log class do not forward ([Send telemetry to CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-telemetry.html)). The spans log group this pattern creates is in the Standard class.
+- **Transaction Search enabled** in the account and Region. Traces sent before it is enabled are not searchable, and spans that reach the log group do not appear under Agent traces without it ([Send AI agent telemetry](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html)). Check it with:
+
+  ```bash
+  aws xray get-trace-segment-destination --region $AWS_REGION
+  ```
+
+  Expected output when it is active:
+
+  ```json
+  {
+      "Destination": "CloudWatchLogs",
+      "Status": "ACTIVE"
+  }
+  ```
+
+  If it is not active, ask the account administrator to [enable Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html), or set `enableTransactionSearch: true` (below) in an account you own. It takes about 10 minutes to take effect.
+- **Region**: one where sending spans to your own log group is available; see the list in [Sending spans to your own log group](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search-custom-log-group.html#CloudWatch-Transaction-Search-custom-log-group-regions) (for example `us-east-1`, `us-west-2`, `eu-west-1`) and where your Omni space is.
+- **IAM for the deploying principal**: permission to create IAM roles, CloudWatch Logs log groups and EKS Pod Identity associations, in addition to what the base pattern needs. With `enableTransactionSearch`, also `logs:PutResourcePolicy`, `xray:UpdateTraceSegmentDestination` and `xray:UpdateIndexingRule` (the full list is in [Enable transaction search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html#Enable-TransactionSearch-prerequisites)).
+- **IAM for the agent pods** is created by the stack: the AWS managed policy `AWSXrayWriteOnlyAccess` and `logs:CreateLogStream` and `logs:PutLogEvents` on the spans log group only.
+- **Omni access** for the operator who follows the walkthrough: membership in the space with access to Agent sessions and Agent traces ([Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html)).
