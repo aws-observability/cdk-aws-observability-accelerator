@@ -25,7 +25,66 @@ const vocabulary = {
   },
 };
 
-const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|trainium|trn[123]|cloudwatch omni|omni|network flow monitor|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
+const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|cloudwatch omni|omni|network flow monitor|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
+// A collection or roadmap can answer a request without inventing a deployable stack.
+const agentCoreRoadmap = {
+  title: "AgentCore observability", guide: "agentcore/",
+  description: "Trace a managed agent session, evaluate its responses and inspect tool policy decisions.",
+};
+const aiopsRoadmap = {
+  title: "AIOps investigations", guide: "aiops/",
+  description: "Follow an alarm into an investigation with workload telemetry, change history and AWS Ops Agent.",
+};
+const bedrockRoadmap = {
+  title: "Bedrock model observability", guide: "managed-ai/#amazon-bedrock-model-invocations",
+  description: "Explore the planned standalone model dashboard and the walkthrough for a model call from an EKS application.",
+};
+const inferenceRoadmap = {
+  title: "Training and inference on EKS", guide: "self-managed-ai/#training-serving-and-agents-on-the-roadmap",
+  description: "Explore proposed patterns for distributed training, model serving queues and time to first token.",
+};
+const eksAgentRoadmap = {
+  title: "Agent observability on EKS", guide: "self-managed-ai/#training-serving-and-agents-on-the-roadmap",
+  description: "Explore planned session tracing and tool policy evidence for Strands Box agents on Amazon EKS.",
+};
+
+const selfManagedGuide = {
+  title: "Self-managed AI on EKS", guide: "self-managed-ai/",
+  description: "Browse deployable GPU and Inferentia telemetry and the roadmap for training and inference.",
+  overview: "Patterns available",
+};
+const managedGuide = {
+  title: "Managed AI on AWS", guide: "managed-ai/",
+  description: "Choose between direct Bedrock model invocation, an AgentCore session and a Greenlight tool policy decision.",
+};
+
+const agentEnvironmentGuide = {
+  title: "Where does your agent run?", guide: "#start",
+  description: "Choose self-managed AI for agents in an EKS pod or managed AI for agents on an AgentCore Runtime.",
+  overview: "Choose an environment",
+};
+
+function requestedGuide(text, included) {
+  const requested = phrase => {
+    const match = phrase.exec(text);
+    return match && !isNegated(text, match);
+  };
+  if (requested(/\b(?:ai[- ]?ops|(?:dev)?ops[- ]?agent)\b/i)) return aiopsRoadmap;
+  if (requested(/\b(?:bedrock\s+)?agent[- ]?core\b/i)) return agentCoreRoadmap;
+  if (requested(/\b(?:agents? for (?:amazon )?bedrock|bedrock agents?)\b/i)) return managedGuide;
+  if (requested(/\bbedrock\b/i)) return bedrockRoadmap;
+  if (requested(/\b(?:trainium|trn[123]|vllm|ray serve|slurm|distributed training|training progress|time to first token)\b/i)) return inferenceRoadmap;
+  if (requested(/\b(?:greenlight|strands\s*box|ai agents?|agentic workloads?|agent (?:observability|sessions?|trac(?:es?|ing))|trace my agent)\b/i)) {
+    if (requested(/\b(?:eks|kubernetes|k8s|self[- ]managed ai)\b/i)) return eksAgentRoadmap;
+    if (requested(/\bmanaged ai\b/i)) return managedGuide;
+    return agentEnvironmentGuide;
+  }
+  if (requested(/\bself[- ]managed ai\b/i)) {
+    return included.compute.length ? undefined : selfManagedGuide;
+  }
+  if (requested(/\bmanaged ai\b/i)) return managedGuide;
+}
+
 const generic = /\b(eks|kubernetes|cluster|metrics|logs|traces|monitoring|observability|pattern)\b/i;
 
 export const dimensions = {
@@ -79,6 +138,12 @@ export function recommend(patterns, request = "", filters = {}) {
   const { include, exclude } = parse(exact ? "" : text);
   if (!exact && /^(?:single-new-eks-|existing-eks-|multi-acc-new-eks-)\S+$/.test(text)) {
     return { status: "unsupported", message: "That pattern ID is not in the released catalog.", matches: [] };
+  }
+  const resource = !exact && requestedGuide(text, include);
+  if (resource) {
+    const status = resource.overview ? "guide" : "planned";
+    const message = resource.overview || resource.title + " is on the roadmap.";
+    return { status, message, resource, matches: [] };
   }
   const unsupportedTerm = unsupported.exec(text);
   if (!exact && unsupportedTerm && !isNegated(text, unsupportedTerm)) {
