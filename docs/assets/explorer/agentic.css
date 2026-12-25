@@ -86,3 +86,12 @@
 [data-md-color-scheme="slate"] .path-copy { color: #dbd6dc; }
 [data-md-color-scheme="slate"] :is(.path-copy code, .path-chips span) { background: #00000033; }
 
+.agentic-more { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: clamp(14px, 1.6vw, 22px); }
+.more-title { align-self: center; margin-right: 4px; color: var(--muted); font: 650 11px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.agentic-more a { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); }
+.agentic-more strong { color: var(--link); font-size: 14px; }
+.agentic-more a span { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.agentic-more a:hover, .agentic-more a:focus-visible { border-color: var(--link); }
+.agentic-section .motion-control { flex: none; }
+.agentic-section:not(.motion-enabled) .motion-control::before { border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
