@@ -78,3 +78,32 @@ export function bifrostOtelPlugin(props: BifrostAddOnProps): Record<string, unkn
         }
     };
 }
+
+/** Helm values for the Bifrost chart. Exported so tests and the local kind run use the same values. */
+export function bifrostValues(props: BifrostAddOnProps, region: string): Record<string, unknown> {
+    const env: Record<string, unknown>[] = [{ name: 'AWS_REGION', value: region }];
+    if (props.otlpTracesUrl) {
+        env.push({ name: 'LANGFUSE_OTLP_AUTHORIZATION', valueFrom: { secretKeyRef: { name: GATEWAY_OTLP_SECRET, key: 'authorization' } } });
+    }
+    return {
+        image: { tag: BIFROST_IMAGE_TAG },
+        serviceAccount: { create: true, name: BIFROST_SERVICE_ACCOUNT },
+        // No cluster-wide RBAC: the license check and peer discovery are Enterprise and cluster-mode features.
+        rbac: { podDiscovery: { enabled: false }, licenseCheck: { create: false } },
+        resources: { requests: { cpu: '250m', memory: '256Mi' }, limits: { cpu: '1', memory: '512Mi' } },
+        env,
+        bifrost: {
+            logLevel: 'info',
+            client: {
+                // Inference stays reachable only inside the cluster (ClusterIP Service and a NetworkPolicy).
+                enforceAuthOnInference: false,
+                enableLogging: false,
+                disableContentLogging: !props.captureContent
+            },
+            providers: bifrostProviders(props, region),
+            plugins: { otel: bifrostOtelPlugin(props) }
+        },
+        // Configuration comes from the chart's config.json; nothing needs to survive a pod restart.
+        storage: { mode: 'sqlite', persistence: { enabled: false }, logsStore: { enabled: false } }
+    };
+}
