@@ -309,3 +309,13 @@ space access, or log groups and metrics that other workloads write. Telemetry al
 the retention of each log group expires. The OTLP log group `/aws/cwagent/<cluster>/otlp` is shared by every
 service that sends OTLP logs from the cluster, so do not delete it to remove the sample.
 
+## What was verified
+
+| Check | Result |
+| --- | --- |
+| Unit tests: disabled synthesis is identical to the default; enabled synthesis has the namespace, two Deployments and Services, the CronJob, the attributes, the add-on version and configuration, and the agent IAM role; `sampleApp: false`; invalid settings; the existing-cluster variant | Passed (`test/omni-onboarding.test.ts`). |
+| Local: manifests extracted from `cdk synth` and applied unchanged to a kind cluster, with an OpenTelemetry Collector (file exporter) behind a `cloudwatch-agent.amazon-cloudwatch` Service | Every request reached the backend; each trace had the frontend `SERVER` and `CLIENT` spans and the backend `SERVER` span (the backend span's parent is the frontend `CLIENT` span); log records and the `omni_sample.requests` metric carried the same `service.name` and `deployment.environment.name`. |
+| Live, new cluster (us-west-2, add-on `v8.0.1-eksbuild.1`, Transaction Search on) | Add-on `ACTIVE` with the configuration above; 60 of 60 generated requests succeeded; one trace ID across all three spans in `aws/spans`; both log records for that trace in `/aws/cwagent/<cluster>/otlp`; `omni_sample.requests` and `traces.span.metrics.calls` returned by PromQL with `deployment.environment.name="omni-walkthrough"`. |
+| Live: Auto monitor exclusion | Before the exclusion covered every language, the sample pods received Java, Node.js and .NET injection and their traces were redirected to port 4316; after it, the pods only had the `otel-python` init container. |
+| Omni web UI: application map, **Show logs for this trace**, Explore queries | **Not verified**: no Omni space was available to the tests. The SQL and PromQL follow the documented syntax; the underlying spans, logs and metrics were verified in CloudWatch. |
+| Existing-cluster variant on a live cluster | Not deployed; covered by synthesis tests only. |
