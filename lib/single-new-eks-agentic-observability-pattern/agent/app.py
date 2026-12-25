@@ -125,3 +125,18 @@ app = FastAPI(title="EKS sample agent", version="1.0.0", lifespan=lifespan)
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "agent": AGENT_NAME, "model_mode": MODEL_MODE}
+
+
+@app.post("/invoke", response_model=InvokeResponse)
+def invoke(request: InvokeRequest) -> InvokeResponse:
+    session_id = request.session_id or str(uuid.uuid4())
+    agent = build_agent(session_id)
+    try:
+        result = agent(request.prompt)
+    except Exception as error:  # the trace keeps the details; the caller gets a generic error
+        logger.exception("agent invocation failed")
+        raise HTTPException(status_code=502, detail=f"agent invocation failed: {type(error).__name__}") from error
+    span = agent.trace_span
+    trace_id = format(span.get_span_context().trace_id, "032x") if span is not None else ""
+    return InvokeResponse(answer=str(result).strip(), trace_id=trace_id, session_id=session_id, pod=POD_NAME)
+
