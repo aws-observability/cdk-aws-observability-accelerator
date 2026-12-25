@@ -169,3 +169,32 @@ test.each([
     }
 });
 
+test('the existing-cluster native pattern onboards the sample into the imported cluster', async () => {
+    const account = '111111111111';
+    const region = 'us-west-2';
+    const clusterName = 'existing-cluster';
+    const vpcId = 'vpc-0123456789abcdef0';
+    jest.replaceProperty(process, 'env', { ...process.env, COA_ACCOUNT_ID: account, COA_AWS_REGION: region });
+    jest.spyOn(importedCluster, 'describeCluster').mockResolvedValueOnce({
+        name: clusterName, version: '1.34', endpoint: 'https://eks.example.com',
+        identity: { oidc: { issuer: 'https://oidc.example.com/id/CLUSTER' } },
+        resourcesVpcConfig: { vpcId, clusterSecurityGroupId: 'sg-0123456789abcdef0' }
+    });
+    jest.spyOn(Vpc, 'fromLookup').mockImplementationOnce((scope, id) =>
+        Vpc.fromVpcAttributes(scope, id, { vpcId, availabilityZones: [region + 'a', region + 'b'] }));
+    const app = new App({ autoSynth: false, context: {
+        'existing.cluster.name': clusterName, 'existing.kubectl.rolename': 'kubectl-role',
+        omniOnboarding: { ...enabled, spaceAccount: account, spaceRegion: region }
+    } });
+    await new ExistingNativePattern().buildAsync(app, 'imported');
+    const stack = app.node.findChild('imported-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    const template = Template.fromStack(stack);
+    expect(cloudWatchAddOn(template).Properties).toMatchObject({ ClusterName: clusterName, AddonVersion: ADDON_VERSION });
+    const objects = kubernetesObjects(template);
+    expect(objects.filter(object => object.kind === 'Deployment' && object.metadata.namespace === 'omni-sample')
+        .map(object => object.metadata.name).sort()).toEqual([BACKEND, FRONTEND]);
+    template.hasResourceProperties('Custom::AWSCDK-EKS-KubernetesResource', {
+        ClusterName: clusterName, Manifest: Match.stringLikeRegexp(TRAFFIC)
+    });
+});
