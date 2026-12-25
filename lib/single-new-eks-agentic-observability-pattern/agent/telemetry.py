@@ -70,3 +70,16 @@ def build_resource(env: Mapping[str, str] = os.environ) -> Resource:
             "deployment.environment.name": env.get("DEPLOYMENT_ENVIRONMENT") or DEFAULT_ENVIRONMENT,
         }
     )
+
+
+def apply_semconv_opt_in(env: MutableMapping[str, str] = os.environ) -> str:
+    """Set the Strands semantic-convention opt-ins before any Agent is created."""
+    tokens = [t.strip() for t in env.get("OTEL_SEMCONV_STABILITY_OPT_IN", "").split(",") if t.strip()]
+    wanted = ["gen_ai_latest_experimental", USAGE_ON_MODEL_SPANS_TOKEN]
+    if not capture_content_enabled(env) and not any(t.startswith("gen_ai_unredacted_attributes=") for t in tokens):
+        wanted.append(REDACT_ALL_TOKEN)
+    for token in wanted:
+        if token not in tokens:
+            tokens.append(token)
+    env["OTEL_SEMCONV_STABILITY_OPT_IN"] = ",".join(tokens)
+    return env["OTEL_SEMCONV_STABILITY_OPT_IN"]
