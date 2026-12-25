@@ -75,3 +75,11 @@ class GatewayModel(OpenAIModel):
             event_hooks={"request": [telemetry.inject_trace_headers_hook]},
         )
         return args
+
+
+def build_model() -> GatewayModel:
+    return GatewayModel(
+        client_args={"base_url": f"{GATEWAY_URL}/v1", "api_key": os.getenv("MODEL_GATEWAY_API_KEY", "in-cluster")},
+        model_id=MODEL_ID,
+        params={"max_tokens": MAX_TOKENS, "temperature": 0},
+    )
