@@ -344,24 +344,38 @@ def check_guides(browser, url, screenshots):
     expect(page.locator(".guide-facts")).to_contain_text("Auto Mode")
     for shortcut in page.locator(".guide-steps a").all():
         expect(page.locator(shortcut.get_attribute("href"))).to_be_attached()
-    image_link = page.get_by_role("link", name="Enlarge: Architecture", exact=True).first
-    image_link.click()
-    expect(page.get_by_role("dialog", name="Architecture", exact=True).get_by_role("link", name="Open original image")).to_have_attribute("href", re.compile(r"CDK_Architecture_diagram\.png$"))
-    page.get_by_role("button", name="Close figure").click()
-    expect(image_link).to_be_focused()
+    diagram = page.get_by_role("figure", name="Observability on EKS Auto Mode")
+    expect(diagram).to_be_visible()
+    diagram.locator("summary").click()
+    expect(diagram.locator(".map-text")).to_contain_text("ADOT for AMP → remote write → Managed Prometheus")
+    expect(diagram.locator(".map-text")).to_contain_text("Amazon Managed Grafana → query workspace → Managed Prometheus")
+    diagram.locator("summary").click()
+    expanded = diagram.get_by_role("link", name="Expand Observability on EKS Auto Mode")
+    expanded.click()
+    viewer = page.locator("#topology-viewer")
+    expect(viewer).to_be_visible()
+    fit = viewer.locator("img").bounding_box()["width"]
+    viewer.get_by_role("button", name="Zoom in").click()
+    assert viewer.locator("img").bounding_box()["width"] > fit
+    viewer.get_by_role("button", name="Fit", exact=True).click()
+    expect(viewer.locator("output")).to_have_text("100%")
+    page.keyboard.press("Escape")
+    expect(expanded).to_be_focused()
     if screenshots:
+        diagram.scroll_into_view_if_needed()
         page.screenshot(path=screenshots / "pattern-guide-light.png")
 
-    gifs = []
-    page.on("request", lambda request: gifs.append(request.url) if request.url.endswith(".gif") else None)
     page.goto(url + "patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/")
-    animation = page.get_by_role("link", name="Play animation: Multi-account EKS observability architecture")
-    expect(animation).to_be_visible()
-    assert not gifs, gifs
-    with page.expect_request(re.compile(r"architecture-dark-v2\.gif$")):
+    topology = page.get_by_role("figure", name="Multi-account EKS observability")
+    topology.locator("summary").click()
+    expect(topology.locator(".map-text")).to_contain_text("Amazon Managed Grafana → assume role → AMP data source role")
+    topology.locator("summary").click()
+    animation = page.get_by_role("link", name="Play animation: Running the multi-account example in Runme")
+    with page.expect_request(re.compile(r"runme-v2\.gif$")):
         animation.click()
-    expect(page.get_by_role("dialog", name="Multi-account EKS observability architecture")).to_be_visible()
+    expect(page.get_by_role("dialog", name="Running the multi-account example in Runme")).to_be_visible()
     page.keyboard.press("Escape")
+    expect(animation).to_be_focused()
 
     page.set_viewport_size({"width": 390, "height": 844})
     for label, anchor in (("Claude Code", "claude-code"), ("Codex", "codex"), ("Kiro", "kiro"), ("Kiro Crew", "kiro-crew")):
