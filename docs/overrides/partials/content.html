@@ -49,6 +49,7 @@
 {% if guide_sections %}
   <nav class="guide-steps" aria-label="Guide shortcuts">{% for label, anchor in guide_sections %}<a href="#{{ anchor }}">{{ label }} <span aria-hidden="true">↓</span></a>{% endfor %}</nav>
 {% endif %}
+{% if guide_pattern or advisor_base or page.meta.assistant_task %}{% include "partials/assistant-prompt.html" %}{% endif %}
 <div class="guide-body">{{ article_body if article_heading else page.content }}</div>
 {% include "partials/source-file.html" %}
 {% include "partials/feedback.html" %}
