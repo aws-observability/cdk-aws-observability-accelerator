@@ -39,3 +39,44 @@ export class ClickHouseOperatorAddOn extends HelmAddOn {
         return Promise.resolve(this.addHelmChart(clusterInfo, this.props.values ?? {}, true, true));
     }
 }
+
+function fromInitSecret(name: string, key: string) {
+    return { name, valueFrom: { secretKeyRef: { name: LANGFUSE_INIT_SECRET, key } } };
+}
+
+/**
+ * Helm values for a small, single-replica Langfuse for evaluation. The chart generates and
+ * keeps its own database, cache, blob-store, salt and encryption credentials; the project API
+ * keys and the admin password come from AWS Secrets Manager through `langfuse-init`.
+ */
+export function langfuseValues(storageClass: string): Record<string, unknown> {
+    const small = (cpu: string, memory: string, cpuLimit: string, memoryLimit: string) =>
+        ({ requests: { cpu, memory }, limits: { cpu: cpuLimit, memory: memoryLimit } });
+    return {
+        langfuse: {
+            features: { telemetryEnabled: false, signUpDisabled: true },
+            // The UI is reached with kubectl port-forward on 127.0.0.1:3000.
+            nextauth: { url: 'http://localhost:3000' },
+            web: { resources: small('500m', '1Gi', '2', '2Gi') },
+            worker: { resources: small('250m', '512Mi', '1', '1Gi') },
+            additionalEnv: [
+                { name: 'LANGFUSE_INIT_ORG_ID', value: 'agentic-observability' },
+                { name: 'LANGFUSE_INIT_ORG_NAME', value: 'Agentic observability' },
+                { name: 'LANGFUSE_INIT_PROJECT_ID', value: LANGFUSE_PROJECT_ID },
+                { name: 'LANGFUSE_INIT_PROJECT_NAME', value: 'EKS agents' },
+                { name: 'LANGFUSE_INIT_USER_EMAIL', value: LANGFUSE_ADMIN_EMAIL },
+                { name: 'LANGFUSE_INIT_USER_NAME', value: 'Admin' },
+                fromInitSecret('LANGFUSE_INIT_PROJECT_PUBLIC_KEY', 'publicKey'),
+                fromInitSecret('LANGFUSE_INIT_PROJECT_SECRET_KEY', 'secretKey'),
+                fromInitSecret('LANGFUSE_INIT_USER_PASSWORD', 'adminPassword')
+            ]
+        },
+        postgresql: { storage: { requestedSize: '10Gi', className: storageClass }, resources: small('250m', '256Mi', '1', '1Gi') },
+        redis: { dataStorage: { requestedSize: '2Gi', className: storageClass }, resources: small('100m', '128Mi', '500m', '512Mi') },
+        clickhouse: {
+            cluster: { replicas: 1, storage: { size: '20Gi', className: storageClass }, resources: small('500m', '1Gi', '2', '3Gi') },
+            keeper: { replicas: 1, storage: { size: '5Gi', className: storageClass }, resources: small('100m', '256Mi', '500m', '512Mi') }
+        },
+        s3: { allInOne: { data: { size: '10Gi', storageClass }, resources: small('100m', '256Mi', '1', '1Gi') } }
+    };
+}
