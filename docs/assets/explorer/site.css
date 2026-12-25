@@ -220,6 +220,10 @@ body :is(a, button, input, select, textarea, summary, label) { -webkit-tap-highl
 .card-footer a { color: var(--link); font-weight: 650; font-size: 13px; }
 .more-button { display: block; margin: 22px auto 0; padding: 7px 20px; border: 1px solid var(--border-control); border-radius: 7px; background: var(--surface); }
 .explorer-dialog { width: min(620px,calc(100% - 28px)); max-height: 88dvh; margin: auto; overflow: auto; padding: clamp(18px,3vw,32px); border: 1px solid var(--border-control); border-radius: 15px; background: var(--surface); color: var(--ink); box-shadow: 0 25px 105px #001d2280; }
+.topology-dialog { width: min(930px,calc(100% - 28px)); }
+.topology-dialog .dialog-header { margin-bottom: 12px; }
+.topology-dialog .dialog-header h2 { margin: 0; font-size: clamp(20px,3.5vw,31px); }
+.topology-dialog .map-guide { margin-top: 14px; }
 .explorer-dialog::backdrop { background: #071c20bb; }
 .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialog-header button { border: 1px solid var(--border-control); border-radius: 6px; width: 36px; height: 36px; font: 23px/1 sans-serif; }
