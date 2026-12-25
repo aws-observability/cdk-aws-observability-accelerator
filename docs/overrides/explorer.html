@@ -35,7 +35,8 @@
             <img id="preview-image" src="{{ first.preview.thumbnail | url }}" width="1080" height="610" alt="{{ first.preview.title }} example dashboard">
             <div class="preview-empty" id="preview-empty" hidden></div>
           </div>
-          <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div>
+          <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><div class="frame-actions"><a id="preview-map" href="{{ first.guide | url }}#architecture">Architecture</a> <a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div></div>
+          <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
         </figure>
       </div>
     </div>
@@ -79,9 +80,17 @@
     <dl id="plan-facts"></dl><div id="plan-commands"></div>
     <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a><a id="plan-assistant">Ask about this pattern ↗</a></div>
   </dialog>
+  <dialog id="map-dialog" class="explorer-dialog topology-dialog" aria-labelledby="map-dialog-title">
+    <div class="dialog-header"><h2 id="map-dialog-title">Pattern architecture</h2><button type="button" data-close aria-label="Close architecture preview">×</button></div>
+    <div id="map-dialog-content"></div>
+    <a class="map-guide" id="map-dialog-guide">Open architecture in the guide <span aria-hidden="true">↗</span></a>
+  </dialog>
   <dialog id="preview-dialog" class="explorer-dialog lightbox" aria-labelledby="lightbox-title">
     <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">
   </dialog>
+  {% for id, diagram in pattern_maps.items() %}
+    <template id="architecture-{{ id }}">{{ diagram }}</template>
+  {% endfor %}
   <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
   <script type="module" src="{{ 'assets/explorer/signals.mjs' | url }}"></script>
   <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
