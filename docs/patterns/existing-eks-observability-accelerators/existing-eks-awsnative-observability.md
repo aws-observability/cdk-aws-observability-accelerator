@@ -113,6 +113,11 @@ prometheus-node-exporter   Active   5h36m
 
 - Refer to "Using CloudWatch Logs Insights to Query Logs in [Logging](../../logs.md).
 
+## Onboard a service into CloudWatch Omni (optional)
+
+The `omniOnboarding` context option also works on an existing cluster. See
+[Onboard an EKS service into an existing CloudWatch Omni space](../single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md).
+
 ## Teardown
 
 You can teardown the whole CDK stack with the following command:
