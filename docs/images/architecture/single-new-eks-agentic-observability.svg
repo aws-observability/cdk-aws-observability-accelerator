@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 585" width="1080" height="585" role="img" aria-labelledby="title desc" data-summary="CDK provisions an EKS Auto Mode cluster. The agent and the Bifrost gateway export OTLP traces straight to Langfuse, with no shared collector. Model requests go through Bifrost to the fixture model by default, or to Amazon Bedrock.">
+  <title id="title">AI agent tracing with Langfuse</title>
+  <desc id="desc">CDK provisions an EKS Auto Mode cluster. The agent and the Bifrost gateway export OTLP traces straight to Langfuse, with no shared collector. Model requests go through Bifrost to the fixture model by default, or to Amazon Bedrock. Workload account contains EKS Auto Mode cluster. EKS Auto Mode cluster contains agents namespace. EKS Auto Mode cluster contains llm-gateway namespace. EKS Auto Mode cluster contains langfuse namespace. agents namespace contains eks-sample-agent. agents namespace contains fixture-model. llm-gateway namespace contains Bifrost. langfuse namespace contains Langfuse. EKS Auto Mode cluster contains External Secrets. Workload account contains Amazon Bedrock. Workload account contains AWS Secrets Manager. eks-sample-agent → model request → Bifrost. Bifrost → fixture mode → fixture-model. Bifrost → Bifrost mode → Amazon Bedrock. eks-sample-agent → agent and tool spans → Langfuse. Bifrost → OTLP spans → Langfuse. AWS Secrets Manager → read keys → External Secrets. External Secrets → Kubernetes Secrets → Langfuse.</desc>
+  <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
+@media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
+text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
+.scope-name{font-size:18px;font-weight:700}.scope-note{font-size:13px;fill:var(--muted)}
+.node-title{font-size:16px;font-weight:700}.node-detail{font-size:13px;fill:var(--muted)}
+.wire-label{font-size:13px;font-weight:600;fill:var(--wire)}
+</style>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--wire)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <symbol id="icon-eks" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+  </defs>
+  <rect x="0" y="0" width="1080" height="585" rx="14" fill="var(--paper)" />
+  <g>
+    <g data-zone="region" data-parent="" data-title="Workload account">
+      <rect x="16" y="18" width="1048" height="547" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="31" y="32" width="5" height="15" rx="2" fill="var(--account)" />
+      <text x="44" y="47" class="scope-name">Workload account</text>
+      <text x="1049" y="46" class="scope-note" text-anchor="end">AWS Region</text>
+    </g>
+    <g data-zone="eks" data-parent="region" data-title="EKS Auto Mode cluster">
+      <rect x="37" y="67" width="1006" height="358" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
+      <use href="#icon-eks" x="50" y="78" width="25" height="25" />
+      <text x="84" y="96" class="scope-name">EKS Auto Mode cluster</text>
+      <text x="1028" y="95" class="scope-note" text-anchor="end">Amazon EKS</text>
+    </g>
+    <g data-zone="agents" data-parent="eks" data-title="agents namespace">
+      <rect x="58" y="130" width="260" height="205" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="73" y="144" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="86" y="159" class="scope-name">agents namespace</text>
+    </g>
+    <g data-zone="gateway" data-parent="eks" data-title="llm-gateway namespace">
+      <rect x="400" y="130" width="240" height="205" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="415" y="144" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="428" y="159" class="scope-name">llm-gateway namespace</text>
+    </g>
+    <g data-zone="tracing" data-parent="eks" data-title="langfuse namespace">
+      <rect x="722" y="130" width="300" height="205" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="737" y="144" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="750" y="159" class="scope-name">langfuse namespace</text>
+    </g>
+  </g>
+  <g fill="none">
+    <polyline points="302,209 416,209" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="agent" data-to="bifrost" data-label="eks-sample-agent → model request → Bifrost" />
+    <polyline points="520,240 520,293 302,293" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="bifrost" data-to="fixture" data-label="Bifrost → fixture mode → fixture-model" />
+    <polyline points="572,240 572,480" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="bifrost" data-to="bedrock" data-label="Bifrost → Bifrost mode → Amazon Bedrock" />
+    <polyline points="188,178 188,114 872,114 872,178" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="agent" data-to="langfuse" data-label="eks-sample-agent → agent and tool spans → Langfuse" />
+    <polyline points="624,209 738,209" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="bifrost" data-to="langfuse" data-label="Bifrost → OTLP spans → Langfuse" />
+    <polyline points="872,480 872,410" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="secrets" data-to="eso" data-label="AWS Secrets Manager → read keys → External Secrets" stroke-dasharray="5 4" />
+    <polyline points="872,352 872,240" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" marker-end="url(#control)" data-from="eso" data-to="langfuse" data-label="External Secrets → Kubernetes Secrets → Langfuse" stroke-dasharray="5 4" />
+  </g>
+  <g>
+    <g data-node="agent" data-parent="agents" data-title="eks-sample-agent">
+      <title>eks-sample-agent · Strands agent and runbook tool</title>
+      <rect x="74" y="178" width="228" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="85" y="193.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="88" y="196.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="126" y="199.0" class="node-title">eks-sample-agent</text>
+      <text x="126" y="217.0" class="node-detail">Strands agent and</text>
+      <text x="126" y="232.0" class="node-detail">runbook tool</text>
+    </g>
+    <g data-node="fixture" data-parent="agents" data-title="fixture-model">
+      <title>fixture-model · Default deterministic model</title>
+      <rect x="74" y="262" width="228" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="85" y="277.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="88" y="280.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="126" y="283.0" class="node-title">fixture-model</text>
+      <text x="126" y="301.0" class="node-detail">Default deterministic</text>
+      <text x="126" y="316.0" class="node-detail">model</text>
+    </g>
+    <g data-node="bifrost" data-parent="gateway" data-title="Bifrost">
+      <title>Bifrost · LLM gateway</title>
+      <rect x="416" y="178" width="208" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="427" y="193.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="430" y="196.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M6 4v14m0-8h9a3 3 0 0 0 3-3V5 M4 3h4v3H4z M4 18h4v3H4z M16 2h4v3h-4z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="468" y="206.5" class="node-title">Bifrost</text>
+      <text x="468" y="224.5" class="node-detail">LLM gateway</text>
+    </g>
+    <g data-node="langfuse" data-parent="tracing" data-title="Langfuse">
+      <title>Langfuse · Self-hosted or your project</title>
+      <rect x="738" y="178" width="268" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="749" y="193.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="752" y="196.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="790" y="206.5" class="node-title">Langfuse</text>
+      <text x="790" y="224.5" class="node-detail">Self-hosted or your project</text>
+    </g>
+    <g data-node="eso" data-parent="eks" data-title="External Secrets">
+      <title>External Secrets · Syncs the Langfuse keys</title>
+      <rect x="738" y="352" width="268" height="58" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="749" y="365.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="752" y="368.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M6 4v14m0-8h9a3 3 0 0 0 3-3V5 M4 3h4v3H4z M4 18h4v3H4z M16 2h4v3h-4z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="790" y="378.5" class="node-title">External Secrets</text>
+      <text x="790" y="396.5" class="node-detail">Syncs the Langfuse keys</text>
+    </g>
+    <g data-node="bedrock" data-parent="region" data-title="Amazon Bedrock">
+      <title>Amazon Bedrock · Configured model only</title>
+      <rect x="416" y="480" width="208" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="427" y="495.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="430" y="498.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M12 3v5 M12 16v5 M3 12h5 M16 12h5 M6 6l3 3 M15 15l3 3 M18 6l-3 3 M9 15l-3 3" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="468" y="501.0" class="node-title">Amazon Bedrock</text>
+      <text x="468" y="519.0" class="node-detail">Configured model</text>
+      <text x="468" y="534.0" class="node-detail">only</text>
+    </g>
+    <g data-node="secrets" data-parent="region" data-title="AWS Secrets Manager">
+      <title>AWS Secrets Manager · Langfuse API keys</title>
+      <rect x="738" y="480" width="268" height="62" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="749" y="495.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="752" y="498.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M7.5 15.5a4 4 0 1 1 3.6-5.7H21v3.2h-2.4v2.6h-3v-2.6h-4.5a4 4 0 0 1-3.6 2.5z" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="790" y="508.5" class="node-title">AWS Secrets Manager</text>
+      <text x="790" y="526.5" class="node-detail">Langfuse API keys</text>
+    </g>
+  </g>
+  <g>
+    <text x="359" y="183" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">model request</text>
+    <text x="460" y="286" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">fixture mode</text>
+    <text x="572" y="455" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Bifrost mode</text>
+    <text x="545" y="108" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">agent and tool spans</text>
+    <text x="681" y="201" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">OTLP spans</text>
+    <text x="930" y="450" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">read keys</text>
+    <text x="938" y="300" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Kubernetes Secrets</text>
+  </g>
+</svg>
