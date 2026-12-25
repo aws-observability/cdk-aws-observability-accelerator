@@ -1,8 +1,12 @@
 """Build the explorer from the same catalog distributed to local assistants."""
 import json
+import logging
 import os
 import re
+from http.client import HTTPException
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 from mkdocs.exceptions import PluginError
 from PIL import Image
@@ -13,6 +17,29 @@ SIGNAL_PREVIEWS = {
     "logs.md": ("patterns/images/mixed-log-results.png", "Workload events in Logs Insights"),
     "tracing.md": ("patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-xray.png", "X-Ray in Grafana"),
 }
+
+
+def on_config(config):
+    # Keep the review archive and JavaScript-free pages useful without a live API.
+    package = json.loads((Path(config.docs_dir).parent / "package.json").read_text())
+    facts = {"version": f"v{package['version']}", "stars": None, "forks": None}
+    config.extra["github_facts"] = facts
+    repo = urlsplit(config.repo_url)
+    if repo.hostname != "github.com":
+        return
+    api = f"https://api.github.com/repos{repo.path.rstrip('/')}"
+    for path, fields in (
+        ("", {"stars": "stargazers_count", "forks": "forks_count"}),
+        ("/releases/latest", {"version": "tag_name"}),
+    ):
+        request = Request(api + path, headers={"Accept": "application/vnd.github+json"})
+        try:
+            with urlopen(request, timeout=3) as response:
+                data = json.load(response)
+        except (OSError, HTTPException, ValueError) as error:
+            logging.getLogger("mkdocs").info("GitHub metadata unavailable at %s: %s", request.full_url, error)
+            continue
+        facts.update({label: data[key] for label, key in fields.items() if data.get(key) is not None})
 
 
 def load_patterns(config):
