@@ -194,8 +194,9 @@ kubectl delete -f lib/common/resources/network-flow-monitor/traffic-fixture.yaml
 make pattern single-new-eks-awsnative-observability destroy
 ```
 
-The stack deletes the cluster monitor first, then the agent add-on, its Pod Identity association, its IAM role
-and the `amazon-network-flow-monitor` namespace, and finally a stack-created scope. A supplied scope stays.
+CloudFormation deletes the cluster monitor first. It then deletes the agent add-on, its Pod Identity
+association, its IAM role and the `amazon-network-flow-monitor` namespace, and a stack-created scope. A supplied
+scope stays.
 To check:
 
 ```bash
