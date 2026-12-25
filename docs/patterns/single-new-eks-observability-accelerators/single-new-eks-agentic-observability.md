@@ -27,31 +27,24 @@ The telemetry route and the inference route are separate. Traces go from each wo
 
 ```mermaid
 flowchart LR
-    subgraph EKS["Amazon EKS Auto Mode cluster"]
-        subgraph agents["namespace agents"]
-            A["eks-sample-agent<br/>Strands agent + lookup_eks_runbook tool"]
-            F["fixture-model<br/>(fixture mode only)"]
-        end
-        subgraph gw["namespace llm-gateway"]
-            B["Bifrost gateway<br/>OpenTelemetry plugin"]
-        end
-        subgraph lf["namespace langfuse (self-hosted)"]
-            L["Langfuse web + worker<br/>ClickHouse, PostgreSQL, Redis, S3-compatible store"]
-        end
-        ESO["External Secrets Operator"]
-    end
-    SM[("AWS Secrets Manager<br/>Langfuse keys")]
-    BR["Amazon Bedrock<br/>configured model only"]
-
-    A -- "inference: OpenAI-compatible request + traceparent" --> B
-    B -- "inference (fixture mode)" --> F
-    B -- "inference (bifrost mode), Pod Identity" --> BR
-    A -. "telemetry: OTLP/HTTP agent and tool spans" .-> L
-    B -. "telemetry: OTLP/HTTP gateway and model spans" .-> L
-    SM -- "keys" --> ESO
-    ESO -- "Kubernetes Secrets" --> A
-    ESO -- "Kubernetes Secrets" --> B
-    ESO -- "Kubernetes Secrets" --> L
+%% accelerator-map
+accTitle: Agentic observability with Langfuse
+accDescr: Model requests go from the agent through Bifrost to the fixture model or Amazon Bedrock, while the agent and Bifrost each send OTLP spans straight to Langfuse.
+  subgraph route_a["Inference, fixture mode (default)"]
+    eks_a0["Amazon EKS eks-sample-agent"] -->|OpenAI-compatible request with traceparent| eks_a1["Amazon EKS Bifrost gateway"] -->|fixture mode| eks_a2["Amazon EKS fixture-model"]
+  end
+  subgraph route_b["Inference, bifrost mode"]
+    eks_b0["Amazon EKS eks-sample-agent"] -->|request with traceparent| eks_b1["Amazon EKS Bifrost gateway"] -->|Pod Identity, configured model only| bedrock_b2["Amazon Bedrock"]
+  end
+  subgraph route_c["Agent telemetry"]
+    eks_c0["Amazon EKS eks-sample-agent"] -->|OTLP/HTTP agent and tool spans| eks_c1["Amazon EKS Langfuse"]
+  end
+  subgraph route_d["Gateway telemetry"]
+    eks_d0["Amazon EKS Bifrost gateway"] -->|OTLP/HTTP gateway and model spans| eks_d1["Amazon EKS Langfuse"]
+  end
+  subgraph route_e["Credentials"]
+    secrets_e0["AWS Secrets Manager Langfuse keys"] -->|synced by| eks_e1["Amazon EKS External Secrets Operator"] -->|Kubernetes Secrets| eks_e2["Amazon EKS agent, Bifrost and Langfuse pods"]
+  end
 ```
 
 What the pattern sets up:
