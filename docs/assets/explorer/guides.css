@@ -221,6 +221,10 @@
 .guide-steps { gap: .35rem; padding-block: .64rem .38rem; }
 .guide-steps a, .signal-switch a { display: inline-flex; align-items: center; gap: .26rem; min-height: 1.65rem; padding: .18rem .58rem; }
 .signal-switch svg, .page-outline svg { display: block; width: .92rem; height: .92rem; fill: currentColor; }
+.setup-jumps { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+.setup-jumps a { padding: .33rem .65rem; border-radius: .4rem; background: var(--surface); color: var(--link); border: 1px solid var(--border-control); font-size: .7rem; font-weight: 650; }
+.setup-jumps a:first-child { background: var(--link); color: var(--surface); }
+.md-typeset .guide-body > :is(p,ul,ol,blockquote) { max-width: 70ch; }
 .md-typeset .guide-body > p:has(img) { max-width: none; }
 .md-typeset .guide-body h2 { font-weight: 710; letter-spacing: -.035em; text-wrap: balance; }
 .md-typeset .guide-body h3 { font-weight: 665; letter-spacing: -.018em; }
