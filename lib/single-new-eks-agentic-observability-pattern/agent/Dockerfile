@@ -8,11 +8,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# REQUIREMENTS=requirements-cloudwatch.txt builds the CloudWatch (ADOT) variant, whose
+# container command is `opentelemetry-instrument uvicorn app:app ...`.
+ARG REQUIREMENTS=requirements.txt
 
-COPY app.py fixture_model.py runbook.py telemetry.py ./
+WORKDIR /app
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir -r ${REQUIREMENTS}
+
+COPY app.py fixture_model.py runbook.py sessions.py telemetry.py ./
 
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin agent
 USER 10001
