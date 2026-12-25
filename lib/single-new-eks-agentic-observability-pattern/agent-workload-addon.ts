@@ -27,3 +27,55 @@ export interface AgentWorkloadProps {
 export function gatewayModelId(options: AgentObservabilityOptions): string {
     return options.modelMode === 'fixture' ? `openai/${FIXTURE_MODEL_ID}` : `bedrock/${options.bedrock.modelId}`;
 }
+
+const restricted = {
+    allowPrivilegeEscalation: false,
+    readOnlyRootFilesystem: true,
+    runAsNonRoot: true,
+    runAsUser: 10001,
+    capabilities: { drop: ['ALL'] },
+    seccompProfile: { type: 'RuntimeDefault' }
+};
+
+function labels(name: string) {
+    return { 'app.kubernetes.io/name': name, 'app.kubernetes.io/part-of': 'agentic-observability' };
+}
+
+function service(name: string, port: number) {
+    return {
+        apiVersion: 'v1', kind: 'Service',
+        metadata: { name, namespace: AGENT_NAMESPACE, labels: labels(name) },
+        spec: { type: 'ClusterIP', selector: { 'app.kubernetes.io/name': name }, ports: [{ name: 'http', port, targetPort: 'http' }] }
+    };
+}
+
+function deployment(name: string, replicas: number, container: Record<string, unknown>, serviceAccountName?: string) {
+    return {
+        apiVersion: 'apps/v1', kind: 'Deployment',
+        metadata: { name, namespace: AGENT_NAMESPACE, labels: labels(name) },
+        spec: {
+            replicas,
+            selector: { matchLabels: { 'app.kubernetes.io/name': name } },
+            template: {
+                metadata: { labels: labels(name) },
+                spec: {
+                    ...(serviceAccountName ? { serviceAccountName } : {}),
+                    automountServiceAccountToken: false,
+                    // The image is built for linux/amd64 on the deploying machine.
+                    nodeSelector: { 'kubernetes.io/arch': 'amd64' },
+                    volumes: [{ name: 'tmp', emptyDir: { sizeLimit: '64Mi' } }],
+                    containers: [{
+                        imagePullPolicy: 'IfNotPresent',
+                        securityContext: restricted,
+                        volumeMounts: [{ name: 'tmp', mountPath: '/tmp' }],
+                        ...container
+                    }]
+                }
+            }
+        }
+    };
+}
+
+function httpProbe(port: string) {
+    return { httpGet: { path: '/healthz', port }, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 };
+}
