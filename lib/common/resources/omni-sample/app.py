@@ -61,3 +61,10 @@ def frontend(environ, start_response):
     return respond(start_response, "200 OK", {"item": item})
 
 
+class QuietHandler(WSGIRequestHandler):
+    """Skip the per-request access line; the application logs its own record."""
+
+    def log_message(self, *args):
+        pass
+
+
