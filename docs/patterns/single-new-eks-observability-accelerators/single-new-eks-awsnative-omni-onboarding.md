@@ -160,3 +160,18 @@ If the existing cluster already has the `amazon-cloudwatch-observability` add-on
 `resolveConflicts: OVERWRITE` and replaces its configuration values. Merge any settings you need into the add-on
 configuration first.
 
+## Verify on the cluster
+
+```bash
+aws eks update-kubeconfig --name <cluster> --region <region>
+aws eks describe-addon --cluster-name <cluster> --addon-name amazon-cloudwatch-observability \
+  --query 'addon.[addonVersion,status]' --output text
+kubectl -n amazon-cloudwatch get daemonset cloudwatch-agent
+kubectl -n omni-sample get deploy,svc,cronjob
+kubectl -n omni-sample create job omni-traffic-now --from=cronjob/omni-traffic
+kubectl -n omni-sample logs deploy/omni-frontend --tail=3
+```
+
+Expected: the add-on is `ACTIVE` at your 8.x build, the DaemonSet pods are ready, both Deployments are `1/1`, and the
+frontend log shows `frontend received widget from backend`.
+
