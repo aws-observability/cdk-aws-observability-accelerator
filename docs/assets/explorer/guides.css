@@ -9,6 +9,30 @@
 .md-header__option label[for="__palette_0"]::after { content: "Dark"; }
 .md-header__option .md-icon svg { width: .95rem; height: .95rem; }
 .md-header__option .md-option:focus-visible + label { outline: 2px solid #afffd9; border-radius: .2rem; }
+/* The theme adds a second facts list when live GitHub data arrives. */
+.md-source__facts--snapshot ~ .md-source__facts { display: none; }
+.md-source__repository:has(> ul:not(.md-source__facts--snapshot) .md-source__fact--version):has(> ul:not(.md-source__facts--snapshot) .md-source__fact--stars) {
+  > .md-source__facts--snapshot { display: none; }
+  > .md-source__facts:not(.md-source__facts--snapshot) { display: flex; }
+}
+.repo-stat-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media screen and (width < 60em) {
+  .md-header__source { display: block; flex: none; margin-inline: .15rem .3rem; }
+  .md-header__source .md-source { display: flex; align-items: center; gap: .22rem; min-height: 2.2rem; }
+  .md-header__source .md-source__icon { width: 1rem; height: 1rem; }
+  .md-header__source .md-source__icon svg { width: 100%; height: 100%; margin: 0; }
+  [dir] .md-header__source .md-source__icon + .md-source__repository { max-width: none; margin: 0; padding: 0; }
+  .md-header__source .md-source__facts { gap: .22rem; }
+}
+@media screen and (max-width: 30em) {
+  .md-header__source .md-source { position: relative; padding-inline: .16rem; }
+  .md-header__source .repo-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .md-header__source .md-source__icon { position: absolute; inset-inline-start: .16rem; top: .3rem; width: .72rem; height: .72rem; }
+  .md-header__source .md-source__facts { display: flex; flex-wrap: wrap; align-content: center; gap: .08rem .32rem; width: 3.7rem; margin: 0; line-height: 1.25; opacity: .95; }
+  .md-header__source .md-source__fact--version { flex-basis: 100%; padding-inline-start: .9rem; }
+  .md-header__source .md-source__fact--version::before { display: none; }
+  .md-header__source .md-source__facts--snapshot ~ .md-source__facts { display: none; }
+}
 .md-tabs__item { padding-inline: .68rem; }
 .md-tabs__link { opacity: .86; }
 .md-tabs__item--active { box-shadow: inset 0 -2px #a5edc7; }
