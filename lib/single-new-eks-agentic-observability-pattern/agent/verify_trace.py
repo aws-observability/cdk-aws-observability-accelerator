@@ -37,3 +37,17 @@ def fetch_observations(base_url: str, trace_id: str, public_key: str, secret_key
 
 def print_tree(observations: list[dict]) -> None:
     ids = {o["id"] for o in observations}
+    children: dict[str | None, list[dict]] = {}
+    for o in observations:
+        parent = o.get("parentObservationId")
+        children.setdefault(parent if parent in ids else None, []).append(o)
+
+    def show(o: dict, depth: int) -> None:
+        usage = o.get("usageDetails") or {}
+        model = o.get("model") or o.get("providedModelName") or ""
+        print(f"{'  ' * depth}- [{o['type']}] {o['name']}" + (f" model={model}" if model else "") + (f" usage={usage}" if usage else ""))
+        for child in sorted(children.get(o["id"], []), key=lambda c: c["startTime"]):
+            show(child, depth + 1)
+
+    for root in sorted(children.get(None, []), key=lambda r: r["startTime"]):
+        show(root, 0)
