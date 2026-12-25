@@ -291,3 +291,22 @@ test('enabling Network Flow Monitor installs the agent with Pod Identity, a scop
     });
     expect(monitor.DependsOn).toContain(agentId);
 });
+
+test('a supplied Network Flow Monitor scope is reused and the pinned agent version is honored', async () => {
+    const scopeArn = 'arn:aws:networkflowmonitor:us-west-2:111111111111:scope/existing-scope-id';
+    // The CLI passes -c values as strings, so accept the JSON form as well.
+    const template = await synthesize(NativePattern, {
+        networkFlowMonitor: JSON.stringify({ enabled: true, scopeArn, addOnVersion: 'v1.1.3-eksbuild.2', monitorName: 'shared-scope-monitor' })
+    });
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 0);
+    template.hasResourceProperties('AWS::NetworkFlowMonitor::Monitor', { MonitorName: 'shared-scope-monitor', ScopeArn: scopeArn });
+    template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'aws-network-flow-monitoring-agent', AddonVersion: 'v1.1.3-eksbuild.2' });
+});
+
+test.each([
+    [{ addOnVersion: 'v1.0.3-eksbuild.1' }, /1\.1\.0 or later/],
+    [{ addOnVersion: 'latest' }, /EKS add-on version/],
+    [{ scopeArn: 'existing-scope' }, /scope ARN/]
+])('Network Flow Monitor rejects %j', (options, message) => {
+    expect(() => new NetworkFlowMonitorAddOn(options)).toThrow(message);
+});
