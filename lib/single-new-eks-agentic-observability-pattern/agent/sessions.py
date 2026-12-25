@@ -19,3 +19,31 @@ import secrets
 # The only attribute Omni uses for session grouping. gen_ai.conversation.id is
 # harmless but ignored by Omni, so it is not set.
 SESSION_ATTRIBUTE = "session.id"
+
+# Client-supplied IDs are propagated only when they look like an opaque token.
+# Anything else (free text, e-mail addresses, very long values) is rejected so
+# that conversation content cannot leak into a span attribute.
+_SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
+
+
+class InvalidSessionId(ValueError):
+    """Raised when a client supplies a session ID that is not an opaque token."""
+
+
+def new_session_id() -> str:
+    """Return a fresh, opaque session ID for a new conversation."""
+    return f"sess-{secrets.token_hex(16)}"
+
+
+def resolve_session_id(client_value: str | None) -> tuple[str, bool]:
+    """Return ``(session_id, is_new)`` for one turn.
+
+    ``None`` or an empty string starts a new conversation; any other value is
+    reused verbatim after validation so every turn of one conversation carries
+    the same ID regardless of which pod serves it.
+    """
+    if client_value is None or client_value == "":
+        return new_session_id(), True
+    if not _SESSION_ID_PATTERN.fullmatch(client_value):
+        raise InvalidSessionId("session_id must be 8-128 characters of [A-Za-z0-9._:-]")
+    return client_value, False
