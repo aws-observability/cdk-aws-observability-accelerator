@@ -117,9 +117,9 @@ describe('with Omni onboarding enabled', () => {
                 OTEL_EXPORTER_OTLP_ENDPOINT: 'http://cloudwatch-agent.amazon-cloudwatch.svc.cluster.local:4318',
                 OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
                 OTEL_LOGS_EXPORTER: 'otlp',
-                OTEL_METRICS_EXPORTER: 'otlp',
-                OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: 'true'
+                OTEL_METRICS_EXPORTER: 'otlp'
             });
+            expect(values).not.toHaveProperty('OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED');
             expect(values.OTEL_RESOURCE_ATTRIBUTES).toContain('service.namespace=omni-sample,deployment.environment.name=omni-walkthrough');
         }
         expect(env(find('Deployment', FRONTEND).spec.template.spec.containers[0]).BACKEND_URL)
