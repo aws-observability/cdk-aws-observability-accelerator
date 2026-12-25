@@ -84,7 +84,7 @@ export class NetworkFlowMonitorAddOn implements ClusterAddOn {
                 RemoteResources: [{ Type: 'AWS::Region', Identifier: stack.region }]
             }
         });
-        // Delete the monitor before the agent so the agent stops publishing to a live monitor last.
+        // Create the monitor after the agent, and delete it first on teardown.
         monitor.node.addDependency(agent);
         return monitor;
     }
