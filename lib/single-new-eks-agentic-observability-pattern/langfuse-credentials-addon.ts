@@ -83,3 +83,36 @@ export function secretStore(region: string) {
         }
     };
 }
+
+/**
+ * Langfuse only accepts secret keys that start with `sk-lf-`, and Secrets Manager cannot
+ * prefix a generated value, so a self-hosted secret stores the random part as
+ * `secretKeySuffix` and the ExternalSecret templates add the prefix. An external project's
+ * secret stores the full `secretKey`.
+ */
+export function secretKeyField(mode: LangfuseMode): { property: string; prefix: string; template: string } {
+    const field = mode === 'self-hosted' ? { property: 'secretKeySuffix', prefix: 'sk-lf-' } : { property: 'secretKey', prefix: '' };
+    return { ...field, template: `${field.prefix}{{ .secretKey }}` };
+}
+
+/** Every Kubernetes Secret the pattern needs, as ExternalSecrets (no key material in any manifest). */
+export function langfuseExternalSecrets(props: LangfuseCredentialsAddOnProps) {
+    const secretKey = secretKeyField(props.mode);
+    const keys: SecretField[] = [
+        { key: 'publicKey', remoteSecret: props.secretName, property: 'publicKey' },
+        { key: 'secretKey', remoteSecret: props.secretName, property: secretKey.property }
+    ];
+    const manifests = [
+        externalSecret(AGENT_LANGFUSE_SECRET, AGENT_NAMESPACE, keys,
+            { LANGFUSE_PUBLIC_KEY: '{{ .publicKey }}', LANGFUSE_SECRET_KEY: secretKey.template }),
+        // Bifrost reads one header value: "Basic base64(publicKey:secretKey)".
+        externalSecret(GATEWAY_OTLP_SECRET, GATEWAY_NAMESPACE, keys,
+            { authorization: `Basic {{ printf "%s:${secretKey.prefix}%s" .publicKey .secretKey | b64enc }}` })
+    ];
+    if (props.mode === 'self-hosted') {
+        manifests.push(externalSecret(LANGFUSE_INIT_SECRET, LANGFUSE_NAMESPACE, [
+            ...keys, { key: 'adminPassword', remoteSecret: adminSecretName(props.secretName), property: 'adminPassword' }
+        ], { publicKey: '{{ .publicKey }}', secretKey: secretKey.template, adminPassword: '{{ .adminPassword }}' }));
+    }
+    return manifests;
+}
