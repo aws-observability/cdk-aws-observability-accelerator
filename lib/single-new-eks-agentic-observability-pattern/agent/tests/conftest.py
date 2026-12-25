@@ -39,3 +39,31 @@ import telemetry  # noqa: E402
 
 EXPORTER = InMemorySpanExporter()
 telemetry.configure(exporter=EXPORTER, processor_factory=SimpleSpanProcessor)
+
+# Requests the fixture model received, so tests can inspect propagated headers.
+RECEIVED_HEADERS: list[dict[str, str]] = []
+
+
+@pytest.fixture(scope="session", autouse=True)
+def fixture_model_server():
+    import uvicorn
+    from starlette.middleware.base import BaseHTTPMiddleware
+
+    import fixture_model
+
+    async def record(request, call_next):
+        RECEIVED_HEADERS.append({k.lower(): v for k, v in request.headers.items()})
+        return await call_next(request)
+
+    fixture_model.app.add_middleware(BaseHTTPMiddleware, dispatch=record)
+    server = uvicorn.Server(uvicorn.Config(fixture_model.app, host="127.0.0.1", port=PORT, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.time() + 10
+    while not server.started:
+        if time.time() > deadline:
+            raise RuntimeError("fixture model server did not start")
+        time.sleep(0.05)
+    yield
+    server.should_exit = True
+    thread.join(timeout=5)
