@@ -78,3 +78,34 @@ export function resolveCloudWatchDestination(options: CloudWatchDestinationOptio
         indexingPercentage,
     };
 }
+
+/**
+ * Container environment for the documented EKS path. The container must start under
+ * `opentelemetry-instrument`. `AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT` is left unset unless content
+ * capture is requested: unset, the distribution moves GenAI content off spans into log events, and
+ * `OTEL_LOGS_EXPORTER=none` drops them.
+ */
+export function cloudWatchAgentEnv(destination: ResolvedCloudWatchDestination, region: string, captureContent = false): Record<string, string> {
+    const env: Record<string, string> = {
+        TELEMETRY_DESTINATION: 'cloudwatch',
+        AGENT_OBSERVABILITY_ENABLED: 'true',
+        OTEL_PYTHON_DISTRO: 'aws_distro',
+        OTEL_PYTHON_CONFIGURATOR: 'aws_configurator',
+        OTEL_SERVICE_NAME: destination.serviceName,
+        OTEL_RESOURCE_ATTRIBUTES: [
+            `service.name=${destination.serviceName}`,
+            `deployment.environment.name=${destination.environmentName}`,
+            `aws.log.group.names=${destination.logGroupName}`,
+        ].join(','),
+        OTEL_EXPORTER_OTLP_TRACES_HEADERS: `x-aws-log-group=${destination.logGroupName},x-aws-log-stream=${destination.logStreamName}`,
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
+        OTEL_TRACES_EXPORTER: 'otlp',
+        OTEL_LOGS_EXPORTER: 'none',
+        OTEL_METRICS_EXPORTER: 'none',
+        AWS_REGION: region,
+    };
+    if (captureContent) {
+        env.AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT = 'true';
+    }
+    return env;
+}
