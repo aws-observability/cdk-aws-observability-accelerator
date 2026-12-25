@@ -111,3 +111,17 @@ class InvokeResponse(BaseModel):
     trace_id: str
     session_id: str
     pod: str
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    yield
+    telemetry.shutdown()  # flush buffered spans before the pod exits
+
+
+app = FastAPI(title="EKS sample agent", version="1.0.0", lifespan=lifespan)
+
+
+@app.get("/healthz")
+def healthz() -> dict[str, str]:
+    return {"status": "ok", "agent": AGENT_NAME, "model_mode": MODEL_MODE}
