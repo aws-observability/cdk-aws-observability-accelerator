@@ -198,3 +198,37 @@ def langfuse_otlp_settings(env: Mapping[str, str] = os.environ) -> tuple[str, di
         "x-langfuse-ingestion-version": env.get("LANGFUSE_INGESTION_VERSION", "4"),
     }
     return f"{base_url}/api/public/otel/v1/traces", headers
+
+
+def _langfuse_exporter(env: Mapping[str, str]) -> SpanExporter:
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+    endpoint, headers = langfuse_otlp_settings(env)
+    return OTLPSpanExporter(endpoint=endpoint, headers=headers)
+
+
+class _DiscardingExporter(SpanExporter):
+    """Destination ``none``: spans are created (so trace IDs propagate) but not sent."""
+
+    def export(self, spans: Sequence[ReadableSpan]) -> SpanExportResult:
+        return SpanExportResult.SUCCESS
+
+    def shutdown(self) -> None:
+        return None
+
+
+# Destination name -> factory. Other patterns add their own entry (for example a shared
+# OpenTelemetry Collector or Amazon CloudWatch) without touching the agent.
+EXPORTERS: dict[str, Callable[[Mapping[str, str]], SpanExporter]] = {
+    "langfuse": _langfuse_exporter,
+    "none": lambda env: _DiscardingExporter(),
+}
+
+
+def build_exporter(env: Mapping[str, str] = os.environ) -> SpanExporter:
+    destination = (env.get("TELEMETRY_DESTINATION") or "none").strip().lower()
+    try:
+        factory = EXPORTERS[destination]
+    except KeyError:
+        raise ValueError(f"Unsupported TELEMETRY_DESTINATION {destination!r}; choose one of {sorted(EXPORTERS)}") from None
+    return factory(env)
