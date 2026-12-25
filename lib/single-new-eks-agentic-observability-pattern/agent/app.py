@@ -83,3 +83,19 @@ def build_model() -> GatewayModel:
         model_id=MODEL_ID,
         params={"max_tokens": MAX_TOKENS, "temperature": 0},
     )
+
+
+def build_agent(session_id: str) -> Agent:
+    """A fresh agent per request keeps runs independent and deterministic."""
+    return Agent(
+        name=AGENT_NAME,
+        model=build_model(),
+        tools=[lookup_eks_runbook],
+        system_prompt=SYSTEM_PROMPT,
+        callback_handler=None,
+        trace_attributes={
+            "session.id": session_id,
+            "agent.model_mode": MODEL_MODE,
+            "k8s.pod.name": POD_NAME,
+        },
+    )
