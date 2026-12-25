@@ -75,11 +75,7 @@ Let’s verify the resources created by steps above.
 kubectl get nodes -o wide
 ```
 
-Output:
-```
-NAME                           STATUS   ROLES    AGE   VERSION
-ip-10-0-145-216.ec2.internal   Ready    <none>   14m   v1.25.11-eks-a5565ad
-```
+Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 
 Next, lets verify the namespaces in the cluster:
 ```

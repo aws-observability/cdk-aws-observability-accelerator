@@ -253,10 +253,7 @@ kubectl get nodes -o wide
 ```
 Output:
 
-```console
-NAME                                         STATUS   ROLES    AGE    VERSION               INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION                  CONTAINER-RUNTIME
-ip-10-0-104-200.us-west-2.compute.internal   Ready    <none>   2d1h   v1.27.1-eks-2f008fe   10.0.104.200   <none>        Amazon Linux 2   5.10.179-168.710.amzn2.aarch64   containerd://1.6.19
-```
+Check that the expected nodes report `Ready`. Run `kubectl get nodes -L kubernetes.io/arch` and verify that the Graviton nodes show `arm64`.
 
 Next, lets verify the namespaces in the cluster:
 

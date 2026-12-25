@@ -65,14 +65,9 @@ Let’s verify the resources created by steps above.
 kubectl get nodes -o wide
 ```
 
-Output:
+Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 
-```console
-NAME                                         STATUS   ROLES    AGE    VERSION               INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION                  CONTAINER-RUNTIME
-ip-10-0-144-134.us-west-1.compute.internal   Ready    <none>   143m   v1.25.9-eks-0a21954   10.0.144.134   <none>        Amazon Linux 2   5.10.179-168.710.amzn2.x86_64   containerd://1.6.19
-```
-
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace

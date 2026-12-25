@@ -70,12 +70,7 @@ Let’s verify the resources created by steps above.
 kubectl get nodes -o wide
 ```
 
-Output:
-
-```console
-NAME                  STATUS   ROLES    AGE   VERSION               INTERNAL-IP   EXTERNAL-IP    OS-IMAGE                                                              KERNEL-VERSION   CONTAINER-RUNTIME
-i-08431fdb27179b448   Ready    <none>   26m   v1.33.4-eks-e386d34   10.0.18.245   3.17.164.102   Bottlerocket (EKS Auto, Standard) 2025.11.8 (aws-k8s-1.33-standard)   6.12.53          containerd://1.7.28+bottlerocket
-```
+Schedule the workload and check that the nodes provisioned by EKS Auto Mode report `Ready`. Node names and counts depend on the pending pods.
 
 Next, lets verify the namespaces in the cluster:
 
