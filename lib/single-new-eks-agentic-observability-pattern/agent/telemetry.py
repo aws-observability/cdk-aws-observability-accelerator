@@ -34,3 +34,19 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SERVICE_NAME = "eks-sample-agent"
 DEFAULT_ENVIRONMENT = "dev"
+
+# Strands redacts every sensitive gen_ai attribute when this opt-in token is present
+# with an empty allowlist.
+REDACT_ALL_TOKEN = "gen_ai_unredacted_attributes="
+# Keep token usage on the model spans only so a trace total counts each call once.
+USAGE_ON_MODEL_SPANS_TOKEN = "gen_ai_usage_on_model_spans_only"
+
+# Span names (case-insensitive substrings) that add orchestration noise but no signal.
+NOISE_SPAN_FRAGMENTS = ("execute_event_loop_cycle",)
+# Instrumentation scopes whose spans wrap the agent without adding signal. FastAPI's
+# built-in request spans would otherwise become the trace root above the agent span.
+NOISE_SCOPES = ("fastapi",)
+# Token usage attributes. When the gateway reports usage, the agent's own model spans drop
+# them so Langfuse counts every model call once.
+USAGE_PREFIX = "gen_ai.usage."
+MODEL_SPAN_NAME = "chat"
