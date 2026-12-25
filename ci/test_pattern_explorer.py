@@ -414,6 +414,13 @@ def check_guides(browser, url, screenshots):
         page.get_by_role("navigation", name="Assistant setup").get_by_role("link", name=label, exact=True).click()
         expect(page).to_have_url(url + "pattern-advisor/#" + anchor)
         expect(page.locator("#" + anchor)).to_be_in_viewport()
+    outline = page.locator(".page-outline")
+    outline.locator("summary").click()
+    outline.get_by_role("link", name="Install the pattern advisor").click()
+    expect(page.locator("#install-the-pattern-advisor")).to_be_in_viewport()
+    if screenshots:
+        outline.scroll_into_view_if_needed()
+        page.screenshot(path=screenshots / "article-navigation-mobile.png")
     advisor = page.locator(".guide-body")
     for command in ("git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git",
                     "cd cdk-aws-observability-accelerator", "npm ci --prefix tools/pattern-advisor", "npm test --prefix tools/pattern-advisor"):

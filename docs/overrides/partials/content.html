@@ -46,6 +46,7 @@
     </figure>
   {% endif %}
 </header>
+{% include "partials/page-outline.html" %}
 {% if cluster_counts %}
   <nav class="cluster-paths" aria-label="Find a guide by cluster">
     {% for kind, label, anchor, icon in [('Existing','Observe an existing cluster','existing-clusters','layers-triple-outline'), ('New','Create a new cluster','new-clusters','cube-outline')] %}
