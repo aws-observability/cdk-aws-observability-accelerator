@@ -252,7 +252,6 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-Output:
 
 Check that the expected nodes report `Ready`. Run `kubectl get nodes -L kubernetes.io/arch` and verify that the Graviton nodes show `arm64`.
 

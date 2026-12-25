@@ -163,7 +163,6 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-Output:
 
 Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 

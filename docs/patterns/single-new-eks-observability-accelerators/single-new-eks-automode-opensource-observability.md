@@ -172,7 +172,6 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-Output:
 
 Schedule the workload and check that the nodes provisioned by EKS Auto Mode report `Ready`. Node names and counts depend on the pending pods.
 
