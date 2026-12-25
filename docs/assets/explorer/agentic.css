@@ -26,3 +26,22 @@
 .span-tree-head > span:last-child { margin-left: auto; color: #a0efc6; }
 .span-tree-note { margin: 8px 0 12px; color: #b5c9c2; font-size: 12px; }
 .explorer .span-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.span-row {
+  --signal: #a0efc6;
+  display: grid; grid-template-columns: minmax(0, 1fr) 6ch; grid-template-rows: auto 8px; column-gap: 10px; row-gap: 4px;
+  padding: 6px 8px 7px calc(8px + var(--depth) * 16px); border-radius: 8px; position: relative;
+}
+.span-row::before { content: ""; position: absolute; left: calc(var(--depth) * 16px - 4px); top: 0; bottom: 0; width: 1px; background: #abcfc12e; }
+.span-row.kind-agent::before { display: none; }
+.span-row.kind-llm { --signal: #9fc9ff; }
+.span-row.kind-gateway { --signal: #d4b8ff; }
+.span-row.kind-model { --signal: #ffc794; }
+.span-row.kind-tool { --signal: #ff9fb8; }
+.span-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; min-width: 0; }
+.span-name code { color: #f6fffb; font: 600 12px/1.35 var(--mono); overflow-wrap: anywhere; background: none; padding: 0; }
+.span-name small { color: #b5c9c2; font-size: 11px; }
+.span-kind { flex: none; padding: 0 5px; border: 1px solid var(--signal); border-radius: 4px; color: var(--signal); font: 10px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.span-time { color: var(--signal); font: 11px/1.6 var(--mono); text-align: end; }
+.span-bar { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 3px; background: #abcfc114; }
+.span-bar i {
+  position: absolute; top: 0; bottom: 0; left: var(--start); width: max(var(--width), 3px); border-radius: 3px;
