@@ -1,10 +1,12 @@
-# Single Cluster Open Source Observability
+# Add Prometheus and Grafana to EKS
+
+<a id="single-cluster-open-source-observability"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster Open Source Observability pattern, using AWS native tools such as CloudWatch, Amazon Managed Service for Prometheus, Amazon Managed Grafana, and X-Ray and Open Source tools such as AWS Distro for OpenTelemetry (ADOT) and Prometheus Node Exporter.
+![Prometheus for an imported EKS cluster](../../images/architecture/existing-eks-opensource-observability.svg)
 
-![Architecture](../images/CDK_Architecture_diagram.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-opensource-observability-pattern/index.ts).
 
 Monitoring Amazon Elastic Kubernetes Service (Amazon EKS) for metrics has two categories: the control plane and the Amazon EKS nodes (with Kubernetes objects). The Amazon EKS control plane consists of control plane nodes that run the Kubernetes software, such as etcd and the Kubernetes API server. To read more on the components of an Amazon EKS cluster,
 please read the [service documentation](https://docs.aws.amazon.com/eks/latest/userguide/clusters.html).
@@ -24,27 +26,20 @@ Configure the existing Amazon EKS cluster with below Observability components;
 
 Ensure that you have installed the following tools on your machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 You will also need:
 
-1. Either an existing EKS cluster, or you can setup a new one with  [Single New EKS Cluster Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
+1. Either an existing EKS cluster, or you can setup a new one with  [EKS cluster starter](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
 
-!!! note If control plane logging is not enabled in the existing cluster, edit 
-`lib/existing-eks-opensource-observability-pattern/index.ts` to include `.enableControlPlaneLogging()` as shown below:
-```typescript
-    ObservabilityBuilder.builder()
-        // some properties
-        .enableControlPlaneLogging()
-        // other properties
-        .build(scope, stackId);
-```
+!!! note "Control plane logs"
+    This pattern imports your cluster. [Check which control plane log types its owner enabled](../../logs.md#inspect-the-control-plane) before looking for events in CloudWatch.
 
 1. Edit `~/.cdk.json` by setting the name of your existing cluster:
 
@@ -56,7 +51,7 @@ You will also need:
     }
 ```
 
-2. Edit `~/.cdk.json` by setting the kubectl role name; if you used Single New EKS Cluster Observability Accelerator to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
+2. Edit `~/.cdk.json` by setting the kubectl role name; if you used EKS cluster starter to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
 
 ```json
     "context": {
@@ -72,7 +67,7 @@ You will also need:
 For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
@@ -80,9 +75,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
 Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -96,14 +91,14 @@ Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mand
     # creates a new token
     export AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
@@ -124,11 +119,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository.
+6. From the accelerator checkout, install the locked dependencies with `npm ci`.
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory.
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
   "context": {
@@ -241,7 +236,7 @@ If you want to deploy API Server dashboards along with Java observability you ca
   }
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -250,7 +245,7 @@ make pattern existing-eks-opensource-observability deploy
 
 ## Verify the resources
 
-Please see [Single New EKS Open Source Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md).
+Please see [Prometheus and Grafana on EKS](../single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md).
 
 ## Teardown
 
@@ -260,7 +255,7 @@ You can teardown the whole CDK stack with the following command:
 make pattern existing-eks-opensource-observability destroy
 ```
 
-If you setup your cluster with Single New EKS Cluster Observability Accelerator, you also need to run:
+If you setup your cluster with EKS cluster starter, you also need to run:
 
 ```bash
 make pattern single-new-eks-cluster destroy

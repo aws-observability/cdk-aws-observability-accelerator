@@ -1,0 +1,114 @@
+{% extends "main.html" %}
+{% set first = patterns | selectattr('id', 'equalto', 'single-new-eks-gpu-opensource-observability') | first %}
+
+{% block extrahead %}
+{{ super() }}
+<link rel="stylesheet" href="{{ 'assets/explorer/home.css' | url }}">
+{% endblock %}
+
+{% block container %}
+<div id="pattern-explorer" class="explorer" data-md-component="content" data-base="{{ '.' | url }}">
+  {% include "partials/brand-intro.html" %}
+  <section class="finder-section" id="pattern-finder" tabindex="-1" aria-labelledby="finder-title">
+    <div class="explorer-wrap finder-layout">
+      <div class="finder-copy">
+        <h2 id="finder-title" tabindex="-1">Find an observability pattern</h2>
+        <p class="finder-description">Describe your workload to preview its dashboard, architecture and CDK commands. Requests for a planned accelerator open its roadmap.</p>
+        <form class="intent-form" id="intent-form" hidden>
+          <label for="pattern-intent">What do you want to observe?</label>
+          <div class="intent-box">
+            <textarea id="pattern-intent" rows="2" maxlength="1200" placeholder="Show me NVIDIA GPU utilization in Grafana…"></textarea>
+            <button class="find-button" type="submit">Find a match <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="example-intents" aria-label="Example requests">
+            <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+            <button type="button" data-request="Trace my AI agents on EKS">AI agents</button>
+            <button type="button" data-request="Monitor my Amazon Bedrock model invocations">Bedrock models</button>
+            <button type="button" data-request="Trace my agent on AgentCore">AgentCore traces</button>
+            <button type="button" data-request="Investigate an alarm with AWS Ops Agent">AIOps incidents</button>
+          </div>
+          <p class="matching-note">Matched in your browser.</p>
+        </form>
+        <div class="finder-handoff">
+          <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} EKS patterns ↓</a>
+      </div>
+      <div class="preview-stage">
+        <figure class="dashboard-frame" id="dashboard-frame" data-example="{{ first.id }}">
+          <figcaption class="frame-bar"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="frame-title">Dashboard preview</span><button type="button" id="expand-preview" hidden aria-label="Expand dashboard preview">⤢</button></figcaption>
+          <div class="dashboard-image">
+            <img id="preview-image" src="{{ first.preview.thumbnail | url }}" width="1080" height="610" alt="{{ first.preview.title }} example dashboard">
+            <div class="preview-empty" id="preview-empty" hidden></div>
+            <div class="roadmap-preview" id="roadmap-preview" hidden>
+              <span class="roadmap-icon" aria-hidden="true">{% include ".icons/material/map-marker-path.svg" %}</span>
+              <strong id="roadmap-title"></strong><p id="roadmap-description"></p>
+              <a id="roadmap-guide">Explore the roadmap <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><div class="frame-actions"><a id="preview-map" href="{{ first.guide | url }}#architecture">Architecture</a> <a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div></div>
+          <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
+          <div class="preview-feature" id="preview-feature" aria-live="polite" hidden><span>Opt-in feature</span><p><a id="preview-feature-link" href="{{ first.guide | url }}">Feature guide <span aria-hidden="true">↗</span></a><small id="preview-feature-summary"></small></p></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  {% include "partials/agentic.html" %}
+  {% include "partials/launch-areas.html" %}
+
+  <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
+    <form id="catalog-filters" class="catalog-filters" hidden>
+      {% for key, label, any in [('cluster','Cluster','All clusters'),('compute','Compute','All compute'),('destination','Telemetry','All destinations'),('accounts','Accounts','All accounts')] %}
+      <div class="filter-field"><label for="filter-{{ key }}">{{ label }}</label><select id="filter-{{ key }}" name="{{ key }}"><option value="">{{ any }}</option>
+        {% for value in patterns | map(attribute=key) | unique | sort %}<option>{{ value }}</option>{% endfor %}
+      </select></div>
+      {% endfor %}
+      <button type="reset" class="clear-button">Clear filters</button>
+    </form>
+    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} EKS patterns</p><p id="roadmap-result" hidden><a>Explore the roadmap →</a></p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
+    <div class="pattern-grid" id="pattern-grid">
+      {% for pattern in patterns %}
+      <article class="pattern-card" data-id="{{ pattern.id }}">
+        <div class="card-meta"><span class="family-dot" data-family="{{ pattern.destination }}" aria-hidden="true"></span>{{ pattern.destination }}<span class="account-pill">{{ pattern.cluster }} cluster</span></div>
+        <h3><a href="{{ pattern.guide | url }}">{{ pattern.title }}</a></h3>
+        <p>{{ pattern.description }}</p>
+        <div class="card-footer"><span>{{ pattern.compute }}{% if pattern.accounts == 'Multiple' %} · Multi-account{% endif %}</span><a class="plan-link" href="{{ pattern.guide | url }}" data-plan="{{ pattern.id }}">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      {% endfor %}
+    </div>
+    <button id="more-patterns" class="more-button" type="button" hidden>Show all patterns ↓</button>
+  </section>
+  {% include "partials/architecture-overview.html" %}
+  {% include "partials/signals.html" %}
+  <aside class="assistant-band" aria-labelledby="assistant-title">
+    <div class="explorer-wrap assistant-layout">
+      <div><h2 id="assistant-title">Explore a pattern with your assistant</h2>
+        <p>Copy a prompt from a guide. Your assistant uses the local pattern advisor to find prerequisites, explain dashboard choices and plan verification.</p></div>
+      {% with assistant_label="Assistant setup" %}{% include "partials/assistant-links.html" %}{% endwith %}
+    </div>
+  </aside>
+  <dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
+    <div class="dialog-header"><p class="eyebrow">Pattern details</p><button type="button" data-close aria-label="Close pattern details">×</button></div>
+    <h2 id="plan-title"></h2><p id="plan-description"></p><div class="plan-meta"><p class="plan-traits" id="plan-traits"></p><button type="button" id="plan-preview" hidden>See dashboard ↗</button></div>
+    <dl id="plan-facts"></dl><div id="plan-commands"></div>
+    <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a><a id="plan-assistant">Ask about this pattern ↗</a></div>
+  </dialog>
+  <dialog id="map-dialog" class="explorer-dialog topology-dialog" aria-labelledby="map-dialog-title">
+    <div class="dialog-header"><h2 id="map-dialog-title">Pattern architecture</h2><button type="button" data-close aria-label="Close architecture preview">×</button></div>
+    <div id="map-dialog-content"></div>
+    <a class="map-guide" id="map-dialog-guide">Open architecture in the guide <span aria-hidden="true">↗</span></a>
+  </dialog>
+  <dialog id="preview-dialog" class="explorer-dialog lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">
+  </dialog>
+  {% for id, diagram in pattern_maps.items() %}
+    <template id="architecture-{{ id }}">{{ diagram }}</template>
+  {% endfor %}
+  <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
+  <script type="module" src="{{ 'assets/explorer/signals.mjs' | url }}"></script>
+  <script type="module" src="{{ 'assets/explorer/agentic.mjs' | url }}"></script>
+  <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
+</div>
+{% endblock %}

@@ -1,14 +1,22 @@
-# Single Cluster Open Source Observability - NVIDIA GPU
+# NVIDIA GPU telemetry
+
+<a id="single-cluster-open-source-observability-nvidia-gpu"></a>
 
 Graphics Processing Units (GPUs) play an integral part in the Machine Learning (ML) workflow, by providing the scalable performance needed for fast ML training and cost-effective ML inference. On top of that, they are used in flexible remote virtual workstations and powerful HPC computations.
 
 This pattern shows you how to monitor the performance of the GPUs units, used in an Amazon EKS cluster leveraging GPU-based instances.
 
-Amazon Managed Service for Prometheus and Amazon Managed Grafana are open source tools used in this pattern to collect and visualise metrics respectively.
+The collector writes metrics to Amazon Managed Service for Prometheus. Amazon Managed Grafana queries that workspace to visualize them.
 
 Amazon Managed Service for Prometheus is a Prometheus-compatible service that monitors and provides alerts on containerized applications and infrastructure at scale.
 
 Amazon Managed Grafana is a managed service for Grafana, a popular open-source analytics platform that enables you to query, visualize, and alert on your metrics, logs, and traces.
+
+## Architecture
+
+![NVIDIA GPU telemetry](../../images/architecture/single-new-eks-gpu-opensource-observability.svg)
+
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/gpu-index.ts).
 
 ## Objective
 
@@ -17,7 +25,7 @@ This pattern deploys an Amazon EKS cluster and a node group that includes instan
 The node group uses the EKS-optimized AL2023 NVIDIA AMI (`AL2023_x86_64_NVIDIA`). It includes the NVIDIA driver and container toolkit. The GPU Operator supplies the Kubernetes device plugin and monitoring components. [EKS accelerated AMIs](https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html)
 
 The [NVIDIA Data Center GPU Manager](https://docs.nvidia.com/data-center-gpu-manager-dcgm/index.html) (DCGM) is a suite of tools for managing and monitoring NVIDIA datacenter GPUs in cluster environments. It includes health monitoring, diagnostics, system alerts and governance policies.
-GPU metrics are exposed to Amazon Managed Service for Prometheus by the [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter), that uses the Go bindings to collect GPU telemetry data from DCGM and then exposes the metrics for Amazon Managed Service for Prometheus to pull from, using an http endpoint (`/metrics`).
+The [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter) exposes GPU telemetry at `/metrics`. The in-cluster collector scrapes the endpoint and remote writes the samples to Amazon Managed Service for Prometheus.
 
 The pattern deploys the [NVIDIA GPU Operator add-on](https://aws-quickstart.github.io/cdk-eks-blueprints/addons/gpu-operator/). The [GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/overview.html) uses the NVIDIA DCGM Exporter to expose GPU telemetry to Amazon Managed Service for Prometheus.
 
@@ -31,23 +39,24 @@ It also enables control plane logging on the EKS cluster for a comprehensive ove
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
 3. Amazon Managed Grafana workspace: To visualize metrics collected, you need an Amazon Managed Grafana workspace. If you have an existing workspace, create an environment variable as described below. To create a new workspace, visit [our supporting example for Amazon Managed Grafana](https://aws-observability.github.io/terraform-aws-observability-accelerator/helpers/managed-grafana/)
@@ -56,7 +65,7 @@ npm install -g aws-cdk
     For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
@@ -64,9 +73,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
     Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -80,14 +89,14 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
     # creates a new token
     export AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
@@ -108,11 +117,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository. 
+6. Verify the project-local CLI with `npx cdk --version`.
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory.
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
   "context": {
@@ -163,7 +172,7 @@ aws ec2 describe-instance-type-offerings \
     --region us-east-2
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -172,10 +181,10 @@ make pattern single-new-eks-gpu-opensource-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-opensource-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-opensource-singleneweksgpuopensourc...
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 Let’s verify the resources created by steps above:

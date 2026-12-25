@@ -1,8 +1,22 @@
-# Single Cluster Open Source Observability - Java Monitoring
+---
+title: "JVM metrics with JMX"
+description: "Export JVM metrics to AMP and inspect the Java workload dashboard in Grafana."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
+# JVM metrics with JMX
+
+<a id="single-cluster-open-source-observability-java-monitoring"></a>
+
+## Architecture
+
+![Java workload metrics](../../images/architecture/single-new-eks-java-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with Java based workloads.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with Java based workloads.
 
 It also enables control plane logging for comprehensive monitoring on the EKS cluster.
 
@@ -10,14 +24,14 @@ It also enables control plane logging for comprehensive monitoring on the EKS cl
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

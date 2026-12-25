@@ -1,18 +1,65 @@
-name: ci
+name: Documentation site
+
 on:
+  pull_request:
+    branches: [main, master]
   push:
-    branches:
-      - master
-      - main
+    branches: [main, master]
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  deploy:
+  build:
+    name: Verify site and pattern advisor
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          python-version: 3.x
-      - run: pip install mkdocs-material
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: tools/pattern-advisor/package-lock.json
+      - run: python -m pip install --prefer-binary -r docs-requirements.txt
+      - run: npm ci --prefix tools/pattern-advisor
+      - run: npm test --prefix tools/pattern-advisor
+      - run: python tools/architecture/render.py --check
+      - run: mkdocs build --strict
+        env:
+          DOCS_PREVIEW_REVISION: ${{ github.event.pull_request.head.sha }}
+      - run: python -m pip install 'playwright>=1.55,<2'
+      - run: python -m playwright install --with-deps chromium
+      - run: python ci/test_pattern_explorer.py site --screenshots screenshots
+      - name: Include instructions in the review ZIP
+        if: github.event_name == 'pull_request'
+        run: cp ci/site-preview.txt site/START-HERE.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: pattern-explorer-screenshots
+          path: screenshots/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: observability-accelerator-site
+          path: site/
+          retention-days: 7
+
+  deploy:
+    name: Publish documentation
+    needs: build
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --prefer-binary -r docs-requirements.txt
       - run: mkdocs gh-deploy --force

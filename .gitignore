@@ -25,3 +25,7 @@ site
 
 #OTEL-collector-config
 lib/common/resources/otel-collector-config-new.yml
+
+# Python caches from the documentation hooks and the agent tests
+__pycache__/
+.pytest_cache/

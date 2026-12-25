@@ -1,4 +1,12 @@
-# Single Cluster Setup
+# EKS cluster starter
+
+<a id="single-cluster-setup"></a>
+
+## Architecture
+
+![Cluster foundation](../../images/architecture/single-new-eks-cluster.svg)
+
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-cluster-pattern/index.ts).
 
 ## Objective
 
@@ -8,28 +16,29 @@ This pattern deploys one production grade Amazon EKS cluster, without any Observ
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
-3. Install project dependencies by running `npm install` in the main folder of this cloned repository
+3. Verify the project-local CLI with `npx cdk --version`.
 
-4. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+4. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -38,10 +47,10 @@ make pattern single-new-eks-cluster deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-observabil-singleneweksobservabilit-5NW0A5AUXVS9
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 Let’s verify the resources created by steps above.
@@ -49,14 +58,10 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-Output:
 
-```console
-NAME                                            STATUS   ROLES    AGE     VERSION               INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION                  CONTAINER-RUNTIME
-ip-10-0-157-151.eu-central-1.compute.internal   Ready    <none>   9m19s   v1.25.9-eks-0a21954   10.0.157.151   <none>        Amazon Linux 2   5.10.179-168.710.amzn2.x86_64   containerd://1.6.19
-```
+Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace

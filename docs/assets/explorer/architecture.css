@@ -1,0 +1,118 @@
+/* The vector artwork contains nested boundaries and its own two palettes. Embedded
+   SVGs inherit the color scheme of the image, including a manually chosen theme. */
+.architecture-map {
+  display: block; min-width: 0; overflow: hidden; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 15px;
+}
+.md-typeset figure.architecture-map { width: 100%; margin: 1rem 0; text-align: start; }
+.architecture-map .map-caption {
+  display: grid; gap: 4px; max-width: none; margin: 0; padding: 15px 19px; border-bottom: 1px solid var(--line);
+  text-align: start; font: 450 13px/1.48 "DM Sans", sans-serif; color: var(--muted);
+}
+.map-caption strong { font-size: 18px; font-weight: 690; color: var(--ink); line-height: 1.22; letter-spacing: -.025em; }
+.map-zoom { position: relative; display: block; padding: 5px; background: #fcfbf8; cursor: zoom-in; }
+.architecture-map .map-zoom img, .md-typeset .guide-body .architecture-map .map-zoom img {
+  display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; background: transparent; border-radius: 0;
+}
+[data-md-color-scheme] .map-zoom img, [data-md-color-scheme] .topology-canvas img { color-scheme: light; }
+[data-md-color-scheme="slate"] .map-zoom img, [data-md-color-scheme="slate"] .topology-canvas img { color-scheme: dark; }
+[data-md-color-scheme="slate"] :is(.map-zoom,.topology-canvas) { background: #191b22; }
+.map-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 0 12px 6px; }
+.map-key { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 11px/1.4 var(--mono); }
+.map-key::before { content: ""; width: 16px; height: 11px; border: 1px dashed currentColor; border-radius: 3px; }
+.map-expand { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 3px 9px;
+  border: 1px solid var(--border-control); background: var(--surface); color: var(--link); border-radius: 6px; font: 620 12px/1.45 "DM Sans", sans-serif; }
+.map-expand svg { width: 15px; height: 15px; fill: currentColor; }
+.map-zoom:hover .map-expand { outline: 1px solid var(--link); }
+.architecture-map details.map-description, .md-typeset .architecture-map details.map-description {
+  margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+  background: var(--surface); color: var(--ink); font: 450 13px/1.5 "DM Sans", sans-serif; }
+.architecture-map .map-description > summary, .md-typeset .architecture-map .map-description > summary {
+  position: static; display: list-item; list-style: disclosure-closed inside; margin: 0; padding: 10px 17px;
+  background: var(--surface); color: var(--link); font: 630 13px/1.45 "DM Sans", sans-serif; cursor: pointer;
+}
+.architecture-map .map-description[open] > summary { list-style-type: disclosure-open; }
+.md-typeset .architecture-map summary::before, .md-typeset .architecture-map summary::after { display: none; }
+.map-text { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; padding: 5px 17px 14px; }
+.architecture-map .map-text ul { list-style: disc; margin: 5px 0 0; padding-inline-start: 18px; }
+.architecture-map .map-text li { margin: 0 0 4px; }
+.topology-viewer {
+  width: min(96vw,1450px); max-height: 96dvh; margin: auto; min-width: 0; padding: clamp(10px,1.6vw,22px);
+  border: 1px solid var(--border-control); border-radius: 14px; background: var(--surface); color: var(--ink);
+}
+.topology-viewer::backdrop { background: #101019d9; }
+.topology-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+.topology-toolbar strong { margin-right: auto; font: 670 clamp(16px,2vw,24px)/1.16 "DM Sans",sans-serif; }
+.topology-toolbar button, .topology-viewer footer a { min-height: 34px; padding: 4px 9px; border: 1px solid var(--border-control); border-radius: 6px; font: 620 13px/1.4 "DM Sans",sans-serif; color: var(--link); cursor: pointer; }
+.topology-toolbar button:disabled { color: var(--muted); cursor: default; opacity: .6; }
+.topology-toolbar output { min-width: 4ch; text-align: center; color: var(--muted); font: 12px var(--mono); }
+.topology-canvas { overflow: auto; overscroll-behavior: contain; max-height: 72dvh; background: #fcfbf8; border: 1px solid var(--line); border-radius: 8px; }
+.topology-canvas img { display:block; max-width: none; height: auto; margin: 0 auto; }
+.topology-viewer footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 9px; }
+.topology-viewer footer a { display: inline-flex; align-items: center; }
+@media (max-width: 640px) {
+  .map-text { grid-template-columns: 1fr; }
+  .topology-toolbar strong { width: 100%; }.topology-toolbar button:last-child { margin-left: auto; }
+  .architecture-map .map-caption { padding: 12px; }
+}
+@media print { .architecture-map { break-inside: avoid; }.map-description,.map-expand,.topology-viewer { display: none; } }
+
+
+.map-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.map-line-key { display: inline-flex; align-items: center; gap: 5px; font: 11px/1.5 var(--mono); color: var(--muted); }
+.map-line-key::before { content: ""; width: 17px; border-top: 2px solid currentColor; }
+.map-line-key.control-key::before { border-top-style: dashed; color: var(--link); }
+.md-typeset details.map-panel {
+  margin: .5rem 0; border: 1px solid var(--line); border-radius: .55rem; box-shadow: none;
+  background: var(--surface); color: var(--ink); overflow: hidden;
+}
+.md-typeset .map-panel > summary {
+  margin: 0; padding: .65rem 1.7rem .65rem .75rem; background: var(--tint); color: var(--link);
+  font: 650 .76rem/1.4 var(--md-text-font-family); cursor: pointer;
+}
+.map-panel > summary > span { display: inline-flex; align-items: center; gap: .45rem; }
+.map-panel > summary svg { width: 1rem; height: 1rem; fill: currentColor; }
+.md-typeset .map-panel > summary::before { display: none; }
+.md-typeset .map-panel > summary::after { inset-inline-end: .6rem; }
+.md-typeset .extra-view .architecture-map { border: 0; border-radius: 0; margin: 0; }
+.inventory-content { padding: .35rem .8rem .8rem; font-size: .76rem; }
+.inventory-content > p { max-width: 70ch; }
+.inventory-scope { display: block; margin-top: 1.1rem; padding-top: .65rem; border-top: 1px solid var(--line); font: 680 1rem/1.4 var(--display); }
+.inventory-heading { font-weight: 680; margin-bottom: .35rem; }
+.md-typeset .inventory-content .inventory-chips, .md-typeset .inventory-content .pipeline-list { list-style: none; padding: 0; margin: .3rem 0 .8rem; }
+.inventory-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.md-typeset .inventory-chips li { margin: 0; padding: .13rem .4rem; border: 1px solid var(--line); border-radius: .3rem; font: .62rem/1.5 var(--mono); }
+.md-typeset .pipeline-list li { margin: .35rem 0; padding: .4rem .6rem; border-inline-start: 2px solid var(--link); background: var(--paper); }
+.md-typeset .pipeline-stages { margin: .25rem 0; }
+.pipeline-stages div { display: grid; grid-template-columns: 4.15rem 1fr; align-items: baseline; }
+.md-typeset .pipeline-stages dt, .md-typeset .pipeline-stages dd { margin: 0; }
+.pipeline-stages dt { color: var(--muted); font-size: .66rem; }
+.pipeline-stages dd { font: .67rem/1.55 var(--mono); overflow-wrap: anywhere; }
+.md-typeset .pipeline-list .job-list li { border: 0; padding: 0; background: transparent; }
+.md-typeset .pipeline-list small { display: block; color: var(--muted); font: .67rem/1.55 var(--mono); opacity: 1; }
+.md-typeset .inventory-content details { margin: .4rem 0 0; border: 1px solid var(--line); border-radius: .35rem; box-shadow: none; }
+.md-typeset .inventory-content details > summary { padding-block: .35rem; color: var(--ink); background: var(--paper); }
+.inventory-content :is(li,dt,span,code) { overflow-wrap: anywhere; }
+.inventory-objects, .inventory-types { font: .65rem/1.55 var(--mono); }
+.inventory-types div { display: flex; justify-content: space-between; gap: .5rem; padding: .12rem 0; border-bottom: 1px solid var(--line); }
+.inventory-types dt, .inventory-types dd { margin: 0; }
+@media (max-width: 640px) { .map-keys { gap: 2px 8px; }.map-tools { align-items: flex-start; } }
+/* Static rendering of the Mermaid accelerator maps in feature guides. */
+.md-typeset figure.route-map { display: block; width: 100%; margin: 1rem 0; padding: 0; overflow: hidden; text-align: start; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.route-map figcaption { display: grid; gap: 4px; max-width: none; margin: 0; padding: 15px 19px; border-bottom: 1px solid var(--line); font: 450 13px/1.48 "DM Sans", sans-serif; color: var(--muted); text-align: start; }
+.route-map figcaption strong { font-size: 18px; font-weight: 690; color: var(--ink); line-height: 1.22; letter-spacing: -.025em; }
+.md-typeset .route-map ol { list-style: none; margin: 0; padding: 0; }
+[dir] .md-typeset .route-map :is(ol, li) { margin: 0; padding: 0; list-style: none; }
+[dir] .md-typeset .route-map ol.route-list { display: grid; gap: 14px; padding: 16px 19px 18px; }
+.route-label { display: block; margin-bottom: 8px; color: var(--link); font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+[dir] .md-typeset .route-map ol.route-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.route-node { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--border-control); border-radius: 9px; background: var(--paper); color: var(--ink); font: 600 13px/1.35 "DM Sans", sans-serif; }
+.route-node img { flex: none; width: 22px; height: 22px; border-radius: 4px; }
+.route-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--link); }
+.route-edge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font: 11px/1.4 var(--mono); }
+.route-edge::after { content: "→"; color: var(--link); font: 700 15px/1 "DM Sans", sans-serif; }
+@media (max-width: 600px) {
+  [dir] .md-typeset .route-map ol.route-steps { flex-direction: column; align-items: stretch; }
+  .route-edge { padding-inline-start: 14px; }
+  .route-edge::after { content: "↓"; }
+}

@@ -1,0 +1,2 @@
+mkdocs-material>=9.8,<10
+Pillow>=12.2,<14

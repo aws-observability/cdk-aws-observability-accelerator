@@ -5,7 +5,7 @@ import { PipelineMultiEnvMonitoring } from '../lib/multi-acc-new-eks-mixed-obser
 const app = configureApp();
 
 /*
-CDK Observability Accelerator pattern for Multiple EKS clusters in multiple AWS accounts
+AWS CDK Observability Accelerator pattern for Multiple EKS clusters in multiple AWS accounts
 */
 
 new PipelineMultiEnvMonitoring()

@@ -1,0 +1,149 @@
+<section class="agentic-section" id="agents" aria-labelledby="agentic-title">
+  <div class="explorer-wrap">
+    <div class="agentic-heading">
+      <div><p class="eyebrow"><span class="agentic-new">New</span> Agent observability</p>
+        <h2 id="agentic-title" tabindex="-1">Agent observability on EKS, <em>with and without CloudWatch Omni.</em></h2>
+        <p>Both paths run the same Strands agent on EKS Auto Mode. Keep traces in open-source Langfuse, or send them to CloudWatch and follow whole conversations as Omni Agent sessions.</p>
+      </div>
+      <button type="button" class="motion-control" id="agentic-motion" hidden>Pause trace animation</button>
+    </div>
+
+    <div class="agentic-switch" role="tablist" aria-label="Agent observability path" hidden>
+      <button type="button" role="tab" id="agentic-tab-langfuse" aria-controls="agentic-panel-langfuse" aria-selected="true">
+        <span class="switch-kicker">Without Omni · open source</span><strong>Langfuse</strong><small>Strands → Bifrost → Bedrock, traces in Langfuse</small>
+      </button>
+      <button type="button" role="tab" id="agentic-tab-omni" aria-controls="agentic-panel-omni" aria-selected="false" tabindex="-1">
+        <span class="switch-kicker">With CloudWatch Omni · AWS native</span><strong>Omni Agent sessions</strong><small>ADOT → X-Ray OTLP → spans log group → Agent sessions</small>
+      </button>
+    </div>
+
+    <div class="agentic-panel path-langfuse" id="agentic-panel-langfuse" role="tabpanel" aria-labelledby="agentic-tab-langfuse" tabindex="0">
+      <h3 class="panel-title"><span>Without Omni</span> Open source: traces in Langfuse</h3>
+      <div class="agentic-board">
+        <div class="flow-lanes">
+          {% for lane, label, stops in [
+            ('request', 'Model request', [('Strands agent', 'agents namespace'), ('Bifrost gateway', 'llm-gateway namespace'), ('Amazon Bedrock', 'or the fixture model')]),
+            ('span', 'OTLP spans', [('Agent and Bifrost', 'traceparent joins them'), ('Langfuse', 'self-hosted or your project')])
+          ] %}
+          <div class="flow-lane lane-{{ lane }}">
+            <span class="lane-label">{{ label }}</span>
+            <ol class="flow-stops" style="--stops: {{ stops | length }}">
+              {% for name, detail in stops %}<li class="flow-stop"><strong>{{ name }}</strong><small>{{ detail }}</small></li>{% endfor %}
+            </ol>
+            <span class="flow-track" aria-hidden="true"><i style="--n: 0"></i><i style="--n: 1"></i><i style="--n: 2"></i></span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="agentic-evidence">
+          <div class="span-tree" role="group" aria-labelledby="span-tree-title">
+            <div class="span-tree-head">
+              <span class="request-symbol" aria-hidden="true">↳</span>
+              <strong id="span-tree-title">POST /invoke · one agent request</strong><span>1.73 s</span>
+            </div>
+            <p class="span-tree-note">Spans and durations from the Langfuse trace in the guide. Bar positions are illustrative.</p>
+            <ol class="span-rows">
+              {% for depth, kind, name, detail, duration, start, width in [
+                (0, 'agent', 'invoke_agent eks-sample-agent', 'Strands agent', '1.73 s', 0, 100),
+                (1, 'llm', 'chat', 'Model turn 1', '0.90 s', 0, 52),
+                (2, 'gateway', '/v1/chat/completions', 'Bifrost gateway', '0.76 s', 4, 44),
+                (3, 'model', 'chat us.anthropic.claude-haiku-4-5', 'Amazon Bedrock', '0.69 s', 6, 40),
+                (1, 'tool', 'lookup_eks_runbook', 'Read-only tool', '0.00 s', 53, 1),
+                (1, 'llm', 'chat', 'Model turn 2', '0.82 s', 53, 47),
+                (2, 'gateway', '/v1/chat/completions', 'Bifrost gateway', '0.80 s', 54, 46),
+                (3, 'model', 'chat us.anthropic.claude-haiku-4-5', 'Amazon Bedrock', '0.80 s', 54, 46)
+              ] %}
+              <li class="span-row kind-{{ kind }}" style="--depth: {{ depth }}; --start: {{ start }}%; --width: {{ width }}%; --order: {{ loop.index0 }}">
+                <span class="span-name"><span class="span-kind">{{ kind }}</span><code>{{ name }}</code><small>{{ detail }}</small></span>
+                <span class="span-time">{{ duration }}</span>
+                <span class="span-bar" aria-hidden="true"><i></i></span>
+              </li>
+              {% endfor %}
+            </ol>
+          </div>
+          <figure class="agentic-shot">
+            <a href="{{ 'patterns/images/agentic-observability/langfuse-trace-bedrock.png' | url }}" aria-label="Open the full-size Langfuse trace screenshot">
+              <img src="{{ 'assets/explorer/previews/langfuse-trace-bedrock.webp' | url }}" width="1080" height="675" loading="lazy"
+                alt="Langfuse trace of one agent request. The invoke_agent eks-sample-agent span contains two chat spans. Each one calls Bifrost at /v1/chat/completions, which calls the Claude Haiku 4.5 model on Amazon Bedrock. The lookup_eks_runbook tool span runs between them. Input and output show REDACTED.">
+            </a>
+            <figcaption><span>Langfuse · Bedrock mode</span> Prompt and response bodies are redacted by default.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span class="path-chips"><span>Strands Agents</span><span>Bifrost</span><span>Langfuse</span><span>Fixture model or Amazon Bedrock</span></span>
+        <a class="path-action" href="{{ 'patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability/' | url }}">Trace agents with Langfuse <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="agentic-panel path-omni" id="agentic-panel-omni" role="tabpanel" aria-labelledby="agentic-tab-omni" tabindex="0">
+      <h3 class="panel-title"><span>With CloudWatch Omni</span> AWS native: conversations as Agent sessions</h3>
+      <div class="agentic-board">
+        <div class="flow-lanes">
+          {% for lane, label, stops in [
+            ('request', 'Conversation turns', [('Client', 'sends back session_id'), ('Agent Service', 'ClusterIP'), ('Any agent pod', 'two replicas')]),
+            ('span', 'OTLP spans', [('ADOT Python', 'session.id on every span'), ('X-Ray OTLP endpoint', 'Pod Identity'), ('Spans log group', 'created by the stack'), ('Omni Agent sessions', 'grouped by session.id')])
+          ] %}
+          <div class="flow-lane lane-{{ lane }}">
+            <span class="lane-label">{{ label }}</span>
+            <ol class="flow-stops" style="--stops: {{ stops | length }}">
+              {% for name, detail in stops %}<li class="flow-stop"><strong>{{ name }}</strong><small>{{ detail }}</small></li>{% endfor %}
+            </ol>
+            <span class="flow-track" aria-hidden="true"><i style="--n: 0"></i><i style="--n: 1"></i><i style="--n: 2"></i></span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="agentic-evidence">
+          <div class="session-board" role="group" aria-labelledby="session-board-title">
+            <div class="span-tree-head">
+              <span class="request-symbol" aria-hidden="true">⇉</span>
+              <strong id="session-board-title">Two interleaved conversations · two pods</strong><span>8 turns</span>
+            </div>
+            <p class="span-tree-note">Turn order, conversation and serving pod from the live smoke test in the guide, grouped by <code>session.id</code> as its Logs Insights query returns them.</p>
+            {% set turns = [('A','zkcqd'),('B','zkcqd'),('A','mmk24'),('B','mmk24'),('A','mmk24'),('B','zkcqd'),('A','mmk24'),('B','mmk24')] %}
+            <ol class="turn-stream" aria-label="Turns in arrival order">
+              {% for conversation, pod in turns %}<li class="turn conv-{{ conversation | lower }}" style="--order: {{ loop.index0 }}"><b>{{ loop.index0 }}</b><span>conv {{ conversation }}</span><small>…{{ pod }}</small></li>{% endfor %}
+            </ol>
+            <div class="session-cards">
+              {% for conversation, session in [('A', 'sess-5fefda5d…e3f0'), ('B', 'sess-e43d430a…fcb77')] %}
+              <div class="session-card conv-{{ conversation | lower }}">
+                <strong>Agent session {{ conversation }}</strong><code>{{ session }}</code>
+                <ol aria-label="Turns grouped into session {{ conversation }}">
+                  {% for c, pod in turns %}{% if c == conversation %}<li style="--order: {{ loop.index0 }}">turn {{ loop.index0 }} · …{{ pod }}</li>{% endif %}{% endfor %}
+                </ol>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <figure class="session-example">
+            <figcaption><span>Sanitized session · live smoke test</span> IDs, names and pods only. No prompt or answer text.</figcaption>
+<pre><code>{
+  "service.name": "eks-sample-agent",
+  "deployment.environment.name": "dev",
+  "log group": "/agentic-observability/eks-sample-agent/spans",
+  "session.id": "sess-5fefda5d418485a7bad8cf455e73e3f0",
+  "turns": [
+    { "order": 0, "traceId": "6b2dcc1156e3e13d…", "pod": "…-zkcqd" },
+    { "order": 2, "traceId": "6b2dcc12bcf7504b…", "pod": "…-mmk24" },
+    { "order": 4, "traceId": "6b2dcc136e560fe0…", "pod": "…-mmk24" },
+    { "order": 6, "traceId": "6b2dcc1356e601cd…", "pod": "…-mmk24" }
+  ],
+  "root span": "POST /invoke",
+  "children": ["invoke_agent eks-sample-agent", "chat", "execute_tool"]
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span class="path-chips"><span>ADOT Python</span><span>X-Ray OTLP</span><span>CloudWatch Logs</span><span>Omni Agent sessions</span></span>
+        <a class="path-action" href="{{ 'patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions/' | url }}">Follow agent sessions <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="agentic-more" aria-label="Also new for CloudWatch">
+      <span class="more-title">Also new</span>
+      <a href="{{ 'patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding/' | url }}"><strong>EKS service onboarding to CloudWatch Omni</strong><span>One namespace's traces, metrics and logs in an existing Omni space</span></a>
+      <a href="{{ 'patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor/' | url }}"><strong>Pod-to-pod flows with Network Flow Monitor</strong><span>Pod-to-pod flows, TCP retransmissions and timeouts</span></a>
+      <a href="{{ 'patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/' | url }}#opentelemetry-container-insights-opt-in"><strong>OTel Container Insights</strong><span>OpenTelemetry metrics in CloudWatch, queried with PromQL</span></a>
+    </nav>
+  </div>
+</section>

@@ -1,10 +1,12 @@
-# Multi-Cluster Multi-Account Multi-Region (M3) Observability
+# Cross-account EKS observability
+
+<a id="multi-cluster-multi-account-multi-region-m3-observability"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Multi-Account Multi-Region Mixed Observability (M3) Accelerator using both AWS native tooling such as: CloudWatch ContainerInsights, CloudWatch logs and Open source tooling such as AWS Distro for Open Telemetry (ADOT), Amazon Managed Service for Prometheus (AMP), Amazon Managed Grafana :
+![Multi-account and multi-Region monitoring](../../images/architecture/multi-acc-new-eks-mixed-observability.svg)
 
-![Architecture](../images/multi-acc-new-eks-mixed-observability-pattern-architecture-dark-v2.gif)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/multi-acc-new-eks-mixed-observability-pattern/pipeline.ts).
 
 ## Objective
 
@@ -27,10 +29,10 @@ The following figure illustrates the architecture of the pattern we will be depl
 
 Ensure following tools are installed in host machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 5. [argocd](https://argo-cd.readthedocs.io/en/stable/cli_installation/)
 6. [jq](https://jqlang.github.io/jq/download/)
 
@@ -65,7 +67,7 @@ cd cdk-aws-observability-accelerator
 >
 > Here is a sample usage of this document using RUNME:
 
-![runme-sample](../images/multi-acc-new-eks-mixed-observability-pattern-runme-v2.gif)
+[![Running the multi-account example in Runme](../images/runme-preview.webp)](../images/multi-acc-new-eks-mixed-observability-pattern-runme-v2.gif)
 
 ---
 
@@ -227,22 +229,20 @@ eval bash `git rev-parse --show-toplevel`/helpers/multi-acc-new-eks-mixed-observ
 
 ## Deployment
 
-1. Fork [`cdk-aws-observability-accelerator`](https://github.com/aws-observability/cdk-aws-observability-accelerator) repository to your CodePioeline source GitHub organization/user.
-2. Install the AWS CDK Toolkit globally on host machine.
+1. Fork [`cdk-aws-observability-accelerator`](https://github.com/aws-observability/cdk-aws-observability-accelerator) repository to your CodePipeline source GitHub organization/user.
+2. From the accelerator checkout, install its locked dependencies and CDK CLI.
 
 ``` bash
-npm install -g aws-cdk
+npm ci
 ```
 
-3. Install project dependencies.
+3. Build the accelerator from the checkout root.
 
 ``` bash
-cd `git rev-parse --show-toplevel`
-npm i
 make build
 ```
 
-4. Bootstrap all 4 AWS accounts using step mentioned for **different environment for deploying CDK applications** in [Deploying Pipelines](https://aws-quickstart.github.io/cdk-eks-blueprints/pipelines/#deploying-pipelines). If you have bootstrapped earlier, please remove them before proceeding with this step. Remember to set `pipelineEnv` account number in `--trust` flag. You can also refer to commands mentioned below:
+4. Bootstrap all 4 AWS accounts using step mentioned for **different environment for deploying CDK applications** in [Deploying Pipelines](https://aws-quickstart.github.io/cdk-eks-blueprints/pipelines/#deploying-pipelines). For an existing bootstrap stack, review its trust and execution policies before updating it. Remember to set `pipelineEnv` account number in `--trust` flag. You can also refer to commands mentioned below:
 
 ``` bash
 # bootstrap pipelineEnv account WITHOUT explicit trust

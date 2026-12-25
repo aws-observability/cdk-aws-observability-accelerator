@@ -1,0 +1,14 @@
+# Runtime dependencies for TELEMETRY_DESTINATION=cloudwatch (Python 3.12).
+# The AWS Distro for OpenTelemetry Python distribution (documented minimum 0.20.0) pins the
+# OpenTelemetry SDK, so this image uses its SDK version instead of the one in requirements.txt.
+# https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html
+aws-opentelemetry-distro==0.24.0
+strands-agents[openai]==1.71.0
+openai==3.76.1
+httpx2==2.18.2
+opentelemetry-api==1.45.2
+opentelemetry-sdk==1.45.2
+opentelemetry-exporter-otlp-proto-http==1.45.2
+fastapi==0.168.4
+uvicorn==0.58.0
+pydantic==2.14.4

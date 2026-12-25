@@ -1,0 +1,3731 @@
+{
+  "blueprints": "1.19.0",
+  "patterns": {
+    "existing-eks-adotmetrics-collection-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 5,
+          "AWS::IAM::Role": 7,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 19,
+          "Custom::AWSCDKCfnJson": 4
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/adot",
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "otel-collector-metrics",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "otel-collector-metrics": [
+                "localhost:8888"
+              ],
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "existing-eks-apiserver-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 3,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 5,
+          "AWS::IAM::Role": 7,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 19,
+          "Custom::AWSCDKCfnJson": 4
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/apiserver",
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "apiserver",
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "existing-eks-awsnative-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 4,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 6,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 3
+        },
+        "addons": [
+          "adot",
+          "amazon-cloudwatch-observability",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "existing-eks-mixed-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 4,
+          "AWS::IAM::Role": 6,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 6,
+          "Custom::AWSCDK-EKS-KubernetesResource": 10,
+          "Custom::AWSCDKCfnJson": 3
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-cloudwatch",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-cloudwatch",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "custom-metrics",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kubernetes-apiservers",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "otel",
+              "prometheus-pushgateway"
+            ],
+            "scrapeTargets": {},
+            "processors": [
+              "batch/metrics",
+              "metricstransform/labelling"
+            ],
+            "exporters": [
+              "awsemf"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "existing-eks-nginx-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 3,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 5,
+          "AWS::IAM::Role": 7,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 19,
+          "Custom::AWSCDKCfnJson": 4
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure",
+          "./artifacts/grafana-operator-manifests/eks/nginx"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-kubelet",
+              "kubernetes-nginx",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "existing-eks-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 5,
+          "AWS::IAM::Role": 7,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 3,
+          "AWS::Lambda::LayerVersion": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 18,
+          "Custom::AWSCDKCfnJson": 4
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "multi-acc-new-eks-mixed-observability": [
+      {
+        "scope": "Monitoring",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 3,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 2,
+          "AWS::IAM::Policy": 10,
+          "AWS::IAM::Role": 19,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 10,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 6,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "argo-cd · argocd",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "cluster-autoscaler · kube-system",
+          "external-secrets · external-secrets",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter",
+          "secrets-store-csi-driver · kube-system"
+        ],
+        "objects": [
+          "Application · argocd/bootstrap-apps",
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "Namespace · argocd",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · argocd/argocd-server",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · kube-system/blueprints-addon-cluster-autoscaler"
+        ],
+        "vendor": [
+          "https://raw.githubusercontent.com/aws/secrets-store-csi-driver-provider-aws/secrets-store-csi-driver-provider-aws-0.3.11/deployment/aws-provider-installer.yaml"
+        ],
+        "kustomizations": [],
+        "pipelines": []
+      },
+      {
+        "scope": "Production · AMP",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 3,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 2,
+          "AWS::IAM::Policy": 10,
+          "AWS::IAM::Role": 21,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 10,
+          "Custom::AWSCDK-EKS-KubernetesResource": 20,
+          "Custom::AWSCDKCfnJson": 7,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "argo-cd · argocd",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "cluster-autoscaler · kube-system",
+          "external-secrets · external-secrets",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter",
+          "secrets-store-csi-driver · kube-system"
+        ],
+        "objects": [
+          "Application · argocd/bootstrap-apps",
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · geordie-team-cluster-role",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · geordie-team-cluster-role-binding",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ConfigMap · kube-system/aws-auth",
+          "Namespace · argocd",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · geordie",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · geordie/geordie-team-role",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · geordie/geordie-team-role-binding",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · argocd/argocd-server",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · geordie/team-geordi-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · kube-system/blueprints-addon-cluster-autoscaler"
+        ],
+        "vendor": [
+          "https://raw.githubusercontent.com/aws/secrets-store-csi-driver-provider-aws/secrets-store-csi-driver-provider-aws-0.3.11/deployment/aws-provider-installer.yaml"
+        ],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      },
+      {
+        "scope": "Production · CloudWatch",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 3,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 2,
+          "AWS::IAM::Policy": 10,
+          "AWS::IAM::Role": 21,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 19,
+          "Custom::AWSCDKCfnJson": 7,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "argo-cd · argocd",
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "cluster-autoscaler · kube-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter",
+          "secrets-store-csi-driver · kube-system"
+        ],
+        "objects": [
+          "Application · argocd/bootstrap-apps",
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · geordie-team-cluster-role",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · geordie-team-cluster-role-binding",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ConfigMap · kube-system/aws-auth",
+          "Namespace · argocd",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · geordie",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-cloudwatch",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · geordie/geordie-team-role",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · geordie/geordie-team-role-binding",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · argocd/argocd-server",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · geordie/team-geordi-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · kube-system/blueprints-addon-cluster-autoscaler"
+        ],
+        "vendor": [
+          "https://raw.githubusercontent.com/aws/secrets-store-csi-driver-provider-aws/secrets-store-csi-driver-provider-aws-0.3.11/deployment/aws-provider-installer.yaml"
+        ],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-cloudwatch",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "custom-metrics",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kubernetes-apiservers",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "otel",
+              "prometheus-pushgateway"
+            ],
+            "scrapeTargets": {},
+            "processors": [
+              "batch/metrics",
+              "metricstransform/labelling"
+            ],
+            "exporters": [
+              "awsemf"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      },
+      {
+        "scope": "Pipeline",
+        "profiles": [],
+        "types": {
+          "AWS::CodeBuild::Project": 19,
+          "AWS::CodePipeline::Pipeline": 1,
+          "AWS::CodePipeline::Webhook": 1,
+          "AWS::IAM::Policy": 5,
+          "AWS::IAM::Role": 5,
+          "AWS::KMS::Alias": 2,
+          "AWS::KMS::Key": 2,
+          "AWS::S3::Bucket": 2,
+          "AWS::S3::BucketPolicy": 2
+        },
+        "addons": [],
+        "charts": [],
+        "objects": [],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-adotmetrics-collection-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 18,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/adot",
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "otel-collector-metrics",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "otel-collector-metrics": [
+                "localhost:8888"
+              ],
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-agentic-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 9,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::SSM::Parameter": 1,
+          "AWS::SecretsManager::Secret": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability"
+        ],
+        "charts": [
+          "bifrost · llm-gateway",
+          "cert-manager · cert-manager",
+          "clickhouse-operator-helm · clickhouse-operator-system",
+          "external-secrets · external-secrets",
+          "kube-state-metrics · kube-system",
+          "langfuse · langfuse",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterSecretStore · agentic-secrets-manager",
+          "ConfigMap · kube-system/amazon-vpc-cni",
+          "Deployment · agents/eks-sample-agent",
+          "Deployment · agents/fixture-model",
+          "ExternalSecret · agents/langfuse-api-keys",
+          "ExternalSecret · langfuse/langfuse-init",
+          "ExternalSecret · llm-gateway/langfuse-otlp",
+          "IngressClass · alb",
+          "Namespace · agents",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · external-secrets",
+          "Namespace · langfuse",
+          "Namespace · llm-gateway",
+          "Namespace · prometheus-node-exporter",
+          "NetworkPolicy · agents/fixture-model-from-gateway",
+          "NetworkPolicy · llm-gateway/bifrost-from-agents",
+          "Service · agents/eks-sample-agent",
+          "Service · agents/fixture-model",
+          "ServiceAccount · agents/eks-sample-agent",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "StorageClass · auto-ebs-sc"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-agentic-omni-sessions": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::EKS::PodIdentityAssociation": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 9,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::Logs::LogGroup": 1,
+          "AWS::SSM::Parameter": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 7,
+          "Custom::AWSCDKCfnJson": 1,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability"
+        ],
+        "charts": [
+          "bifrost · llm-gateway",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/amazon-vpc-cni",
+          "Deployment · agents/eks-sample-agent",
+          "Deployment · agents/fixture-model",
+          "IngressClass · alb",
+          "Namespace · agents",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "NetworkPolicy · agents/fixture-model-from-gateway",
+          "NetworkPolicy · llm-gateway/bifrost-from-agents",
+          "Service · agents/eks-sample-agent",
+          "Service · agents/fixture-model",
+          "ServiceAccount · agents/eks-sample-agent",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-apiserver-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 3,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 18,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/apiserver",
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "apiserver",
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-automode-awsnative-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::IAM::Policy": 2,
+          "AWS::IAM::Role": 8,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::SSM::Parameter": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 4,
+          "Custom::AWSCDK-EKS-KubernetesResource": 5,
+          "Custom::AWSCDKCfnJson": 1,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability"
+        ],
+        "charts": [
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "IngressClass · alb",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-automode-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::AccessEntry": 2,
+          "AWS::EKS::Addon": 1,
+          "AWS::EKS::Cluster": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 3,
+          "AWS::IAM::Role": 9,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 4,
+          "AWS::Lambda::LayerVersion": 2,
+          "AWS::SSM::Parameter": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 7,
+          "Custom::AWSCDK-EKS-KubernetesResource": 16,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot"
+        ],
+        "charts": [
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "IngressClass · alb",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-awsnative-fargate-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [
+          {
+            "name": "Observability namespace profile",
+            "namespaces": [
+              "cert-manager",
+              "opentelemetry-operator-system"
+            ],
+            "policies": [
+              "AmazonEKSFargatePodExecutionRolePolicy"
+            ]
+          },
+          {
+            "name": "Default namespace profile",
+            "namespaces": [
+              "default",
+              "kube-system"
+            ],
+            "policies": [
+              "AmazonEKSFargatePodExecutionRolePolicy"
+            ]
+          }
+        ],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 18,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-FargateProfile": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesPatch": 1,
+          "Custom::AWSCDK-EKS-KubernetesResource": 10,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ConfigMap · kube-system/aws-auth",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · opentelemetry-operator-system",
+          "OpenTelemetryCollector · default/otel-collector-cloudwatch",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-cloudwatch",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "custom-metrics",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kubernetes-apiservers",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "otel",
+              "prometheus-pushgateway"
+            ],
+            "scrapeTargets": {},
+            "processors": [
+              "batch/metrics",
+              "metricstransform/labelling"
+            ],
+            "exporters": [
+              "awsemf"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-awsnative-network-flow-monitor": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 5,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::EKS::PodIdentityAssociation": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::NetworkFlowMonitor::Monitor": 1,
+          "AWS::NetworkFlowMonitor::Scope": 1,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "aws-network-flow-monitoring-agent",
+          "coredns",
+          "eks-pod-identity-agent",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · amazon-network-flow-monitor",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · amazon-network-flow-monitor/aws-network-flow-monitor-agent-service-account",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-awsnative-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 16,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 7,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-awsnative-omni-onboarding": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 16,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "ConfigMap · omni-sample/omni-sample-code",
+          "CronJob · omni-sample/omni-traffic",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Deployment · omni-sample/omni-backend",
+          "Deployment · omni-sample/omni-frontend",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · cert-manager",
+          "Namespace · omni-sample",
+          "Namespace · prometheus-node-exporter",
+          "Service · omni-sample/omni-backend",
+          "Service · omni-sample/omni-frontend",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · omni-sample/omni-sample"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-cluster": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 7,
+          "AWS::IAM::Role": 15,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 1,
+          "Custom::AWSCDK-EKS-KubernetesResource": 2,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [],
+        "charts": [
+          "cluster-autoscaler · kube-system"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "ServiceAccount · kube-system/blueprints-addon-cluster-autoscaler"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
+    "single-new-eks-container-logs-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "logs",
+            "receivers": [
+              "filelog"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [
+              "memory_limiter",
+              "k8sattributes",
+              "batch"
+            ],
+            "exporters": [
+              "awscloudwatchlogs"
+            ]
+          },
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-cost-monitoring-ingress-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CertificateManager::Certificate": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::Cognito::UserPool": 1,
+          "AWS::Cognito::UserPoolClient": 1,
+          "AWS::Cognito::UserPoolDomain": 1,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 4,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 2,
+          "AWS::IAM::Policy": 11,
+          "AWS::IAM::Role": 24,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 10,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::Lambda::Permission": 2,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 11,
+          "Custom::AWSCDK-EKS-KubernetesPatch": 1,
+          "Custom::AWSCDK-EKS-KubernetesResource": 25,
+          "Custom::AWSCDKCfnJson": 9,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "aws-ebs-csi-driver",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "argo-cd · argocd",
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "cost-analyzer · kubecost",
+          "external-dns · external-dns",
+          "external-secrets · external-secrets",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter",
+          "secrets-store-csi-driver · kube-system"
+        ],
+        "objects": [
+          "Application · argocd/bootstrap-apps",
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · kube-system/ssm-installer",
+          "Namespace · argocd",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-dns",
+          "Namespace · external-secrets",
+          "Namespace · kubecost",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · argocd/argocd-server",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-dns/external-dns-sa",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller",
+          "ServiceAccount · kube-system/ebs-csi-controller-sa",
+          "ServiceAccount · kubecost/kubecost-cost-analyzer-amp",
+          "ServiceAccount · kubecost/kubecost-prometheus-server-amp",
+          "StorageClass · gp3"
+        ],
+        "vendor": [
+          "https://raw.githubusercontent.com/aws/secrets-store-csi-driver-provider-aws/secrets-store-csi-driver-provider-aws-0.3.11/deployment/aws-provider-installer.yaml"
+        ],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "logs",
+            "receivers": [
+              "filelog"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [
+              "memory_limiter",
+              "k8sattributes",
+              "batch"
+            ],
+            "exporters": [
+              "awscloudwatchlogs"
+            ]
+          },
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubecost",
+              "kubelet",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kubecost": [
+                "cost.example.com:9003"
+              ],
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-fargate-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [
+          {
+            "name": "Observability namespace profile",
+            "namespaces": [
+              "cert-manager",
+              "external-secrets",
+              "flux-system",
+              "grafana-operator",
+              "opentelemetry-operator-system"
+            ],
+            "policies": [
+              "AmazonEKSFargatePodExecutionRolePolicy",
+              "CloudWatchAgentServerPolicy"
+            ]
+          },
+          {
+            "name": "Default namespace profile",
+            "namespaces": [
+              "default",
+              "kube-system"
+            ],
+            "policies": [
+              "AmazonEKSFargatePodExecutionRolePolicy"
+            ]
+          }
+        ],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 4,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 18,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-FargateProfile": 2,
+          "Custom::AWSCDK-EKS-HelmChart": 7,
+          "Custom::AWSCDK-EKS-KubernetesPatch": 1,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy",
+          "vpc-cni"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · aws-observability/aws-logging",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · aws-observability",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-gpu-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::LaunchTemplate": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 4,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 10,
+          "AWS::IAM::Role": 18,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 10,
+          "Custom::AWSCDK-EKS-KubernetesResource": 21,
+          "Custom::AWSCDKCfnJson": 4,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy",
+          "vpc-cni"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "gpu-operator · gpu-operator",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · gpu-operator",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/gpu",
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-graviton-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-inferentia-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::LaunchTemplate": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 4,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 10,
+          "AWS::IAM::Role": 18,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 9,
+          "Custom::AWSCDK-EKS-KubernetesResource": 24,
+          "Custom::AWSCDKCfnJson": 4,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy",
+          "vpc-cni"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · kube-system/neuron-device-plugin-daemonset",
+          "DaemonSet · kube-system/neuron-monitor",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "Service · kube-system/neuron-monitor",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [
+          "https://raw.githubusercontent.com/aws-neuron/aws-neuron-sdk/master/src/k8/k8s-neuron-device-plugin-rbac.yml",
+          "https://raw.githubusercontent.com/aws-neuron/aws-neuron-sdk/master/src/k8/k8s-neuron-device-plugin.yml"
+        ],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure",
+          "./artifacts/grafana-operator-manifests/eks/neuron"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-istio-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 4,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 12,
+          "Custom::AWSCDK-EKS-KubernetesResource": 19,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "base · istio-system",
+          "cert-manager · cert-manager",
+          "cni · istio-system",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "gateway · istio-system",
+          "istiod · istio-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · istio-system",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure",
+          "./artifacts/grafana-operator-manifests/eks/istio"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-istio",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-java-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 4,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 18,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure",
+          "./artifacts/grafana-operator-manifests/eks/java"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-java-jmx",
+              "kubernetes-kubelet",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-mixed-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 6,
+          "Custom::AWSCDK-EKS-KubernetesResource": 11,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-for-fluent-bit · aws-for-fluent-bit",
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ConfigMap · kube-system/aws-auth",
+          "Namespace · aws-for-fluent-bit",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-cloudwatch",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · aws-for-fluent-bit/aws-fluent-bit-for-cw-sa",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": [
+          {
+            "name": "otel-collector-cloudwatch",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "custom-metrics",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kubernetes-apiservers",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "otel",
+              "prometheus-pushgateway"
+            ],
+            "scrapeTargets": {},
+            "processors": [
+              "batch/metrics",
+              "metricstransform/labelling"
+            ],
+            "exporters": [
+              "awsemf"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-nginx-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 3,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 18,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Kustomization · grafana-operator/grafana-dashboards-1",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure",
+          "./artifacts/grafana-operator-manifests/eks/nginx"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-kubelet",
+              "kubernetes-nginx",
+              "node-exporter",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ],
+    "single-new-eks-opensource-observability": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::APS::RuleGroupsNamespace": 2,
+          "AWS::APS::Workspace": 1,
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 3,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::IAM::ManagedPolicy": 1,
+          "AWS::IAM::Policy": 9,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 8,
+          "Custom::AWSCDK-EKS-KubernetesResource": 17,
+          "Custom::AWSCDKCfnJson": 3,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "adot",
+          "coredns",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "external-secrets · external-secrets",
+          "flux2 · flux-system",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "oci://ghcr.io/grafana/helm-charts/grafana-operator · grafana-operator",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ClusterRole · eks:addon-manager-otel",
+          "ClusterRole · otel-prometheus-role",
+          "ClusterRoleBinding · eks:addon-manager-otel",
+          "ClusterRoleBinding · otel-prometheus-role-binding",
+          "ClusterSecretStore · ssm-parameter-store",
+          "ConfigMap · kube-system/aws-auth",
+          "ExternalSecret · grafana-operator/external-grafana-admin-credentials",
+          "GitRepository · grafana-operator/grafana-dashboards",
+          "Kustomization · grafana-operator/grafana-dashboards-0",
+          "Namespace · cert-manager",
+          "Namespace · default",
+          "Namespace · external-secrets",
+          "Namespace · flux-system",
+          "Namespace · grafana-operator",
+          "Namespace · opentelemetry-operator-system",
+          "Namespace · prometheus-node-exporter",
+          "OpenTelemetryCollector · default/otel-collector-amp",
+          "OpenTelemetryCollector · default/otel-collector-xray",
+          "Role · opentelemetry-operator-system/eks:addon-manager",
+          "RoleBinding · opentelemetry-operator-system/eks:addon-manager",
+          "ServiceAccount · default/adot-collector",
+          "ServiceAccount · external-secrets/external-secrets-sa",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [
+          "./artifacts/grafana-operator-manifests/eks/infrastructure"
+        ],
+        "pipelines": [
+          {
+            "name": "otel-collector-amp",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "metrics",
+            "receivers": [
+              "prometheus"
+            ],
+            "scrapeJobs": [
+              "eks-nfm-agent",
+              "kcm-metrics",
+              "ksh-metrics",
+              "kube-state-metrics",
+              "kubelet",
+              "kubernetes-apiservers",
+              "kubernetes-kubelet",
+              "kubernetes-nodes",
+              "kubernetes-nodes-cadvisor",
+              "kubernetes-pods",
+              "kubernetes-pods-slow",
+              "kubernetes-service-endpoints",
+              "kubernetes-service-endpoints-slow",
+              "kubernetes-services",
+              "node-exporter",
+              "prometheus-pushgateway",
+              "serviceMonitor/default/kube-prometheus-stack-alertmanager/0",
+              "serviceMonitor/default/kube-prometheus-stack-apiserver/0",
+              "serviceMonitor/default/kube-prometheus-stack-coredns/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-controller-manager/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-etcd/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-proxy/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-scheduler/0",
+              "serviceMonitor/default/kube-prometheus-stack-kube-state-metrics/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/0",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/1",
+              "serviceMonitor/default/kube-prometheus-stack-kubelet/2",
+              "serviceMonitor/default/kube-prometheus-stack-operator/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus-node-exporter/0",
+              "serviceMonitor/default/kube-prometheus-stack-prometheus/0"
+            ],
+            "scrapeTargets": {
+              "kube-state-metrics": [
+                "kube-state-metrics.kube-system.svc.cluster.local:8080"
+              ]
+            },
+            "processors": [
+              "memory_limiter"
+            ],
+            "exporters": [
+              "prometheusremotewrite"
+            ]
+          },
+          {
+            "name": "otel-collector-xray",
+            "namespace": "default",
+            "mode": "deployment",
+            "signal": "traces",
+            "receivers": [
+              "otlp"
+            ],
+            "scrapeJobs": [],
+            "scrapeTargets": {},
+            "processors": [],
+            "exporters": [
+              "awsxray"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

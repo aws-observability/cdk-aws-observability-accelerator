@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
@@ -36,6 +37,6 @@ export default class SingleNewEksMixedobservabilityPattern {
             .enableMixedPatternAddOns()
             .enableControlPlaneLogging()
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('CloudWatch with OpenTelemetry', collectorStackProps));
     }
 }
