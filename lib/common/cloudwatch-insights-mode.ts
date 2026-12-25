@@ -25,3 +25,33 @@ export function cloudWatchInsightsMode(scope: Construct): CloudWatchInsightsMode
     }
     return value as CloudWatchInsightsMode;
 }
+
+const addOnVersionPattern = /^v(\d+)\.(\d+)\.(\d+)-eksbuild\.\d+$/;
+
+function atLeast(version: string, minimum: string): boolean {
+    const [, ...parts] = addOnVersionPattern.exec(version)!;
+    const required = minimum.split('.').map(Number);
+    for (let i = 0; i < required.length; i++) {
+        const actual = Number(parts[i]);
+        if (actual !== required[i]) return actual > required[i];
+    }
+    return true;
+}
+
+/**
+ * Reads the optional `cloudWatchInsightsAddOnVersion` pin, for example `v8.0.0-eksbuild.1`.
+ * Unset keeps the Blueprints `auto` resolution. The OTel modes reject pins older than 6.2.0.
+ */
+export function cloudWatchInsightsAddOnVersion(scope: Construct, mode: CloudWatchInsightsMode): string | undefined {
+    const value = utils.valueFromContext(scope, CLOUDWATCH_INSIGHTS_ADDON_VERSION_KEY, undefined);
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || !addOnVersionPattern.test(value)) {
+        throw new Error(`Set ${CLOUDWATCH_INSIGHTS_ADDON_VERSION_KEY} to an add-on version such as "v8.0.0-eksbuild.1" ` +
+            `(received ${JSON.stringify(value)}).`);
+    }
+    if (mode !== 'classic' && !atLeast(value, OTEL_MINIMUM_ADDON_VERSION)) {
+        throw new Error(`${CLOUDWATCH_INSIGHTS_MODE_KEY}=${mode} needs amazon-cloudwatch-observability ` +
+            `${OTEL_MINIMUM_ADDON_VERSION} or later (received ${value}).`);
+    }
+    return value;
+}
