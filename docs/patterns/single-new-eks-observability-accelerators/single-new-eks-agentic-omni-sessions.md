@@ -116,3 +116,25 @@ fields @timestamp, traceId, name
 | Exporter errors `404` | `OTEL_EXPORTER_OTLP_ENDPOINT` already contains `/v1/traces` | Use `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` for a full URL. |
 
 Sources: [Send AI agent telemetry — Troubleshoot missing traces](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html#omni-send-ai-agent-telemetry-step-3-verify-troubleshoot-missing-traces), [Sending spans to your own log group](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search-custom-log-group.html).
+
+## Data protection
+
+- Prompt and response bodies are not recorded by default (`captureContent: false`). In that mode `AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT` is left unset, so the ADOT distribution moves GenAI content off spans into OpenTelemetry log events, and `OTEL_LOGS_EXPORTER=none` drops them. Setting `captureContent: true` adds `AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true`, which keeps content on spans for evaluators; review [Protect sensitive data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-data-protection.html) first. Omni does not detect or redact PII for you.
+- `session.id` values are random and carry no user information. Do not use user names, e-mail addresses or ticket numbers as session IDs; the agent rejects values outside `[A-Za-z0-9._:-]`.
+- The spans log group has a 7-day retention by default (`retentionDays`). Members of the space can be limited to specific agents with a grant's data scope.
+
+## Cost drivers
+
+- CloudWatch Logs ingestion and storage for the spans log group, and Transaction Search span indexing above the free 1 percent ([CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/)).
+- The EKS cluster and Auto Mode compute of the base pattern.
+- With `modelMode: bifrost`, Amazon Bedrock model invocations (bounded by the base pattern's max-token limit). The default fixture model makes no paid calls.
+
+## Teardown
+
+Delete the stack to remove the agent, its Pod Identity role and association, and the spans log group:
+
+```bash
+make pattern single-new-eks-agentic-observability destroy
+```
+
+This leaves the Omni space, its Dataset integration, SSO setup, members and unrelated telemetry untouched; the stack never created them. Records already forwarded to the space's Dataset remain until their retention expires. If you set `enableTransactionSearch: true`, deleting the stack also removes the Transaction Search configuration it created, which affects the whole account and Region; leave it off if another team owns Transaction Search.
