@@ -50,3 +50,12 @@ NOISE_SCOPES = ("fastapi",)
 # them so Langfuse counts every model call once.
 USAGE_PREFIX = "gen_ai.usage."
 MODEL_SPAN_NAME = "chat"
+
+
+def _truthy(value: str | None) -> bool:
+    return (value or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def capture_content_enabled(env: Mapping[str, str] = os.environ) -> bool:
+    """Prompt and response bodies are recorded only when CAPTURE_CONTENT is true."""
+    return _truthy(env.get("CAPTURE_CONTENT"))
