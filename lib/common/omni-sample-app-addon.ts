@@ -56,3 +56,41 @@ export interface OmniOnboardingOptions {
 function invalid(message: string): never {
     throw new Error(`${OMNI_CONTEXT_KEY}: ${message}`);
 }
+
+/**
+ * Reads the `omniOnboarding` context object (or its JSON string from `-c`).
+ * Returns undefined unless `enabled` is true, so the ordinary native pattern is unchanged.
+ */
+export function omniOnboardingOptions(scope: Construct): OmniOnboardingOptions | undefined {
+    let raw = scope.node.tryGetContext(OMNI_CONTEXT_KEY);
+    if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch { invalid('pass a JSON object, for example {"enabled":true}'); }
+    }
+    if (raw === undefined || raw === null) return undefined;
+    if (typeof raw !== 'object' || Array.isArray(raw)) invalid('must be an object');
+    if (raw.enabled !== true && raw.enabled !== 'true') return undefined;
+
+    const namespace = raw.namespace ?? 'omni-sample';
+    if (typeof namespace !== 'string' || !/^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$/.test(namespace)) {
+        invalid('namespace must be a Kubernetes namespace name');
+    }
+    if (['default', 'kube-system', 'amazon-cloudwatch'].includes(namespace)) {
+        invalid(`use a dedicated namespace, not ${namespace}, so teardown removes only the sample`);
+    }
+    const environmentName = raw.environmentName ?? 'omni-sample';
+    if (typeof environmentName !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:/._-]{0,127}$/.test(environmentName)) {
+        invalid('environmentName must be 1-128 letters, digits or : / . _ -');
+    }
+    const version = raw.cloudWatchAddOnVersion ?? DEFAULT_ADDON_VERSION;
+    const major = typeof version === 'string' ? /^v(\d+)\.\d+\.\d+-eksbuild\.\d+$/.exec(version) : null;
+    if (!major || Number(major[1]) < MIN_ADDON_MAJOR) {
+        invalid(`cloudWatchAddOnVersion must name an amazon-cloudwatch-observability build v${MIN_ADDON_MAJOR}.0.0 ` +
+            'or later, for example the output of aws eks describe-addon-versions');
+    }
+    const sampleApp = raw.sampleApp === undefined ? true : raw.sampleApp === true || raw.sampleApp === 'true';
+    for (const key of ['spaceAccount', 'spaceRegion'] as const) {
+        if (raw[key] !== undefined && typeof raw[key] !== 'string') invalid(`${key} must be a string`);
+    }
+    return { namespace, environmentName, cloudWatchAddOnVersion: version, sampleApp,
+        spaceAccount: raw.spaceAccount, spaceRegion: raw.spaceRegion };
+}
