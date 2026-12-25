@@ -28,3 +28,5 @@ See the [project license](https://github.com/aws-observability/cdk-aws-observabi
 ## Update an architecture diagram
 
 Edit the topology and its connections in `tools/architecture/render.py`, then run `python3 tools/architecture/render.py` from the repository root. Commit the regenerated SVGs with the source change. Run `python3 tools/architecture/render.py --check` to verify the published artwork.
+
+After changing a CDK pattern, run `npm ci` and `node tools/architecture/inventory.cjs` from the root to regenerate the guide inventories. Use `node tools/architecture/inventory.cjs --check` to compare the committed inventories with synthesized configurations. The verifier supplies example cluster, hosted-zone and pipeline inputs locally.
