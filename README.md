@@ -1,4 +1,6 @@
-# AWS CDK Observability Accelerator
+# AWS Observability Accelerators
+
+<a id="aws-cdk-observability-accelerator"></a>
 
 <a id="aws-observability-accelerator-for-cdk"></a>
 
@@ -6,38 +8,45 @@
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
-<!-- --8<-- [start:site-overview] -->
-[Find your EKS observability pattern][pattern-explorer]. Describe your setup to preview a dashboard, compare CDK patterns, and get the guide and commands. Local AI assistants can use the same catalog through the [pattern advisor][advisor-guide].
+Where did the time go in an AI request? For a model you run on EKS, an investigation might start with GPU utilization or a serving queue. For a managed agent, it might start with a model invocation or a slow tool call. **AWS Observability Accelerators** brings those questions together in one collection of AWS CDK patterns, dashboards and investigation guides. [Open the interactive explorer][pattern-explorer].
 
-[![EKS pattern explorer with an Auto Mode request and a matching Grafana dashboard][explorer-preview]][pattern-explorer]
+## Choose your starting point
 
-The accelerator provides AWS CDK patterns for new and existing Amazon EKS clusters. Choose where to send your telemetry, then use the pattern’s guide to configure collection and verify the result in Amazon CloudWatch or Grafana.
+| Track | What you can do | Availability |
+| --- | --- | --- |
+| [Self-managed AI][self-managed] | Deploy NVIDIA GPU or AWS Inferentia telemetry on EKS. Explore planned diagnosis for stalled training, inference queues and time to first token. | Device telemetry available · workload patterns planned |
+| [Managed AI][managed] | Follow a Bedrock model invocation, an AgentCore session in CloudWatch Omni, or a Greenlight tool policy decision. Standalone AgentCore has its own [delivery track][agentcore-track]. | Planned |
+| [AIOps investigations][aiops-guide] | Explore alert intake, read-only EKS investigation and an incident handoff from CloudWatch Omni to AWS Ops Agent. | Planned · [AIOps backlog][aiops-track] |
 
-Start with one of the 16 deployable CDK patterns. Nine workload guides configure those stacks for specific telemetry, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 walkthroughs][pattern-guides].
+**Running an application on EKS?** Choose from 16 deployable CDK stacks and nine additional workload walkthroughs, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 EKS guides][eks-guides].
 
-Depending on the stack, you can follow a request in AWS X-Ray, query Fluent Bit logs in CloudWatch Logs, inspect Container Insights metrics, or use Amazon Managed Grafana with Prometheus recording and alerting rules.
+[![AWS Observability Accelerators home page with an NVIDIA GPU dashboard and paths for self-managed AI, managed AI and AIOps][explorer-preview]][pattern-explorer]
 
-## CloudWatch on EKS
+**Try the explorer.** Enter “I already have an EKS cluster and want CloudWatch” to preview its dashboard, architecture and verification steps. Enter “Trace my agent on AgentCore” to open the managed-agent roadmap. To explore the same catalog in Claude Code, Codex, Kiro or Kiro Crew, [connect the local pattern advisor][advisor-guide].
+
+## Explore EKS architectures
+
+Compare the collection path for a new cluster with CloudWatch or Prometheus and Grafana. Each [EKS walkthrough][eks-guides] identifies the resources it creates, what you supply and how to verify your telemetry.
+
+### CloudWatch on EKS
 
 <a id="single-eks-cluster-aws-native-observability-accelerator"></a>
 
 ![CloudWatch on a new EKS cluster][native-architecture]
 
-## Prometheus and Grafana on EKS
+### Prometheus and Grafana on EKS
 
 <a id="single-eks-cluster-open-source-observability-accelerator"></a>
 
 ![Prometheus and Grafana on a new EKS cluster][oss-architecture]
 
-## Patterns
+<a id="patterns"></a>
 
-The [pattern explorer][pattern-explorer] links each stack to its walkthrough. Each of the 16 CDK stacks uses its guide title in the CloudFormation description. Workload guides use the stack named in their walkthrough. CDK entry points live in `bin/`, and the underlying constructs are in the [lib directory](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib).
+<!-- --8<-- [start:cdk-setup] -->
 
 ## Usage
 
-Before proceeding, make sure [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) is installed on your machine.
-
-Install [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The repository's lockfile selects the CDK CLI and library versions. Browsing the website and using the local pattern advisor do not require AWS credentials.
+Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
 
 ### Upgrading from v1.9
 
@@ -146,12 +155,12 @@ See [CONTRIBUTING](https://github.com/aws-observability/cdk-aws-observability-ac
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
 
-<!-- --8<-- [end:site-overview] -->
+<!-- --8<-- [end:cdk-setup] -->
 
 ## Pattern directory
 
 <details>
-<summary>See the pattern directory</summary>
+<summary>See all 25 EKS walkthroughs</summary>
 
 **Build an EKS cluster**
 
@@ -178,4 +187,9 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 [native-architecture]: docs/images/architecture/single-new-eks-awsnative-observability.svg
 [oss-architecture]: docs/images/architecture/single-new-eks-opensource-observability.svg
-[pattern-guides]: https://aws-observability.github.io/cdk-aws-observability-accelerator/patterns/
+[eks-guides]: #pattern-directory
+[self-managed]: docs/self-managed-ai.md
+[managed]: docs/managed-ai.md
+[aiops-guide]: docs/aiops.md
+[agentcore-track]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/250
+[aiops-track]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues?q=is%3Aissue%20is%3Aopen%20label%3Aaiops
