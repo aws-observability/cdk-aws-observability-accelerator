@@ -58,3 +58,20 @@ def lookup_eks_runbook(topic: str) -> str:
         topic: One of pod-crashloop, image-pull, pending-pod or dns.
     """
     return runbook.lookup(topic)
+
+
+class GatewayModel(OpenAIModel):
+    """OpenAI-compatible model client that propagates trace context to the gateway.
+
+    Strands opens a new OpenAI client for every request; each one gets an HTTP client
+    whose request hook injects the active span's ``traceparent``. This works with any
+    HTTP stack the OpenAI SDK uses, without auto-instrumentation.
+    """
+
+    def _resolve_client_args(self) -> dict[str, Any]:
+        args = dict(super()._resolve_client_args())
+        args["http_client"] = httpx2.AsyncClient(
+            timeout=httpx2.Timeout(60.0, connect=5.0),
+            event_hooks={"request": [telemetry.inject_trace_headers_hook]},
+        )
+        return args
