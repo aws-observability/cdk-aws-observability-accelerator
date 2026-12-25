@@ -107,3 +107,14 @@ export function bifrostValues(props: BifrostAddOnProps, region: string): Record<
         storage: { mode: 'sqlite', persistence: { enabled: false }, logsStore: { enabled: false } }
     };
 }
+
+/** Bedrock permissions for Bifrost: invoke the configured model or inference profile, nothing else. */
+export function bifrostBedrockPolicy(modelId: string, stack: Stack): iam.PolicyDocument {
+    return new iam.PolicyDocument({
+        statements: [new iam.PolicyStatement({
+            sid: 'InvokeConfiguredModelOnly',
+            actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
+            resources: bedrockResourceArns(modelId, stack.partition, stack.region, stack.account)
+        })]
+    });
+}
