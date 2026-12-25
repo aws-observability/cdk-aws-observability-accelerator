@@ -33,3 +33,7 @@ def fetch_observations(base_url: str, trace_id: str, public_key: str, secret_key
     request.add_header("Authorization", f"Basic {token}")
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)["data"]
+
+
+def print_tree(observations: list[dict]) -> None:
+    ids = {o["id"] for o in observations}
