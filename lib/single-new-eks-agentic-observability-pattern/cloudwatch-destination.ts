@@ -68,12 +68,16 @@ export function resolveCloudWatchDestination(options: CloudWatchDestinationOptio
     if (indexingPercentage < 0 || indexingPercentage > 100) {
         throw new Error('agentObservability.indexingPercentage must be between 0 and 100');
     }
+    const retentionDays = options.retentionDays ?? 7;
+    if (!Object.values(logs.RetentionDays).includes(retentionDays)) {
+        throw new Error(`agentObservability.retentionDays ${retentionDays} is not a CloudWatch Logs retention value`);
+    }
     return {
         serviceName: options.serviceName,
         environmentName: options.environmentName,
         logGroupName,
         logStreamName,
-        retentionDays: options.retentionDays ?? 7,
+        retentionDays,
         enableTransactionSearch: options.enableTransactionSearch ?? false,
         indexingPercentage,
     };
