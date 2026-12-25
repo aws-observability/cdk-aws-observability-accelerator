@@ -43,10 +43,10 @@ export default class ExistingEksAwsNativeObservabilityPattern {
         ];
 
         // The Container Insights mode is applied first so opt-in Omni onboarding can layer its settings on top.
-        const builder = ObservabilityBuilder.builder()
-            .withCloudWatchInsightsProps(cloudWatchInsightsProps(scope));
+        const insights = cloudWatchInsightsProps(scope);
+        const builder = ObservabilityBuilder.builder().withCloudWatchInsightsProps(insights);
         // Opt-in Omni onboarding configures the CloudWatch add-on before the native add-ons are created.
-        addOns.push(...omniOnboardingAddOns(scope, builder, account, region));
+        addOns.push(...omniOnboardingAddOns(scope, builder, account, region, insights));
 
         builder
             .account(account)
