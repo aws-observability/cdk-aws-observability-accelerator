@@ -95,3 +95,37 @@ def test_interleaved_conversations_across_two_pods_stay_separate():
         a1["session_id"]: [a1["trace_id"], a2["trace_id"], a3["trace_id"]],
         b1["session_id"]: [b1["trace_id"], b2["trace_id"]],
     }
+
+
+def test_every_span_in_a_turn_carries_the_session_id_and_nothing_leaks_between_turns():
+    pod = SimulatedPod("agent-0")
+    first = pod.serve("conv-aaaaaaaa")
+    second = pod.serve("conv-bbbbbbbb")
+    by_trace: dict[str, set[str]] = {}
+    for span in pod.exporter.get_finished_spans():
+        by_trace.setdefault(format(span.context.trace_id, "032x"), set()).add(span.attributes.get("session.id"))
+    assert by_trace == {first["trace_id"]: {"conv-aaaaaaaa"}, second["trace_id"]: {"conv-bbbbbbbb"}}
+    names = {span.name for span in pod.exporter.get_finished_spans()}
+    assert {"chat", "execute_tool cluster_facts"} <= names
+
+
+def test_missing_session_id_fixture_shows_unrelated_traces():
+    """Symptom: without session.id each turn is an unrelated trace in Omni.
+
+    Troubleshooting: query the spans for root spans whose session.id is empty
+    (see the guide) and confirm the request handler runs inside sessions.turn().
+    """
+    pod = SimulatedPod("agent-0")
+    for _ in range(3):
+        pod.serve("conv-cccccccc", tag_session=False)
+    roots = _roots(pod)
+    assert len(roots) == 3
+    assert [root.attributes.get("session.id") for root in roots] == [None, None, None]
+    # Grouping by session.id finds no session to put these turns in.
+    assert {root.attributes.get("session.id") for root in roots} - {None} == set()
+
+
+def test_turn_log_record_has_ids_and_timings_only():
+    record = sessions.turn_log_record("conv-aaaaaaaa", "0" * 32, "agent-0", False, 12.345)
+    assert set(record) == {"event", "session.id", "new_session", "trace_id", "pod", "duration_ms"}
+    assert record["duration_ms"] == 12.3
