@@ -76,12 +76,15 @@ describe('with Omni onboarding enabled', () => {
         return found;
     };
 
-    test('the CloudWatch add-on is pinned to 8.x with OTLP on and the sample outside Auto monitor', () => {
+    test('the CloudWatch add-on is pinned to 8.x with OTLP on and the sample outside Auto monitor for every language', () => {
         const addon = cloudWatchAddOn(template);
         expect(addon.Properties.AddonVersion).toBe(ADDON_VERSION);
         expect(JSON.parse(addon.Properties.ConfigurationValues)).toEqual({
             otlp: { enabled: true },
-            manager: { applicationSignals: { autoMonitor: { exclude: { python: { namespaces: ['omni-sample'] } } } } }
+            manager: { applicationSignals: { autoMonitor: { exclude: {
+                java: { namespaces: ['omni-sample'] }, python: { namespaces: ['omni-sample'] },
+                nodejs: { namespaces: ['omni-sample'] }, dotnet: { namespaces: ['omni-sample'] }
+            } } } }
         });
     });
 
