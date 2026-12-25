@@ -243,3 +243,42 @@ def inject_trace_headers(headers: MutableMapping[str, str]) -> MutableMapping[st
 async def inject_trace_headers_hook(request) -> None:
     """httpx/httpx2 request event hook used for every call to the model gateway."""
     inject_trace_headers(request.headers)
+
+
+_provider: TracerProvider | None = None
+
+
+def configure(env: MutableMapping[str, str] = os.environ, *, exporter: SpanExporter | None = None,
+              processor_factory: Callable[[SpanExporter], SpanProcessor] = BatchSpanProcessor) -> TracerProvider:
+    """Install the global tracer provider once and hand it to Strands.
+
+    Call before creating an Agent. ``exporter`` and ``processor_factory`` let tests use an
+    in-memory exporter with a synchronous processor.
+    """
+    global _provider
+    if _provider is not None:
+        return _provider
+    apply_semconv_opt_in(env)
+    exporter = exporter or build_exporter(env)
+    provider = TracerProvider(resource=build_resource(env))
+    provider.add_span_processor(TraceShapeProcessor(
+        processor_factory(exporter),
+        keep_all=_truthy(env.get("OTEL_KEEP_ALL_SPANS")),
+        gateway_reports_usage=(env.get("MODEL_USAGE_SOURCE") or "gateway").lower() == "gateway",
+    ))
+    trace.set_tracer_provider(provider)
+    # Strands reuses the provider (and installs the W3C propagators) instead of adding a
+    # second, unfiltered exporter.
+    from strands.telemetry import StrandsTelemetry
+
+    StrandsTelemetry(tracer_provider=provider)
+    _provider = provider
+    logger.info("telemetry destination=%s service=%s content_capture=%s",
+                env.get("TELEMETRY_DESTINATION", "none"), build_resource(env).attributes["service.name"],
+                capture_content_enabled(env))
+    return provider
+
+
+def shutdown() -> None:
+    if _provider is not None:
+        _provider.shutdown()
