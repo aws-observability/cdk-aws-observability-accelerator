@@ -67,11 +67,25 @@ def check_headers_and_prompts(browser, site, url):
         source = "docs/" + (route + "index.md" if route == "patterns/" else route.rstrip("/") + ".md")
         assert "Read " + source + " in this checkout" in text and (project / source).is_file(), route
         if route.startswith("patterns/") and route != "patterns/":
-            diagram = page.locator(".guide-body figure.architecture-map")
+            slug = route.rstrip("/").split("/")[-1]
+            diagram = page.locator(f'.guide-body figure[data-topology="{slug}"]')
             expect(diagram).to_have_count(1)
             asset = diagram.locator(".map-zoom")
             expect(asset).to_have_attribute("href", re.compile(r"images/architecture/[^/]+\.svg$"))
             asset.locator("img").evaluate("img => img.decode()")
+            inventory = page.locator("#deployment-inventory")
+            inventory.locator(":scope > summary").click()
+            types = inventory.get_by_text(re.compile(r"^CloudFormation resource types")).first
+            types.click()
+            expect(inventory.locator(".inventory-types").first).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+            if slug == "single-new-eks-fargate-opensource-observability":
+                expect(inventory).to_contain_text("Default namespace profile")
+            if slug == "single-new-eks-cost-monitoring-ingress-observability":
+                expect(inventory).to_contain_text("awscloudwatchlogs")
+                related = page.locator(".extra-view")
+                related.locator(":scope > summary").click()
+                related.locator('figure[data-topology="kubecost-telemetry"] img').evaluate("img => img.decode()")
             match = re.search(r"get_pattern with the ID ([a-z0-9-]+)\.", text)
             assert match and match[1] in stacks, (route, text)
             if route in canonical:
@@ -364,6 +378,23 @@ def check_guides(browser, url, screenshots):
     if screenshots:
         diagram.scroll_into_view_if_needed()
         page.screenshot(path=screenshots / "pattern-guide-light.png")
+
+    inventory = page.locator("#deployment-inventory")
+    inventory.locator(":scope > summary").click()
+    expect(inventory.get_by_text("otel-collector-amp", exact=True)).to_be_visible()
+    scrape = inventory.get_by_text(re.compile(r"^Prometheus scrape jobs")).first
+    scrape.click()
+    expect(inventory.get_by_text("kubernetes-apiservers", exact=True).first).to_be_visible()
+    scrape.click()
+    if screenshots:
+        inventory.scroll_into_view_if_needed()
+        page.screenshot(path=screenshots / "deployment-inventory.png")
+    extra = page.locator(".extra-view")
+    extra.locator(":scope > summary").click()
+    extra.locator(".map-zoom").click()
+    expect(page.get_by_role("dialog", name="How dashboards reach Grafana")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(extra.locator(".map-zoom")).to_be_focused()
 
     page.goto(url + "patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/")
     topology = page.get_by_role("figure", name="Multi-account EKS observability")
