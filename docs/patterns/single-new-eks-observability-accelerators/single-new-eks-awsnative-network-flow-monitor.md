@@ -241,3 +241,14 @@ aws ec2 create-flow-logs --resource-type VPC --resource-ids $VPC_ID --traffic-ty
   every network interface. The EKS metadata costs nothing extra, but standard VPC Flow Logs delivery and
   CloudWatch Logs ingestion and storage charges apply. Keep the retention short, or log only the node subnets.
 - **Cleanup.** Delete the flow log (`aws ec2 delete-flow-logs --flow-log-ids <id>`) and then the log group.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Synthesis fails with `must be 1.1.0 or later` | Remove `addOnVersion` or pin a 1.1.x or later build from `aws eks describe-addon-versions --addon-name aws-network-flow-monitoring-agent`. |
+| The scope fails to create with `ServiceQuotaExceededException` or `ConflictException` | The account already has its one scope in this Region. Run `aws networkflowmonitor list-scopes` and deploy with that `scopeArn`. |
+| Agent pods are not `Running` | `kubectl -n amazon-network-flow-monitor describe pods`, and confirm the Pod Identity association and the `eks-pod-identity-agent` add-on are `ACTIVE`. |
+| No `iperf3-` rows in query results | Wait a few minutes after the Job completes, widen `--start-time`, and try `INTER_AZ`. Confirm the monitor is `ACTIVE`. |
+| Rows have no pod names | The pods must not use `hostNetwork: true`. |
+| The client Job does not schedule | The anti-affinity rule needs two schedulable Linux nodes. |
