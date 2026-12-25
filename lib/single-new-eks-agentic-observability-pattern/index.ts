@@ -30,3 +30,19 @@ export function langfuseBaseUrl(options: AgentObservabilityOptions): string | un
     }
     return options.langfuse.mode === 'self-hosted' ? SELF_HOSTED_LANGFUSE_URL : options.langfuse.baseUrl!.replace(/\/+$/, '');
 }
+
+/** Langfuse: credentials always, and the in-cluster stack when self-hosted. */
+export function langfuseAddOns(options: AgentObservabilityOptions, account: string, region: string): blueprints.ClusterAddOn[] {
+    if (langfuseBaseUrl(options) === undefined) {
+        return [];
+    }
+    const credentials = { mode: options.langfuse.mode, secretName: options.langfuse.secretName };
+    const addOns: blueprints.ClusterAddOn[] = [
+        new blueprints.addons.ExternalsSecretsAddOn({ iamPolicies: [externalSecretsPolicy(credentials, region, account)] }),
+        new LangfuseCredentialsAddOn(credentials)
+    ];
+    if (options.langfuse.mode === 'self-hosted') {
+        addOns.push(new blueprints.addons.EbsCsiDefaultStorageClassAddOn(), new ClickHouseOperatorAddOn(), new LangfuseAddOn());
+    }
+    return addOns;
+}
