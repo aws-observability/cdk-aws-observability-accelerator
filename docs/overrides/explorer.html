@@ -6,9 +6,9 @@
   <section class="explorer-hero" aria-labelledby="eks-observability-pattern-explorer">
     <div class="explorer-wrap hero-layout">
       <div class="hero-intro">
-        <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> Amazon EKS <span aria-hidden="true">/</span> Pattern explorer</p>
-        <h1 id="eks-observability-pattern-explorer" tabindex="-1">Find your<br><em>observability</em> pattern.</h1>
-        <p class="hero-description">Describe your EKS setup. Preview its dashboard, then take the matching CDK pattern into your AI assistant.</p>
+        <p class="eyebrow hero-eyebrow"><span class="signal-mark" aria-hidden="true"></span> EKS observability accelerator</p>
+        <h1 id="eks-observability-pattern-explorer" tabindex="-1">See inside<br><em>Amazon EKS.</em></h1>
+        <p class="hero-description">Describe your cluster to find an observability pattern. Preview its dashboard and bring the CDK walkthrough into your AI assistant.</p>
         <form class="intent-form" id="intent-form" hidden>
           <label for="pattern-intent">Describe your setup</label>
           <div class="intent-box">
@@ -20,7 +20,7 @@
             <button type="button" data-request="I already have an EKS cluster and want CloudWatch">Existing + CloudWatch</button>
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
           </div>
-          <p class="matching-note">Matched in your browser. <a href="#signals">Explore the signals ↓</a></p>
+          <p class="matching-note">Matched in your browser. <a href="#architecture">See how the telemetry flows ↓</a></p>
         </form>
         <div class="hero-assistants">
           <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
