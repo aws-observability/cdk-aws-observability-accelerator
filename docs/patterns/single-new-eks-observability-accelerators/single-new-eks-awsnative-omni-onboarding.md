@@ -89,3 +89,52 @@ centralization is out of scope.
 | Sample images | `public.ecr.aws/docker/library/python:3.15.3-slim` and `ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.67b1`. Nodes need egress to both registries. |
 | Tools | AWS CLI v2, kubectl, Node.js 22.13+, and the accelerator checkout with `npm ci`. |
 
+## Configure
+
+Add the option to `cdk.json` context, or pass it as JSON on the command line:
+
+```json
+"omniOnboarding": {
+  "enabled": true,
+  "namespace": "omni-sample",
+  "environmentName": "omni-walkthrough",
+  "spaceAccount": "<space account ID>",
+  "spaceRegion": "<space Region>"
+}
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `false` | Turns the walkthrough on. |
+| `namespace` | `omni-sample` | Dedicated namespace for the sample; also the `service.namespace` that groups both services as one application on the Omni map. `default`, `kube-system` and `amazon-cloudwatch` are rejected. |
+| `environmentName` | `omni-sample` | `deployment.environment.name` on every signal. Use the same value on every replica, or Omni splits the service into more than one node. |
+| `cloudWatchAddOnVersion` | `v8.0.1-eksbuild.1` | Add-on build, 8.0.0 or later. |
+| `sampleApp` | `true` | `false` removes the sample and keeps the add-on settings. |
+| `spaceAccount`, `spaceRegion` | unset | When set, synthesis fails if the stack targets another account or Region. |
+
+The sample pods set exactly the variables the Omni EKS guide documents, plus the downward-API pod attributes the
+agent uses to attribute telemetry to the pod:
+
+```text
+OTEL_SERVICE_NAME=omni-frontend            # omni-backend on the backend
+OTEL_RESOURCE_ATTRIBUTES=service.namespace=omni-sample,deployment.environment.name=omni-walkthrough,k8s.namespace.name=...,k8s.pod.name=...,k8s.pod.uid=...
+OTEL_EXPORTER_OTLP_ENDPOINT=http://cloudwatch-agent.amazon-cloudwatch.svc.cluster.local:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_TRACES_EXPORTER=otlp
+OTEL_METRICS_EXPORTER=otlp
+OTEL_LOGS_EXPORTER=otlp
+```
+
+!!! note
+    The Omni guide also lists `OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true` for Python. With the
+    OpenTelemetry Python distro 0.67b1 used here, that switch is deprecated: when it was set, the local test exported
+    no log records. Without it, the bundled `opentelemetry-instrumentation-logging` package exports standard library
+    log records with their trace and span IDs, which is what the sample relies on.
+
+The Python OpenTelemetry distro and instrumentations come from the OpenTelemetry Operator's published
+auto-instrumentation image, copied into the pod by an init container and loaded through `PYTHONPATH`, which is what
+`opentelemetry-instrument` does. The standard library HTTP client is instrumented automatically, and the WSGI server
+is wrapped with the OpenTelemetry WSGI middleware. The pods have no AWS credentials: only the CloudWatch agent signs
+requests. Every container runs as a non-root user with a read-only root filesystem, no Linux capabilities and CPU and
+memory limits. The traffic generator runs a 60-request burst (one request every 5 seconds) every 10 minutes.
+
