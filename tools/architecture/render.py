@@ -36,7 +36,12 @@ def single(d, name, compute, *, imported=False, split=False, fargate=False, regi
 def prometheus(title, compute, subject, details, *, imported=False, log_agent=None, control_logs=True):
     d = Diagram(
         title,
-        "CDK creates the AMP workspace. Grafana and its credentials are supplied separately. The in-cluster collectors export telemetry, and Grafana queries AMP.",
+        "CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources."
+        + (
+            " Only Fargate profiles with log-write permissions deliver pod logs. The default profile needs that grant (#226)."
+            if "Fargate" in compute
+            else ""
+        ),
         700,
     )
     single(
@@ -65,7 +70,14 @@ def prometheus(title, compute, subject, details, *, imported=False, log_agent=No
         d.node("podlogs", "compute", (576, 173, 156, 59), log_agent, "Pod logs", "agent")
         d.wire("workload", "podlogs", "pod output", start="e", end="w")
     if log_agent and not control_logs:
-        d.node("logs", "compute", (77, 279, 167, 64), log_agent, "Pod log output", "agent")
+        d.node(
+            "logs",
+            "compute",
+            (77, 279, 167, 64),
+            log_agent,
+            "Profile role" if "Fargate" in compute else "Pod log output",
+            "agent",
+        )
         elbow(d, "workload", "logs", "pod output", 254, start="w", sf=0.5, at=(185, 251))
     else:
         d.node("logs", "control", (73, 222, 164, 74), "Control-plane logs", "API, audit and more", "eks")
@@ -79,8 +91,10 @@ def prometheus(title, compute, subject, details, *, imported=False, log_agent=No
         tx, _ = d.port(target, "n", 0.5)
         start_fraction = min(0.93, (tx - 285) / workload_width)
         elbow(d, "workload", target, label, 252, sf=start_fraction, at=(tx + 44, 256))
-    d.wire("flux", "operator", "reconciles", at=(947, 258), control=True)
-    elbow(d, "logs", "cw", "log delivery", 424, at=(210, 428))
+    d.wire("flux", "operator", "dashboard CRs", at=(947, 258), control=True)
+    elbow(
+        d, "logs", "cw", "permitted profiles" if "Fargate" in compute else "log delivery", 424, at=(210, 428)
+    )
     if both_logs:
         d.wire(
             "podlogs",
@@ -106,8 +120,22 @@ def prometheus(title, compute, subject, details, *, imported=False, log_agent=No
         control=True,
     )
     d.wire(
-        "amg", "amp", "query workspace", start="w", end="s", via=[(387, 636.5)], at=(553, 628), control=True
+        "amg", "amp", "query workspace", start="w", end="s", via=[(387, 636.5)], at=(442, 590), control=True
     )
+    for backend, fraction, label in (("cw", 0.22, "query logs"), ("xray", 0.78, "query traces")):
+        end_x, _ = d.port(backend, "s", 0.5)
+        _, start_y = d.port("amg", "w", fraction)
+        d.wire(
+            "amg",
+            backend,
+            label,
+            start="w",
+            end="s",
+            sf=fraction,
+            via=[(end_x, start_y)],
+            at=(end_x + 43, 590),
+            control=True,
+        )
     return d
 
 
