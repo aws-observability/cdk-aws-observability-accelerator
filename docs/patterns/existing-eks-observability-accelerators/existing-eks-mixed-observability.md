@@ -2,11 +2,9 @@
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster AWS Mixed
-Observability pattern, using AWS native tools such as CloudWatch and X-Ray and Open Source tools such as AWS Distro for
-OpenTelemetry (ADOT) and Prometheus Node Exporter.
+![CloudWatch and X-Ray on an existing cluster](../../images/architecture/existing-eks-mixed-observability.svg)
 
-![Architecture](../images/mixed-diagram.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-mixed-observability-pattern/index.ts).
 
 This example makes use of CloudWatch, as a metric and log aggregation layer, while X-Ray is used as a trace-aggregation
 layer. In order to collect the metrics and traces, we use the Open Source ADOT collector. Fluent Bit is used to export

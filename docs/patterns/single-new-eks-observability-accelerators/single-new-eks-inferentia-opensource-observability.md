@@ -14,6 +14,12 @@ Amazon Managed Service for Prometheus is a Prometheus-compatible service that mo
 
 Amazon Managed Grafana is a managed service for Grafana, a popular open-source analytics platform that enables you to query, visualize, and alert on your metrics, logs, and traces.
 
+## Architecture
+
+![AWS Inferentia telemetry](../../images/architecture/single-new-eks-inferentia-opensource-observability.svg)
+
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/neuron/inferentia-index.ts).
+
 ## Objective
 
 This pattern deploys an Amazon EKS cluster with a node group that includes Inf1/Inf2 instances.

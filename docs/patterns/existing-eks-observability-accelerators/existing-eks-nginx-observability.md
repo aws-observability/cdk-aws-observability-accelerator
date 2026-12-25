@@ -8,11 +8,9 @@ advisor_base: "existing-eks-opensource-observability"
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster NGINX pattern, using Open Source tools such as AWS Distro for OpenTelemetry (ADOT), Amazon Managed Grafana workspace and Prometheus.
+![NGINX workload metrics](../../images/architecture/existing-eks-nginx-observability.svg)
 
-
-The current example deploys the AWS Distro for OpenTelemetry Operator for Amazon EKS with its requirements and make use of an existing Amazon Managed Grafana workspace. It creates a new Amazon Managed Service for Prometheus workspace. And You will gain both visibility on the cluster and NGINX based applications.
-
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 ## Objective 
 

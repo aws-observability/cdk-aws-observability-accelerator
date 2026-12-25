@@ -2,14 +2,14 @@
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster AWS Native Observability pattern, using AWS native tools such as CloudWatch and Logs and Open Source tools such as AWS Distro for OpenTelemetry (ADOT).
-
 > [!NOTE]
 > The ADOT collector exports traces to AWS X-Ray using its Kubernetes service account and the existing cluster's OIDC provider.
 
-![Architecture](../images/existing-eks-awsnative.png)
+![CloudWatch on an imported EKS cluster](../../images/architecture/existing-eks-awsnative-observability.svg)
 
-This example makes use of CloudWatch, as a metric and log aggregation layer. In order to collect the metrics and traces, we use the Open Source ADOT collector. Fluent Bit is used to export the logs to CloudWatch Logs.
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-awsnative-observability-pattern/index.ts).
+
+This example makes use of CloudWatch, as a metric and log aggregation layer. The CloudWatch agent collects infrastructure metrics. The stack also configures an ADOT collector for traces. Fluent Bit is used to export the logs to CloudWatch Logs.
 
 
 ## Objective

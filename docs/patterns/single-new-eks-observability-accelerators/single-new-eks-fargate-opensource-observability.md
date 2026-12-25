@@ -2,9 +2,9 @@
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Fargate Open Source Observability pattern using open source tooling such as AWS Distro for Open Telemetry (ADOT), FluentBit (Logs), Amazon Managed Service for Prometheus and Amazon Managed Grafana:
+![Fargate metrics and pod logs](../../images/architecture/single-new-eks-fargate-opensource-observability.svg)
 
-![Architecture](../images/OSSFargate_Arch.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-fargate-opensource-observability-pattern/index.ts).
 
 ### Metrics and Traces
 AWS Distro for OpenTelemetry (ADOT) is a secure, AWS-supported distribution of the OpenTelemetry project. With ADOT, users can instrument their applications just once to send correlated metrics and traces to multiple monitoring solutions. 

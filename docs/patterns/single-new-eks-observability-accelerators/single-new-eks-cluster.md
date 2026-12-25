@@ -1,5 +1,11 @@
 # Single Cluster Setup
 
+## Architecture
+
+![Cluster foundation](../../images/architecture/single-new-eks-cluster.svg)
+
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-cluster-pattern/index.ts).
+
 ## Objective
 
 This pattern deploys one production grade Amazon EKS cluster, without any Observability add-on.

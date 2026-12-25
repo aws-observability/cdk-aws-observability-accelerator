@@ -160,9 +160,11 @@ Login to your Grafana workspace and navigate to the Dashboards panel. You should
 
 This dashboard shows useful telemetry information about the ADOT collector itself which can be helpful when you want to troubleshoot any issues with the collector or understand how much resources the collector is consuming.
 
-Below diagram shows an example data flow and the components in an ADOT collector:
+### Architecture
 
-![ADOTCollectorComponents](../images/ADOTCollectorComponents.png)
+![Inside the collector metrics pipeline](../../images/architecture/existing-eks-adotmetrics-collection-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 
 In this dashboard, there are five sections. Each section has [metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector) relevant to the various [components](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/#data-flow-overview) of the AWS Distro for OpenTelemetry (ADOT) collector :

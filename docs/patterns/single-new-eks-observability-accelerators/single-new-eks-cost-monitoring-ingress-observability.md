@@ -10,9 +10,9 @@ The Prometheus server now runs as `kubecost-prometheus-server-amp` for signed AM
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS cost monitoring (Kubecost) pattern with Application Load Balancer, Amazon Cognito, and a Transport Layer Security (TLS) Certificate on AWS Certificate Manager (ACM) with Amazon Route 53 hosted zone to authenticate users to Kubecost
+![Kubecost metrics and authenticated ingress](../../images/architecture/single-new-eks-cost-monitoring-ingress-observability.svg)
 
-![Architecture](../images/costmonitoring-ingress.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-cost-monitoring-pattern/index.ts).
 
 ## Objective
 

@@ -2,9 +2,9 @@
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Cluster Open Source Observability on an EKS Auto Mode Cluster using open source tooling such as AWS Distro for Open Telemetry (ADOT), Amazon Managed Service for Prometheus and Amazon Managed Grafana:
+![Observability on EKS Auto Mode](../../images/architecture/single-new-eks-automode-opensource-observability.svg)
 
-![Architecture](../images/CDK_Architecture_diagram.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/automode.ts).
 
 Monitoring Amazon Elastic Kubernetes Service (Amazon EKS) for metrics has two categories:
 the control plane and the Amazon EKS nodes (with Kubernetes objects).
@@ -22,7 +22,7 @@ EKS Auto Mode extends AWS management of Kubernetes clusters beyond the cluster i
 - Deploys one production grade Amazon EKS Auto Mode cluster.
 - Enables Control Plane logging.
 - AWS Distro For OpenTelemetry Operator and Collector for Metrics and Traces
-- Logs with [AWS for FluentBit](https://github.com/aws/aws-for-fluent-bit)
+- EKS sends enabled control-plane logs to CloudWatch Logs. Enable the ADOT container log extension separately to collect workload logs.
 - Installs Grafana Operator to add AWS data sources and create Grafana Dashboards to Amazon Managed Grafana.
 - Installs FluxCD to perform GitOps sync of a Git Repo to EKS Cluster. We will use this later for creating Grafana Dashboards and AWS datasources to Amazon Managed Grafana. You can also use your own GitRepo  to sync your own Grafana resources such as Dashboards, Datasources etc. Please check our One observability module - [GitOps with Amazon Managed Grafana](https://catalog.workshops.aws/observability/en-US/aws-managed-oss/gitops-with-amg) to learn more about this.
 - Installs External Secrets Operator to retrieve and Sync the Grafana API keys.

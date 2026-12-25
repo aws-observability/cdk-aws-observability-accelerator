@@ -6,6 +6,12 @@ advisor_base: "single-new-eks-opensource-observability"
 
 # Single Cluster Open Source Observability - API Server Monitoring
 
+## Architecture
+
+![Kubernetes API server metrics](../../images/architecture/single-new-eks-apiserver-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
 ## Objective
 
 This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with API Server monitoring.

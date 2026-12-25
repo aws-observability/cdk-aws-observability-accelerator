@@ -2,9 +2,9 @@
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Cluster Native Observability pattern using AWS native tools such as CloudWatch Logs and Container Insights.
+![CloudWatch on managed nodes](../../images/architecture/single-new-eks-awsnative-observability.svg)
 
-![Architecture](../images/cloud-native-arch.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-awsnative-observability-pattern/index.ts).
 
 This example makes use of CloudWatch Container Insights as a vizualization and metric-aggregation layer.
 Amazon CloudWatch Container Insights helps customers collect, aggregate, and summarize metrics and logs from containerized applications and microservices. Metrics data is collected as performance log events using the embedded metric format. These performance log events use a structured JSON schema that enables high-cardinality data to be ingested and stored at scale. From this data, CloudWatch creates aggregated metrics at the cluster, node, pod, task, and service level as CloudWatch metrics. The metrics that Container Insights collects are available in CloudWatch automatic dashboards.
@@ -19,7 +19,7 @@ please read the [service documentation](https://docs.aws.amazon.com/eks/latest/u
 
 - Deploys one production grade Amazon EKS cluster.
 - Enables Control Plane Logging.
-- AWS Distro For OpenTelemetry Operator and Collector
+- Amazon CloudWatch Observability EKS add-on
 - Logs with [AWS for FluentBit](https://github.com/aws/aws-for-fluent-bit) and CloudWatch Logs
 - Enables CloudWatch Container Insights.
 - Installs Prometheus Node Exporter for infrastructure metrics.

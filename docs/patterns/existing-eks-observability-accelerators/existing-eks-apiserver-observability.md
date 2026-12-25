@@ -6,6 +6,12 @@ advisor_base: "existing-eks-opensource-observability"
 
 # Single Cluster Open Source Observability - API Server Monitoring
 
+## Architecture
+
+![Kubernetes API server metrics](../../images/architecture/existing-eks-apiserver-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
 ## Objective 
 
 This pattern aims to add Observability on top of an existing EKS cluster and adds API server monitoring, with open source managed AWS services.

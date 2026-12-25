@@ -6,6 +6,12 @@ advisor_base: "single-new-eks-opensource-observability"
 
 # Single Cluster Open Source Observability - Container Logs Collection
 
+## Architecture
+
+![Container logs through ADOT](../../images/architecture/single-new-eks-container-logs-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
 ## Objective
 
 Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ to forward container logs to cloud watch using ADOT containers log collector.

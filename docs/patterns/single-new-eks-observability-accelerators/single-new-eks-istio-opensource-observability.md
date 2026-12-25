@@ -6,6 +6,12 @@ advisor_base: "single-new-eks-opensource-observability"
 
 # Single Cluster Open Source Observability - Istio Monitoring
 
+## Architecture
+
+![Istio service mesh metrics](../../images/architecture/single-new-eks-istio-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
 ## Objective
 
 Service Meshes are an integral part of the Kubernetes environment that enables secure, reliable, and observable communication. Istio is an open-source service mesh that provides advanced network features without requiring any changes to the application code. These capabilities include service-to-service authentication, monitoring, and more.
