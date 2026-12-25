@@ -5,8 +5,11 @@ changes environment variables, never agent code:
 
 * ``TELEMETRY_DESTINATION`` selects the span exporter. ``langfuse`` sends OTLP/HTTP
   directly to a Langfuse project (decentralized pattern); ``none`` keeps spans in
-  process only. Other destinations (for example a shared collector or Amazon
-  CloudWatch) register an exporter factory in ``EXPORTERS``.
+  process only. ``cloudwatch`` runs under ``opentelemetry-instrument`` with the AWS
+  Distro for OpenTelemetry, which owns the provider and the X-Ray OTLP exporter; this
+  module only attaches Strands and the session processor to it. Other destinations
+  register an exporter factory in ``EXPORTERS``.
+* Every span of a turn carries that conversation's ``session.id`` (see ``sessions``).
 * ``service.name`` (``OTEL_SERVICE_NAME``) and ``deployment.environment.name``
   (``DEPLOYMENT_ENVIRONMENT``) are always set on the resource.
 * Prompt, response, tool argument and tool result bodies are redacted unless
@@ -29,6 +32,8 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
 from opentelemetry.trace import SpanContext
+
+import sessions
 
 logger = logging.getLogger(__name__)
 
@@ -226,7 +231,7 @@ EXPORTERS: dict[str, Callable[[Mapping[str, str]], SpanExporter]] = {
 
 
 def build_exporter(env: Mapping[str, str] = os.environ) -> SpanExporter:
-    destination = (env.get("TELEMETRY_DESTINATION") or "none").strip().lower()
+    destination = destination_name(env)
     try:
         factory = EXPORTERS[destination]
     except KeyError:
@@ -245,6 +250,32 @@ async def inject_trace_headers_hook(request) -> None:
     inject_trace_headers(request.headers)
 
 
+CLOUDWATCH = "cloudwatch"
+
+
+def destination_name(env: Mapping[str, str] = os.environ) -> str:
+    return (env.get("TELEMETRY_DESTINATION") or "none").strip().lower()
+
+
+def _adopt_distro_provider() -> TracerProvider:
+    """Use the provider that the ADOT distribution registered at startup.
+
+    CloudWatch's guidance is to not create another tracer provider or exporter, and to pass
+    the distribution's provider to ``StrandsTelemetry``; a provider Strands creates itself
+    never exports.
+    https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html
+    """
+    current = trace.get_tracer_provider()
+    if not isinstance(current, TracerProvider):
+        raise RuntimeError(
+            "TELEMETRY_DESTINATION=cloudwatch needs the ADOT distribution: start the agent with "
+            "`opentelemetry-instrument uvicorn app:app ...` and OTEL_PYTHON_DISTRO=aws_distro")
+    from strands.telemetry import StrandsTelemetry
+
+    StrandsTelemetry(tracer_provider=current)
+    return current
+
+
 _provider: TracerProvider | None = None
 
 
@@ -259,8 +290,15 @@ def configure(env: MutableMapping[str, str] = os.environ, *, exporter: SpanExpor
     if _provider is not None:
         return _provider
     apply_semconv_opt_in(env)
+    if destination_name(env) == CLOUDWATCH and exporter is None:
+        provider = _adopt_distro_provider()
+        provider.add_span_processor(sessions.SessionSpanProcessor())
+        _provider = provider
+        logger.info("telemetry destination=cloudwatch content_capture=%s", capture_content_enabled(env))
+        return provider
     exporter = exporter or build_exporter(env)
     provider = TracerProvider(resource=build_resource(env))
+    provider.add_span_processor(sessions.SessionSpanProcessor())
     provider.add_span_processor(TraceShapeProcessor(
         processor_factory(exporter),
         keep_all=_truthy(env.get("OTEL_KEEP_ALL_SPANS")),
