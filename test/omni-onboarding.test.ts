@@ -25,3 +25,32 @@ beforeAll(() => {
 
 afterAll(() => jest.restoreAllMocks());
 
+async function synthesizeNative(overrides: Record<string, unknown> = {}): Promise<Template> {
+    const context = { ...JSON.parse(readFileSync('cdk.json', 'utf8')).context, ...overrides };
+    const app = new App({ context, autoSynth: false });
+    new NativePattern(app, 'test');
+    const stack = app.node.findChild('test-observability-accelerator') as EksBlueprint;
+    await stack.waitForAsyncTasks();
+    return Template.fromStack(stack);
+}
+
+/** Every Kubernetes object the template applies, parsed from the serialized manifests. */
+function kubernetesObjects(template: Template): Record<string, any>[] {
+    return Object.values(template.findResources('Custom::AWSCDK-EKS-KubernetesResource')).flatMap(resource => {
+        const manifest = resource.Properties.Manifest;
+        const json = typeof manifest === 'string' ? manifest :
+            manifest['Fn::Join'][1].map((part: unknown) => typeof part === 'string' ? part : 'resolved-value').join('');
+        return JSON.parse(json);
+    });
+}
+
+function cloudWatchAddOn(template: Template) {
+    const addons = template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'amazon-cloudwatch-observability' } });
+    expect(Object.keys(addons)).toHaveLength(1);
+    return Object.values(addons)[0];
+}
+
+function env(container: { env: { name: string, value?: string }[] }) {
+    return Object.fromEntries(container.env.map(entry => [entry.name, entry.value]));
+}
+
