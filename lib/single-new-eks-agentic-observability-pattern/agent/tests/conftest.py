@@ -67,3 +67,20 @@ def fixture_model_server():
     yield
     server.should_exit = True
     thread.join(timeout=5)
+
+
+@pytest.fixture()
+def spans():
+    EXPORTER.clear()
+    RECEIVED_HEADERS.clear()
+    yield EXPORTER
+    EXPORTER.clear()
+
+
+@pytest.fixture(scope="session")
+def client():
+    from fastapi.testclient import TestClient
+
+    import app
+
+    return TestClient(app.app)
