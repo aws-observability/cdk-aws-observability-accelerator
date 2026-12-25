@@ -56,3 +56,17 @@ def usage_for(messages: list[dict[str, Any]], reply: dict[str, Any]) -> dict[str
     prompt = 12 + _count_words(messages)
     completion = 8 + len(_text(reply.get("content")).split())
     return {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion}
+
+
+def completion_body(request: dict[str, Any]) -> dict[str, Any]:
+    messages = request.get("messages") or []
+    reply = plan_reply(messages)
+    finish = "tool_calls" if reply.get("tool_calls") else "stop"
+    return {
+        "id": "chatcmpl-fixture",
+        "object": "chat.completion",
+        "created": CREATED,
+        "model": request.get("model") or FIXTURE_MODEL,
+        "choices": [{"index": 0, "message": reply, "finish_reason": finish}],
+        "usage": usage_for(messages, reply),
+    }
