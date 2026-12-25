@@ -116,6 +116,12 @@ Start a new chat and ask the conductor to delegate the pattern lookup to its wor
 
 For a client that launches local stdio servers, use the same command and absolute argument shown under Kiro in that client's configuration format. The client process must be able to read the checkout and start Node.js.
 
+## Follow a guide in your assistant
+
+1. Describe your cluster on the [pattern explorer](index.md) and select **Ask about this pattern**. A guide opened directly has the same **Use this guide with an AI assistant** control.
+2. Copy the prompt and paste it into your configured client. A pattern prompt names the exact catalog ID and the walkthrough in your checkout. Signal prompts start with the query, log group or trace receiver relevant to the [metrics](metrics.md), [logs](logs.md) or [traces](tracing.md) guide.
+3. Use the returned guide and verification steps to decide what to run. The local advisor reads the catalog. You supply any measurements or command output you want your assistant to interpret.
+
 ## Try a pattern lookup
 
 > I need a new EKS Auto Mode cluster with AMP and Grafana. Use the accelerator's tools to show me the matching dashboard, what I need first, and how I can verify the deployment.
