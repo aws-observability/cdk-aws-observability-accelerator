@@ -176,7 +176,7 @@ Output:
 
 Schedule the workload and check that the nodes provisioned by EKS Auto Mode report `Ready`. Node names and counts depend on the pending pods.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace

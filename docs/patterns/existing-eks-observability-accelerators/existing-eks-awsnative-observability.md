@@ -77,7 +77,7 @@ kubectl get nodes -o wide
 
 Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 ```
 kubectl get ns # Output shows all namespace
 ```

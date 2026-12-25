@@ -256,7 +256,7 @@ Output:
 
 Check that the expected nodes report `Ready`. Run `kubectl get nodes -L kubernetes.io/arch` and verify that the Graviton nodes show `arm64`.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace
