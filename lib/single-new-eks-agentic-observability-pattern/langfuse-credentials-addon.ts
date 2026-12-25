@@ -65,3 +65,21 @@ export function externalSecret(name: string, namespace: string, fields: SecretFi
         }
     };
 }
+
+/** ClusterSecretStore for Secrets Manager in the stack's Region, authenticated as the operator's service account. */
+export function secretStore(region: string) {
+    return {
+        apiVersion: 'external-secrets.io/v1',
+        kind: 'ClusterSecretStore',
+        metadata: { name: SECRET_STORE },
+        spec: {
+            provider: {
+                aws: {
+                    service: 'SecretsManager',
+                    region,
+                    auth: { jwt: { serviceAccountRef: { name: 'external-secrets-sa', namespace: 'external-secrets' } } }
+                }
+            }
+        }
+    };
+}
