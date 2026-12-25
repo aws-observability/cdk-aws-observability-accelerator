@@ -40,4 +40,7 @@
   }
 </script>
 {{ super() }}
+{% if page and (page.file.src_uri == "index.md" or 'class="architecture-map"' in page.content) %}
+  {% include "partials/topology-viewer.html" %}
+{% endif %}
 {% endblock %}
