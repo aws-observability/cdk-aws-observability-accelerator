@@ -28,3 +28,17 @@ def test_content_is_redacted_by_default(client, spans):
     tool = next(s for s in spans.get_finished_spans() if s.name.startswith("execute_tool"))
     assert tool.attributes["gen_ai.tool.call.arguments"] == "[REDACTED]"
     assert tool.attributes["gen_ai.tool.call.result"] == "[REDACTED]"
+
+
+def test_capture_content_opt_in_drops_the_redaction_token():
+    redacted = telemetry.apply_semconv_opt_in({})
+    assert telemetry.REDACT_ALL_TOKEN in redacted.split(",")
+    captured = telemetry.apply_semconv_opt_in({"CAPTURE_CONTENT": "true"})
+    assert telemetry.REDACT_ALL_TOKEN not in captured.split(",")
+    assert telemetry.USAGE_ON_MODEL_SPANS_TOKEN in captured.split(",")
+
+
+def test_an_explicit_allowlist_is_preserved():
+    value = telemetry.apply_semconv_opt_in({"OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_unredacted_attributes=gen_ai.tool.*"})
+    assert value.split(",").count("gen_ai_unredacted_attributes=gen_ai.tool.*") == 1
+    assert telemetry.REDACT_ALL_TOKEN not in value.split(",")
