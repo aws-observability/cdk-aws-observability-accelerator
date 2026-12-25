@@ -260,3 +260,34 @@ test('the native pattern adds no Network Flow Monitor resources by default', asy
     template.resourceCountIs('AWS::EKS::PodIdentityAssociation', 0);
     expect(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'aws-network-flow-monitoring-agent' } })).toEqual({});
 });
+
+test('enabling Network Flow Monitor installs the agent with Pod Identity, a scope and a cluster monitor', async () => {
+    const template = await synthesize(NativePattern, { networkFlowMonitor: { enabled: true } });
+    const [agentId, agent] = Object.entries(template.findResources('AWS::EKS::Addon', {
+        Properties: { AddonName: 'aws-network-flow-monitoring-agent' }
+    }))[0];
+    const [, minor] = /^v1\.(\d+)\./.exec(agent.Properties.AddonVersion)!;
+    expect(Number(minor)).toBeGreaterThanOrEqual(1);
+    expect(agent.DependsOn).toContain('ekspodidentityagentaddOn');
+    template.hasResourceProperties('AWS::EKS::PodIdentityAssociation', {
+        Namespace: 'amazon-network-flow-monitor', ServiceAccount: 'aws-network-flow-monitor-agent-service-account'
+    });
+    template.hasResourceProperties('AWS::IAM::Role', {
+        AssumeRolePolicyDocument: Match.objectLike({ Statement: Match.arrayWith([
+            Match.objectLike({ Principal: { Service: 'pods.eks.amazonaws.com' } })
+        ]) }),
+        ManagedPolicyArns: [{ 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::aws:policy/CloudWatchNetworkFlowMonitorAgentPublishPolicy']] }]
+    });
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 1);
+    template.hasResourceProperties('AWS::NetworkFlowMonitor::Scope', {
+        Targets: [{ Region: Match.anyValue(), TargetIdentifier: { TargetType: 'ACCOUNT', TargetId: { AccountId: Match.anyValue() } } }]
+    });
+    const [cluster] = Object.keys(template.findResources('Custom::AWSCDK-EKS-Cluster'));
+    const [monitor] = Object.values(template.findResources('AWS::NetworkFlowMonitor::Monitor'));
+    expect(monitor.Properties).toMatchObject({
+        ScopeArn: { 'Fn::GetAtt': ['NetworkFlowMonitorScope', 'ScopeArn'] },
+        LocalResources: [{ Type: 'AWS::EKS::Cluster', Identifier: { 'Fn::GetAtt': [cluster, 'Arn'] } }],
+        RemoteResources: [{ Type: 'AWS::Region' }]
+    });
+    expect(monitor.DependsOn).toContain(agentId);
+});
