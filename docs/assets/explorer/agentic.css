@@ -13,3 +13,10 @@
 .agentic-heading h2 em { color: var(--link); font-style: normal; }
 .agentic-heading h2 + p { max-width: 66ch; color: var(--muted); font-size: 16px; }
 
+.agentic-board {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(14px, 2vw, 28px); align-items: start;
+  padding: clamp(14px, 2vw, 28px); overflow: hidden; border: 1px solid #264843; border-radius: 20px;
+  background-color: #0b2024; color: #ebf7f2;
+  background-image: radial-gradient(ellipse at 30% 0%, #23524a55, transparent 68%), linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, 22px 22px, 22px 22px;
+}
