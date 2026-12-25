@@ -277,3 +277,19 @@ You pay for:
 - Amazon Bedrock, in Bedrock mode only. Each request makes two model calls, a tool call and an answer. Each call generates at most `bedrock.maxTokens` tokens (256 by default). Use [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/) for your model. Fixture mode makes no Bedrock calls.
 
 The agent does not send requests by itself. You pay for Bedrock only when you call `/invoke`.
+
+## Troubleshooting
+
+**The `langfuse-web` pod restarts.** Check `kubectl -n langfuse logs deploy/langfuse-web`. Langfuse needs the initial project secret key to start with `sk-lf-`. The stack stores a random suffix and the ExternalSecret adds the prefix. If you change the secret by hand, keep the `secretKeySuffix` field without the prefix.
+
+**Langfuse returns `500` on OTLP ingestion and logs `SignatureDoesNotMatch`.** Check whether the Langfuse pods have `opentelemetry-auto-instrumentation-*` init containers: `kubectl -n langfuse get pods -o jsonpath='{.items[*].spec.initContainers[*].name}'`. Application Signals auto-monitor injects them into every new pod by default, and the injected Node.js SDK breaks Langfuse's uploads to its S3-compatible store. The pattern excludes its namespaces from auto-monitor. If you deployed an earlier version, update the stack, then restart the pods with `kubectl -n langfuse rollout restart deployment`.
+
+**ExternalSecrets show `SecretSyncedError`.** Run `kubectl describe externalsecret -n agents langfuse-api-keys`. Check that the Secrets Manager secret exists in the stack's Region and has the `publicKey` and `secretKey` (external) or `secretKeySuffix` (self-hosted) fields.
+
+**The trace checker finds no trace.** Langfuse v4 ingests through a queue, so a trace takes a few seconds to appear. The checker waits up to `--timeout` seconds. Langfuse v4 no longer serves the v1 traces API. The checker uses `/api/public/v2/observations`.
+
+**The agent spans and the Bifrost spans are in different traces.** The agent puts `traceparent` on its gateway requests through an `httpx2` event hook, because the OpenAI SDK it uses is built on `httpx2`. A standard `httpx` instrumentation does not see those requests. If you replace the model client, keep the header.
+
+**The agent returns `502`.** Check `kubectl -n llm-gateway logs deploy/bifrost`. In Bedrock mode an `AccessDenied` error means the model ID in the request does not match `bedrock.modelId`. The gateway role allows only that model.
+
+**A request to Bifrost from another namespace hangs.** That is the NetworkPolicy. Only pods in the `agents` namespace can reach the gateway.
