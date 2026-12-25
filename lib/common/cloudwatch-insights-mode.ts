@@ -79,7 +79,7 @@ class OtelAddOnVersionCheck implements IAspect {
         if (version && addOnVersionPattern.test(version) && !atLeast(version, OTEL_MINIMUM_ADDON_VERSION)) {
             Annotations.of(node).addError(`${CLOUDWATCH_INSIGHTS_MODE_KEY}=${this.mode} needs amazon-cloudwatch-observability ` +
                 `${OTEL_MINIMUM_ADDON_VERSION} or later, but ${version} was selected. ` +
-                `Pin ${CLOUDWATCH_INSIGHTS_ADDON_VERSION_KEY} or synthesize with EKS credentials.`);
+                `Pin ${CLOUDWATCH_INSIGHTS_ADDON_VERSION_KEY} to a ${OTEL_MINIMUM_ADDON_VERSION} or later build.`);
         }
     }
 }
