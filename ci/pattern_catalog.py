@@ -108,7 +108,7 @@ def on_page_context(context, page, config, nav):
         if base is None:
             raise PluginError(f"Unknown advisor_base {base_id} in {page.file.src_uri}")
         context["advisor_base"] = base
-    if pattern:
+    if pattern or base_id:
         context["guide_sections"] = guide_sections(page.toc, pattern)
     return context
 
@@ -121,8 +121,9 @@ def guide_sections(toc, pattern):
 
     ids = list(walk(toc))
     steps = []
-    for title, prefix in (("Prerequisites", "prerequisite"), ("Deploy", "deploy"),
-                          ("Verify", pattern["validation"]), ("Teardown", pattern["teardown"])):
+    for title, prefix in (("Architecture", "architecture"), ("Prerequisites", "prerequisite"), ("Deploy", "deploy"),
+                          ("Verify", pattern["validation"] if pattern else "visualization"),
+                          ("Teardown", pattern["teardown"] if pattern else "teardown")):
         anchor = next((anchor for anchor in ids if anchor.startswith(prefix)), None)
         if anchor:
             steps.append((title, anchor))
