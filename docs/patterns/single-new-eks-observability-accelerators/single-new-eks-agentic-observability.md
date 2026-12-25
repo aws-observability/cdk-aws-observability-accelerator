@@ -138,3 +138,42 @@ Give each team its own Langfuse project and its own secret. The External Secrets
 ### GitOps delivery
 
 This pattern deploys the workloads with the CDK. An Argo CD app-of-apps variant of the agent layer is a planned follow-up.
+
+## Verify the resources
+
+Update your kubeconfig. The command is in the stack output `ConfigCommand`.
+
+```bash
+aws eks update-kubeconfig --name single-new-eks-agentic-observability-accelerator --region <your region> \
+  --role-arn <role ARN from the stack output>
+```
+
+Check that the workloads are running and that the secrets have synced:
+
+```bash
+kubectl get pods -n agents
+kubectl get pods -n llm-gateway
+kubectl get pods -n langfuse
+kubectl get externalsecrets -A
+```
+
+Output from a cluster in Bedrock mode. In fixture mode the `agents` namespace also runs a `fixture-model` pod.
+
+```console
+NAME                                READY   STATUS    RESTARTS   AGE
+eks-sample-agent-66994c7cf8-snfw2   1/1     Running   0          2m55s
+NAME                       READY   STATUS    RESTARTS   AGE
+bifrost-7ff4844d95-2czg4   1/1     Running   0          2m56s
+NAME                                      READY   STATUS    RESTARTS        AGE
+langfuse-clickhouse-0-0-0                 1/1     Running   0               6m18s
+langfuse-keeper-0-0                       1/1     Running   0               5m13s
+langfuse-postgresql-0                     1/1     Running   0               9m41s
+langfuse-redis-5f998fc894-w4jqj           1/1     Running   0               5m16s
+langfuse-s3-all-in-one-5d4679744b-4gflt   1/1     Running   0               9m26s
+langfuse-web-6b74fcc596-l77f9             1/1     Running   0               7m20s
+langfuse-worker-6bf5fb5b4c-jv8t4          1/1     Running   1 (4m17s ago)   7m20s
+NAMESPACE     NAME                STORETYPE            STORE                     REFRESH INTERVAL   STATUS         READY   LAST SYNC
+agents        langfuse-api-keys   ClusterSecretStore   agentic-secrets-manager   1h                 SecretSynced   True    21m
+langfuse      langfuse-init       ClusterSecretStore   agentic-secrets-manager   1h                 SecretSynced   True    21m
+llm-gateway   langfuse-otlp       ClusterSecretStore   agentic-secrets-manager   1h                 SecretSynced   True    21m
+```
