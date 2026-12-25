@@ -1,3 +1,10 @@
+---
+title: "Agent sessions in CloudWatch Omni"
+description: "Send agent spans with a session.id to CloudWatch and follow a multi-turn conversation in Omni Agent sessions."
+advisor_base: "single-new-eks-agentic-observability"
+advisor_context: '{"agentObservability":{"telemetryDestination":"cloudwatch","environment":"dev","agentReplicas":2,"modelMode":"fixture"}}'
+---
+
 # Agent sessions in CloudWatch Omni
 
 ## Objective
@@ -9,6 +16,8 @@ This guide extends the [agentic observability pattern](./single-new-eks-agentic-
 The destination is opt-in. Without it the pattern keeps its default destination and no CloudWatch resources are created.
 
 ## Architecture
+
+![Agent sessions in CloudWatch Omni](../../images/architecture/single-new-eks-agentic-omni-sessions.svg)
 
 ```mermaid
 flowchart LR
