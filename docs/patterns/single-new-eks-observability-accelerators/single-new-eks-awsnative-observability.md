@@ -111,6 +111,12 @@ View the Performance Monitoring Dashboard:
 
 ![Perf_Dashboard](../images/perf-mon.png)
 
+## Onboard a service into CloudWatch Omni (optional)
+
+To see one namespace of this cluster in an existing Amazon CloudWatch Omni space, with its service map, dependency,
+metrics, logs and matching traces, follow [Onboard an EKS service into an existing CloudWatch Omni space](./single-new-eks-awsnative-omni-onboarding.md).
+It is off by default and enabled with the `omniOnboarding` context option.
+
 ## Viewing Logs
 
 Refer to "Using CloudWatch Logs Insights to Query Logs in [Logging](../../logs.md).
