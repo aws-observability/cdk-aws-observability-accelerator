@@ -100,6 +100,18 @@ def check_headers_and_prompts(browser, site, url):
                 assert match[1] == canonical[route], route
             else:
                 assert re.search(r"make pattern\s+" + re.escape(match[1]) + r"\s+(?:deploy|destroy|synth)\b", (project / source).read_text()), route
+    page.goto(url + "patterns/")
+    page.locator('.cluster-paths a[href="#workload-guides"]').click()
+    workloads = page.locator("#workload-guides + p + ul a")
+    extension_count = sum(
+        "advisor_base:" in guide.read_text() for guide in (project / "docs/patterns").glob("*/*.md")
+    )
+    expect(workloads).to_have_count(extension_count)
+    link = workloads.filter(has_text="JVM metrics with JMX")
+    expect(link.locator("small")).to_have_text("Uses Prometheus and Grafana on EKS")
+    link.click()
+    expect(page.locator("h1")).to_contain_text("JVM metrics with JMX")
+    expect(page.locator("#single-cluster-open-source-observability-java-monitoring")).to_have_count(1)
     context.close()
 
 
@@ -201,6 +213,10 @@ def check(browser, url, screenshots):
         expect(shortcut).to_contain_text(f"{count} CDK patterns")
         shortcut.click()
         expect(page.locator(f"#{kind}-clusters")).to_be_in_viewport()
+    page.locator('.cluster-paths a[href="#workload-guides"]').click()
+    expect(page.locator("#workload-guides")).to_be_in_viewport()
+    if screenshots:
+        page.screenshot(path=screenshots / "workload-guide-directory.png")
     page.goto(guide_url)
     expect(page.locator("#verify-the-resources")).to_be_visible()
     page.goto(url + "#repo-setup")

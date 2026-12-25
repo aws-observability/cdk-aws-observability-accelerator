@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from mkdocs.exceptions import PluginError
+from mkdocs.utils.meta import get_data
 from PIL import Image
 
 
@@ -19,7 +20,35 @@ SIGNAL_PREVIEWS = {
 }
 
 
+def workload_guides(config):
+    docs = Path(config.docs_dir)
+    patterns = load_patterns(config)
+    base_by_id = {p["id"]: p for p in patterns}
+    primary = {p["guide"].rstrip("/") + ".md": p for p in patterns}
+    extensions = []
+    for path in sorted((docs / "patterns").glob("*/*.md")):
+        body, meta = get_data(path.read_text())
+        heading = re.search(r"^# (.+)$", body, re.MULTILINE)
+        source = path.relative_to(docs).as_posix()
+        if source in primary:
+            name = primary[source]["title"]
+        else:
+            base = base_by_id.get(meta.get("advisor_base"))
+            if base is None:
+                raise PluginError(f"No deployable pattern for {path.name}")
+            name = meta["title"]
+            extensions.append({
+                "title": name,
+                "base": base["title"],
+                "link": path.relative_to(docs / "patterns").as_posix(),
+            })
+        if not heading or heading[1] != name:
+            raise PluginError(f"The walkthrough heading for {path.name} must be {name}")
+    return sorted(extensions, key=lambda guide: guide["title"].casefold())
+
+
 def on_config(config):
+    config.extra["workload_guides"] = workload_guides(config)
     # Keep the review archive and JavaScript-free pages useful without a live API.
     package = json.loads((Path(config.docs_dir).parent / "package.json").read_text())
     facts = {"version": f"v{package['version']}", "stars": None, "forks": None}
@@ -70,6 +99,14 @@ def on_page_markdown(markdown, page, config, files):
                 guide = pattern["guide"].removeprefix("patterns/").rstrip("/") + ".md"
                 sections.append(f"| [{pattern['title']}]({guide}) | {pattern['compute']} | {pattern['destination']} |")
         sections.append("")
+    sections.extend([
+        "## Workload guides", "",
+        "Choose a guide to configure collection and verify a signal on its base stack.", "",
+    ])
+    for guide in config.extra["workload_guides"]:
+        sections.append(
+            f"- [<span>{guide['title']}</span> <small>Uses {guide['base']}</small>]({guide['link']})"
+        )
     return "\n".join(sections)
 
 
