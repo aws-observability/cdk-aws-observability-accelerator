@@ -151,7 +151,9 @@ def check_landing(page, url, screenshots):
         if screenshots:
             page.screenshot(path=screenshots / f"homepage-{width}-{palette}.png")
         primary.press("Enter")
-        expect(page.locator("#pattern-finder")).to_be_focused()
+        finder = page.locator("#pattern-finder")
+        expect(finder).to_be_focused()
+        assert finder.bounding_box()["y"] >= page.locator(".md-header").bounding_box()["height"] - 1
         page.keyboard.press("Tab")
         expect(prompt).to_be_focused()
         expect(prompt).to_be_in_viewport()
@@ -161,8 +163,11 @@ def check_landing(page, url, screenshots):
 
     # A clipped or overlaid tab can still pass a conventional visibility check.
     page.goto(url)
-    for width in (320, 390, 768, 1024, 1344, 1440, 1800):
+    for width in (320, 390, 768, 960, 1024, 1220, 1344, 1440, 1800):
         page.set_viewport_size({"width": width, "height": 960})
+        masthead = page.locator(".md-header__inner").bounding_box()
+        navigation = tabs.bounding_box()
+        assert navigation["y"] >= masthead["y"] + masthead["height"] - 1, f"Tabs share the masthead row at {width}px"
         assert tabs.get_by_role("link").evaluate_all("""links => links.every(link => {
             const box = link.getBoundingClientRect();
             const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -170,7 +175,12 @@ def check_landing(page, url, screenshots):
                 && link.scrollWidth <= link.clientWidth + 1 && box.height >= (innerWidth < 768 ? 44 : 24);
         })"""), f"Section tab clipped at {width}px"
         facts = page.locator(".md-header__source .md-source__fact:visible")
-        assert facts.evaluate_all("xs => xs.every(x => x.scrollWidth <= x.clientWidth + 1)"), width
+        assert facts.evaluate_all("""facts => facts.length === 3 && facts.every(fact => {
+            const list = fact.parentElement.getBoundingClientRect();
+            const link = fact.closest("a").getBoundingClientRect();
+            return fact.scrollWidth <= fact.clientWidth + 1
+                && fact.getBoundingClientRect().right <= Math.min(list.right, link.right) + 1;
+        })"""), f"GitHub details clipped at {width}px"
     page.set_viewport_size({"width": 1440, "height": 960})
     for title, path in (("Explore", ""), ("Amazon EKS", "patterns/"), ("Managed AI", "managed-ai/"),
                         ("AIOps", "aiops/"), ("Signals", "metrics/"), ("Resources", "getting-started/")):

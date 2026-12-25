@@ -151,14 +151,9 @@
 .finder-section h2 { font: 690 clamp(32px,3.4vw,51px)/1.05 var(--display); letter-spacing: -.055em; }
 .explorer .finder-description { max-width: 49ch; margin-top: 11px; color: var(--muted); font-size: 16px; }
 .finder-handoff { margin-top: 13px; }
-.explorer :is(.launch-section, .finder-section) { scroll-margin-top: 103px; }
+.explorer > :is(section, nav)[id] { scroll-margin-top: var(--site-header-height); }
 .explorer :is(.launch-section, .finder-section):focus { outline: none; }
 .explorer :is(.launch-section, .finder-section):focus-visible h2 { text-decoration: underline; text-underline-offset: .14em; text-decoration-color: var(--focus); text-decoration-thickness: 2px; }
-@supports (grid-template-columns: subgrid) {
-  @media (min-width: 84em) {
-    .explorer :is(.launch-section, .finder-section) { scroll-margin-top: 62px; }
-  }
-}
 @media (max-width: 850px) {
   .finder-layout { grid-template-columns: 1fr; gap: 24px; }
   .preview-stage { width: min(100%, 640px); }
