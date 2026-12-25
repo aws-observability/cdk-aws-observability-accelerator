@@ -143,7 +143,7 @@ describe('default deployment workloads and secrets', () => {
         expect(policies[0].Sid).toBe('ReadLangfuseSecretsOnly');
         const resources = policies[0].Resource.map(flatten);
         expect(resources).toHaveLength(2);
-        expect(resources.every((arn: string) => arn.includes(':secret:coa/agentic-observability/langfuse-api-keys'))).toBe(true);
+        expect(resources.every((arn: string) => arn.includes(':secret:agentic-observability-accelerator/langfuse-api-keys'))).toBe(true);
     });
 
     test('installs the pinned Langfuse and ClickHouse operator charts on encrypted EBS storage', () => {
@@ -218,7 +218,8 @@ describe('bring your own Langfuse and disabled telemetry', () => {
     test.each([
         [{ modelMode: 'openai' }, /modelMode must be one of fixture, bifrost/],
         [{ langfuse: { mode: 'external', baseUrl: 'http://langfuse.example.com' } }, /must be an https:\/\/ URL/],
-        [{ bedrock: { maxTokens: 100000 } }, /bedrock.maxTokens must be an integer from 1 to 1024/]
+        [{ bedrock: { maxTokens: 100000 } }, /bedrock.maxTokens must be an integer from 1 to 1024/],
+        [{ langfuse: { mode: 'external', baseUrl: 'https://langfuse.example.com' } }, /secretName must name the Secrets Manager secret/]
     ])('rejects invalid options %j', async (options, message) => {
         await expect(synthesize(options as Record<string, unknown>)).rejects.toThrow(message);
     });
