@@ -79,3 +79,36 @@ function deployment(name: string, replicas: number, container: Record<string, un
 function httpProbe(port: string) {
     return { httpGet: { path: '/healthz', port }, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 };
 }
+
+/** The deterministic fixture model (same image), reachable only from the gateway namespace. */
+export function fixtureManifests(image: string): Record<string, unknown>[] {
+    return [
+        deployment(FIXTURE_NAME, 1, {
+            name: FIXTURE_NAME,
+            image,
+            command: ['uvicorn', 'fixture_model:app', '--host', '0.0.0.0', '--port', String(FIXTURE_PORT), '--no-access-log'],
+            ports: [{ name: 'http', containerPort: FIXTURE_PORT }],
+            resources: { requests: { cpu: '50m', memory: '96Mi' }, limits: { cpu: '250m', memory: '192Mi' } },
+            readinessProbe: httpProbe('http'),
+            livenessProbe: httpProbe('http')
+        }),
+        service(FIXTURE_NAME, FIXTURE_PORT),
+        networkPolicy(`${FIXTURE_NAME}-from-gateway`, AGENT_NAMESPACE, FIXTURE_NAME, GATEWAY_NAMESPACE, FIXTURE_PORT)
+    ];
+}
+
+/** Allow ingress to `podName` pods only from pods in `fromNamespace`, on one port. */
+export function networkPolicy(name: string, namespace: string, podName: string, fromNamespace: string, port: number) {
+    return {
+        apiVersion: 'networking.k8s.io/v1', kind: 'NetworkPolicy',
+        metadata: { name, namespace },
+        spec: {
+            podSelector: { matchLabels: { 'app.kubernetes.io/name': podName } },
+            policyTypes: ['Ingress'],
+            ingress: [{
+                from: [{ namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': fromNamespace } } }],
+                ports: [{ protocol: 'TCP', port }]
+            }]
+        }
+    };
+}
