@@ -1,4 +1,5 @@
-site_name: AWS CDK Observability Accelerator
+site_name: AWS Observability Accelerators
+site_description: Observability for self-managed AI on Amazon EKS and managed AI on Amazon Bedrock and AgentCore, with AWS CDK application patterns and AIOps investigations.
 docs_dir: "docs"
 exclude_docs: |
   /overrides/
@@ -48,18 +49,18 @@ theme:
         name: Dark theme. Follow system
 
 nav:
-  - Pattern explorer: index.md
-  - Getting started: getting-started.md
-  - Pattern guides:
-    - Browse all guides: patterns/index.md
-    - Existing cluster:
+  - Explore: index.md
+  - Amazon EKS:
+    - Applications on EKS: patterns/index.md
+    - Self-managed AI: self-managed-ai.md
+    - Existing EKS cluster:
       - Add CloudWatch to EKS: patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
       - Add CloudWatch with OpenTelemetry: patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
       - Add Prometheus and Grafana to EKS: patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md
       - API server metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md
       - NGINX metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md
       - ADOT Collector health on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
-    - New cluster:
+    - New EKS cluster:
       - CloudWatch on EKS: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
       - Pod-to-pod flows with Network Flow Monitor: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md
       - EKS service onboarding to CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md
@@ -84,12 +85,17 @@ nav:
       - AI agent traces in Langfuse: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
       - AI agent sessions in CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
     - EKS cluster starter: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
-  - Signal guides:
+  - Managed AI:
+    - Bedrock and AgentCore roadmap: managed-ai.md
+    - Standalone AgentCore: agentcore.md
+  - AIOps: aiops.md
+  - Signals:
     - Metrics: metrics.md
     - Logs: logs.md
     - Traces: tracing.md
-  - Use with an agent: pattern-advisor.md
-  - Project:
+  - Resources:
+    - Get started: getting-started.md
+    - AI assistants: pattern-advisor.md
     - Release notes:
       - v1.11.0 (draft): releases/v1.11.0.md
       - v1.10.0: releases/v1.10.0.md
@@ -123,6 +129,7 @@ extra_css:
   - assets/explorer/signals.css
   - assets/explorer/architecture.css
   - assets/explorer/agentic.css
+  - assets/explorer/navigation.css
 
 hooks:
   - ci/pattern_catalog.py

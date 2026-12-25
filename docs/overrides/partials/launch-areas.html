@@ -1,17 +1,23 @@
-<nav class="launch-section explorer-wrap" id="start" aria-labelledby="launch-title">
-  <h2 id="launch-title">Choose a starting point</h2>
+<nav class="launch-section explorer-wrap" id="start" tabindex="-1" aria-labelledby="launch-title">
+  <h2 id="launch-title"><span id="explore-by-workload">Explore by workload</span></h2>
   <div class="launch-grid">
-    {% for title, description, href, icon, tone in [
-      ('Launch a pattern', 'Compare CDK stacks for new and existing clusters.', 'patterns/', 'layers-triple-outline', 'apricot'),
-      ('Explore signals', 'Follow one request through metrics, logs and traces.', '#signals', 'chart-timeline-variant', 'mint'),
-      ('Use an AI assistant', 'Bring a pattern into Claude Code, Codex, Kiro or Kiro Crew.', 'pattern-advisor/', 'message-processing-outline', 'iris'),
-      ('Set up CDK', 'Prepare your checkout and AWS environment for deployment.', 'getting-started/', 'console-line', 'sand')
+    {% for title, status, description, href, icon, tone in [
+      ('Self-managed AI', 'Patterns available', 'Inspect NVIDIA GPU or Inferentia utilization on EKS. Follow the roadmap for training progress and inference latency.', 'self-managed-ai/', 'layers-triple-outline', 'mint'),
+      ('Managed AI', 'Planned', 'Explore the roadmap for Bedrock model calls, AgentCore sessions and Greenlight policy decisions.', 'managed-ai/', 'vector-polyline', 'iris'),
+      ('AIOps investigations', 'Planned', 'See the planned investigation from an alarm to the change that triggered it, using CloudWatch Omni and AWS Ops Agent.', 'aiops/', 'chart-timeline-variant', 'apricot')
     ] %}
-    <a class="launch-card tone-{{ tone }}" href="{{ href if href.startswith('#') else href | url }}">
-      <span class="launch-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span>
-      <span class="launch-copy"><strong>{{ title }}</strong><span>{{ description }}</span></span>
-      <span class="launch-arrow" aria-hidden="true">↗</span>
-    </a>
+      <a class="launch-card tone-{{ tone }}" href="{{ href | url }}">
+        <span class="launch-icon" aria-hidden="true">{% include ".icons/material/" ~ icon ~ ".svg" %}</span>
+        <span class="launch-status">{{ status }}</span>
+        <span class="launch-copy"><strong>{{ title }}</strong><span>{{ description }}</span></span>
+        <span class="launch-arrow" aria-hidden="true">→</span>
+      </a>
     {% endfor %}
+  </div>
+  <div class="launch-tools">
+    <a href="{{ 'patterns/' | url }}">Browse application patterns on EKS</a>
+    <a href="#signals">Explore metrics, logs and traces</a>
+    <a href="{{ 'pattern-advisor/' | url }}">Connect an AI assistant</a>
+    <a href="{{ 'getting-started/' | url }}">Set up AWS CDK</a>
   </div>
 </nav>

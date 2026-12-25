@@ -41,3 +41,7 @@ Select the `ClusterName` and node dimensions that match your deployment. CloudWa
 ## Follow a change into logs or traces
 
 Keep the time range and the namespace or service name from the dashboard. Search [workload logs](logs.md) for events in that interval. For an instrumented application, open [sampled traces](tracing.md) to see which operation accounted for a slow request.
+
+## Choose metrics for an AI workload
+
+For a model server on EKS, compare the serving interval with GPU utilization or Neuron device metrics in Grafana. For a Bedrock model, compare service-reported invocation latency and throttles for the model in its Region. Averages across invocations can hide a single slow request. [Self-managed AI metrics](self-managed-ai.md#start-with-a-signal-you-can-deploy) · [Bedrock model metrics](managed-ai.md#amazon-bedrock-model-invocations)

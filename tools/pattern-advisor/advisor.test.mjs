@@ -79,12 +79,31 @@ test("clarifies broad requests and honors answers and explicit exclusions", () =
 });
 
 test("unreleased features and unsupported combinations have no recommendation", () => {
-  for (const request of ["Trainium with Grafana", "AWS Lambda with CloudWatch", "managed Prometheus scraping on EKS", "new Auto Mode with Kubecost", "existing EKS Fargate", "single-new-eks-invented"]) {
+  for (const request of ["Datadog with Grafana", "AWS Lambda with CloudWatch", "managed Prometheus scraping on EKS", "new Auto Mode with Kubecost", "existing EKS Fargate", "single-new-eks-invented"]) {
     const answer = recommend(patterns, request);
     assert.equal(answer.status, "unsupported", request);
     assert.deepEqual(answer.matches, []);
   }
   assert.equal(recommend(patterns, "tell me a joke").status, "unrecognized");
+});
+
+test("AI workload guides expose availability without returning an unrelated stack", () => {
+  for (const [request, guide, status] of [
+    ["Trace my agent on Bedrock AgentCore", "agentcore/", "planned"],
+    ["Monitor a Bedrock model", "managed-ai/#amazon-bedrock-model-invocations", "planned"],
+    ["Investigate an alert with AWS Ops Agent", "aiops/", "planned"],
+    ["Greenlight on EKS", "self-managed-ai/#training-serving-and-agents-on-the-roadmap", "planned"],
+    ["Trainium with Grafana", "self-managed-ai/#training-serving-and-agents-on-the-roadmap", "planned"],
+    ["Self-managed AI", "self-managed-ai/", "guide"],
+    ["Trace my agent", "#start", "guide"],
+    ["Managed AI observability", "managed-ai/", "planned"],
+  ]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, status, request);
+    assert.equal(answer.resource.guide, guide);
+    assert.deepEqual(answer.matches, []);
+  }
+  assert.equal(recommend(patterns, "Self-managed AI on NVIDIA GPUs").matches[0].id, "single-new-eks-gpu-opensource-observability");
 });
 
 test("a real stdio MCP client gets the browser result and a read-only plan", async t => {
@@ -97,6 +116,9 @@ test("a real stdio MCP client gets the browser result and a read-only plan", asy
   const answer = await client.callTool({ name: "recommend_patterns", arguments: { request: prompt } });
   assert.equal(answer.structuredContent.status, "match");
   assert.equal(answer.structuredContent.matches[0].id, recommend(patterns, prompt).matches[0].id);
+  const managed = await client.callTool({ name: "recommend_patterns", arguments: { request: "Observe my AgentCore agent" } });
+  assert.equal(managed.structuredContent.resource.guide, site + "agentcore/");
+  assert.deepEqual(managed.structuredContent.matches, []);
   const plan = await client.callTool({ name: "get_pattern", arguments: { id: auto } });
   const pattern = patterns.find(entry => entry.id === auto);
   assert.deepEqual(plan.structuredContent, { ...patternPlan(pattern, site), dashboard: new URL(pattern.preview.image, site).href });

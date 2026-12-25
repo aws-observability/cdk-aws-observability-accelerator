@@ -18,13 +18,21 @@ let planPreview;
 let expanded = false;
 let timer;
 
-function showPreview(pattern, context) {
+function showPreview(pattern, context, resource) {
   currentPreview = pattern;
   const preview = pattern?.preview;
   const image = get("preview-image");
   image.hidden = !preview;
   get("expand-preview").hidden = !preview;
-  get("preview-empty").hidden = Boolean(preview);
+  get("preview-empty").hidden = Boolean(preview || resource);
+  get("roadmap-preview").hidden = !resource;
+  get("frame-title").textContent = resource ? "Accelerator guide" : "Dashboard preview";
+  if (resource) {
+    get("roadmap-title").textContent = resource.title;
+    get("roadmap-description").textContent = resource.description;
+    get("roadmap-guide").href = new URL(resource.guide, base).href;
+    get("roadmap-guide").firstChild.textContent = resource.overview ? "Explore the guide " : "Explore the roadmap ";
+  }
   if (preview) {
     const src = catalogUrl(preview.thumbnail, base, "assets/explorer/previews/").href;
     if (image.src !== src) image.src = src;
@@ -32,7 +40,7 @@ function showPreview(pattern, context) {
   } else {
     get("preview-empty").textContent = pattern ? "This pattern provisions the cluster foundation." : "Choose a supported setup to preview its dashboard.";
   }
-  const title = preview?.title || pattern?.title || "No matching dashboard";
+  const title = resource ? (resource.overview || "Planned accelerator") : preview?.title || pattern?.title || "No matching dashboard";
   if (get("preview-name").textContent !== title) get("preview-name").textContent = title;
   if (get("preview-context").textContent !== context) get("preview-context").textContent = context;
   get("preview-guide").hidden = !pattern;
@@ -47,6 +55,8 @@ function showPreview(pattern, context) {
     mapLink.href = guide.href;
     guide.hash = "assistant-workflow";
     handoff.href = guide.href;
+  } else if (resource && !resource.guide.startsWith("#")) {
+    handoff.href = new URL(resource.guide.split("#")[0] + "#assistant-workflow", base).href;
   } else {
     handoff.href = new URL("pattern-advisor/#try-a-pattern-lookup", base).href;
   }
@@ -66,7 +76,14 @@ function update() {
   const count = result.matches.length;
   get("result-count").textContent = active
     ? (count ? count + " matching pattern" + (count === 1 ? "" : "s") : result.message)
-    : patterns.length + " patterns";
+    : patterns.length + " EKS patterns";
+  const roadmapResult = get("roadmap-result");
+  roadmapResult.hidden = !result.resource;
+  if (result.resource) {
+    const link = roadmapResult.querySelector("a");
+    link.href = new URL(result.resource.guide, base).href;
+    link.textContent = result.resource.overview ? "Explore the guide →" : "Explore the roadmap →";
+  }
   const clarify = active && result.status === "clarify";
   get("clarification").hidden = !clarify;
   if (clarify) {
@@ -85,8 +102,10 @@ function update() {
     get("clarify-options").replaceChildren(...buttons);
   }
   const context = !active ? "Example from the catalog" : count > 1 ? "One matching example" : "Your pattern preview";
-  showPreview(result.matches[0], context);
+  const preview = active ? result.matches[0] : byId.get(get("dashboard-frame").dataset.example);
+  showPreview(preview, result.resource ? "Delivery status" : context, result.resource);
   showFeature(active ? result.features?.[0] : undefined);
+  return result.resource;
 }
 
 // Requests such as "pod-to-pod network traffic" match an opt-in feature of a pattern.
@@ -102,7 +121,11 @@ function showFeature(feature) {
 
 function showResults() {
   clearTimeout(timer);
-  update();
+  if (update()) {
+    get("roadmap-guide").focus({ preventScroll: true });
+    get("dashboard-frame").scrollIntoView({ block: "center" });
+    return;
+  }
   get("catalog-title").focus({ preventScroll: true });
   get("catalog").scrollIntoView({ block: "start" });
 }

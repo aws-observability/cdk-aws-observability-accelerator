@@ -1,11 +1,22 @@
 ---
-title: Pattern explorer
+title: Explore accelerators
 template: explorer.html
+description: AWS Native and Open-source AWS CDK patterns for observability on Amazon EKS. Explore the Bedrock, AgentCore and AIOps roadmaps.
 hide:
   - navigation
   - toc
 ---
 
-# EKS observability pattern explorer
+# AWS Observability Accelerators
 
-Choose a CDK pattern for a new or existing Amazon EKS cluster. Compare compute options, telemetry destinations, dashboard examples, prerequisites and teardown. You can also [set up the accelerator](getting-started.md) or [use the pattern advisor with a local agent](pattern-advisor.md).
+See where a request slows down or a GPU sits idle. Deploy observability patterns and dashboards on Amazon EKS, and explore what’s planned for Amazon Bedrock, AgentCore and AIOps.
+
+## Pattern finder
+
+Describe your workload to preview its dashboard, architecture and AWS CDK commands.
+
+## Explore by workload
+
+Explore [self-managed AI on EKS](self-managed-ai.md), [managed AI on Amazon Bedrock and AgentCore](managed-ai.md), and [AIOps investigations](aiops.md). GPU and Inferentia telemetry are available to deploy. Managed AI and AIOps accelerators are planned. [Browse application patterns on EKS](patterns/index.md).
+
+[Set up AWS CDK](getting-started.md) or [connect the pattern advisor to your AI assistant](pattern-advisor.md).

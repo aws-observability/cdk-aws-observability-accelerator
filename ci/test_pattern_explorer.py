@@ -47,8 +47,22 @@ def check_headers_and_prompts(browser, site, url):
     readme = (project / "README.md").read_text()
     for file in sorted(site.rglob("*.html")):
         route = file.relative_to(site).as_posix().removesuffix("index.html")
-        page.goto(url + route, wait_until="domcontentloaded")
-        expect(page).to_have_title(re.compile("AWS CDK Observability Accelerator"))
+        # Size checks need the stylesheets even when JavaScript is disabled.
+        page.goto(url + route)
+        page.evaluate("document.fonts.ready")
+        expect(page).to_have_title(re.compile("AWS Observability Accelerators"))
+        brand = page.locator(".md-header__topic:first-child .md-ellipsis")
+        expect(brand).to_have_text("AWS Observability Accelerators")
+        assert brand.evaluate("el => el.scrollWidth <= el.clientWidth && el.clientHeight <= 48"), route
+        tabs = page.get_by_role("navigation", name="Site sections")
+        expect(tabs.get_by_role("link")).to_have_count(6)
+        selected = tabs.locator("a[aria-current]")
+        if route == "404.html":
+            expect(selected).to_have_count(0)
+        else:
+            expect(selected).to_have_count(1)
+            is_landing = selected.evaluate("a => a.href === location.href")
+            expect(selected).to_have_attribute("aria-current", "page" if is_landing else "location")
         header = page.locator(".md-header__source .md-source")
         expect(header).to_be_visible()
         expect(header).to_have_attribute("href", "https://github.com/aws-observability/cdk-aws-observability-accelerator")
@@ -115,6 +129,77 @@ def check_headers_and_prompts(browser, site, url):
     context.close()
 
 
+def check_landing(page, url, screenshots):
+    sections = page.locator("#pattern-explorer > :is(section, nav)")
+    prompt = page.get_by_label("What do you want to observe?")
+    tabs = page.get_by_role("navigation", name="Site sections")
+    if screenshots:
+        screenshots.mkdir(parents=True, exist_ok=True)
+    for width, height, palette in ((1440, 960, "light"), (1440, 960, "dark"), (390, 844, "light")):
+        page.set_viewport_size({"width": width, "height": height})
+        page.emulate_media(color_scheme=palette, reduced_motion="reduce")
+        page.goto(url)
+        page.evaluate("document.fonts.ready")
+        expect(page.get_by_role("heading", level=1, name="AWS Observability Accelerators")).to_be_in_viewport()
+        assert sections.evaluate_all("xs => xs.slice(0, 4).map(x => x.id)") == [
+            "eks-observability-pattern-explorer", "pattern-finder", "agents", "start"
+        ]
+        primary = page.get_by_role("link", name="Find a pattern", exact=True)
+        expect(primary).to_be_in_viewport()
+        expect(prompt).not_to_be_in_viewport()
+        page.locator(".study-plane").evaluate_all("imgs => Promise.all(imgs.map(img => img.decode()))")
+        if screenshots:
+            page.screenshot(path=screenshots / f"homepage-{width}-{palette}.png")
+        primary.press("Enter")
+        expect(page.locator("#pattern-finder")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(prompt).to_be_focused()
+        expect(prompt).to_be_in_viewport()
+        page.get_by_role("link", name="Workload paths", exact=True).press("Enter")
+        expect(page.locator("#start")).to_be_focused()
+        expect(page.get_by_role("heading", name="Explore by workload")).to_be_in_viewport()
+
+    # A clipped or overlaid tab can still pass a conventional visibility check.
+    page.goto(url)
+    for width in (320, 390, 768, 1024, 1344, 1440, 1800):
+        page.set_viewport_size({"width": width, "height": 960})
+        assert tabs.get_by_role("link").evaluate_all("""links => links.every(link => {
+            const box = link.getBoundingClientRect();
+            const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            return link.contains(center) && box.left >= 0 && box.right <= innerWidth
+                && link.scrollWidth <= link.clientWidth + 1 && box.height >= (innerWidth < 768 ? 44 : 24);
+        })"""), f"Section tab clipped at {width}px"
+        facts = page.locator(".md-header__source .md-source__fact:visible")
+        assert facts.evaluate_all("xs => xs.every(x => x.scrollWidth <= x.clientWidth + 1)"), width
+    page.set_viewport_size({"width": 1440, "height": 960})
+    for title, path in (("Explore", ""), ("Amazon EKS", "patterns/"), ("Managed AI", "managed-ai/"),
+                        ("AIOps", "aiops/"), ("Signals", "metrics/"), ("Resources", "getting-started/")):
+        tab = tabs.get_by_role("link", name=title, exact=True)
+        tab.press("Enter")
+        expect(page).to_have_url(url + path)
+        expect(tab).to_have_attribute("aria-current", "page")
+
+    page.goto(url)
+    illustration = page.locator(".signal-study")
+    for signal, guide, y in (("metrics", "metrics/", .33), ("logs", "logs/", .56), ("traces", "tracing/", .78)):
+        link = illustration.get_by_role("link", name=signal.title(), exact=True)
+        # The drawing and its printed label both link to the same signal guide.
+        box = link.locator(".study-hit").bounding_box()
+        page.mouse.move(box["x"] + box["width"] * .47, box["y"] + box["height"] * y)
+        expect(illustration.locator(".caption-" + signal)).to_be_visible()
+        expect(link).to_have_attribute("href", guide)
+        page.mouse.move(0, 0)
+        link.focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        expect(link).to_be_focused()
+        expect(illustration.locator(".caption-" + signal)).to_be_visible()
+        link.press("Enter")
+        expect(page).to_have_url(url + guide)
+        page.goto(url)
+    expect(illustration.locator(".plane-metrics")).to_have_css("animation-name", "none")
+
+
 def check(browser, url, screenshots):
     desktop = browser.new_context(viewport={"width": 1440, "height": 960})
     desktop.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
@@ -123,14 +208,15 @@ def check(browser, url, screenshots):
     page = desktop.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    check_landing(page, url, screenshots)
     page.goto(url)
-    prompt = page.get_by_label("Describe your setup")
+    prompt = page.get_by_label("What do you want to observe?")
     expect(prompt).to_be_visible()
     expect(page.locator(".pattern-card:visible")).to_have_count(6)
     expect(page.locator("#preview-image")).to_have_js_property("complete", True)
     if screenshots:
-        screenshots.mkdir(parents=True, exist_ok=True)
-        prompt.fill("A new Auto Mode cluster with AMP and Grafana")
+        page.get_by_role("link", name="Find a pattern", exact=True).click()
+        prompt.fill("Show NVIDIA GPU utilization in Grafana")
         expect(page.locator("#result-count")).to_have_text("1 matching pattern")
         prompt.blur()
         page.screenshot(path=screenshots / "desktop.png")
@@ -184,7 +270,21 @@ def check(browser, url, screenshots):
     page.get_by_label("Telemetry", exact=True).select_option("CloudWatch")
     expect(page.locator(".pattern-card:visible")).to_have_count(1)
     page.get_by_role("button", name="Clear filters").click()
-    prompt.fill("Trainium with CloudWatch")
+    for request, route in (("Monitor a Bedrock model", "managed-ai/#amazon-bedrock-model-invocations"),
+                           ("Trace my agent on AgentCore", "agentcore/"), ("Investigate with AWS Ops Agent", "aiops/"),
+                           ("vLLM time to first token", "self-managed-ai/#training-serving-and-agents-on-the-roadmap")):
+        prompt.fill(request)
+        expect(page.locator("#roadmap-guide")).to_have_attribute("href", url + route)
+        expect(page.locator("#preview-name")).to_have_text("Planned accelerator")
+        expect(page.locator("#preview-command")).to_be_hidden()
+        expect(page.locator(".pattern-card:visible")).to_have_count(0)
+        prompt.press("Enter")
+        expect(page.locator("#roadmap-result a")).to_have_attribute("href", url + route)
+        expect(page.locator("#roadmap-guide")).to_be_focused()
+        page.locator("#roadmap-guide").click()
+        expect(page).to_have_url(url + route)
+        page.goto(url)
+    prompt.fill("Datadog with CloudWatch")
     expect(page.locator("#preview-empty")).to_be_visible()
     expect(page.locator("#preview-command")).to_be_hidden()
     expect(page.locator("#preview-map")).to_be_hidden()
@@ -217,7 +317,11 @@ def check(browser, url, screenshots):
             page.locator("#preview-image").evaluate("img => img.decode()")
         else:
             expect(page.locator("#preview-empty")).to_be_visible()
-    page.locator(".md-tabs").get_by_role("link", name="Pattern guides").click()
+    page.get_by_role("navigation", name="Site sections").get_by_role("link", name="Amazon EKS").click()
+    expect(page).to_have_url(url + "patterns/")
+    page.locator(".guide-body").get_by_role("link", name="self-managed AI on EKS").click()
+    expect(page).to_have_url(url + "self-managed-ai/")
+    page.locator(".guide-body").get_by_role("link", name="All Amazon EKS patterns").click()
     expect(page).to_have_url(url + "patterns/")
     expect(page.locator("article table tbody a")).to_have_count(17)
     for kind, count in (("existing", 3), ("new", 14)):
@@ -255,8 +359,9 @@ def check(browser, url, screenshots):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"overflow at {width}px"
     page.set_viewport_size({"width": 390, "height": 844})
     page.locator(".md-header label[for='__drawer']").click()
-    expect(page.locator(".md-sidebar--primary").get_by_text("Use with an agent", exact=True).first).to_be_visible()
-    page.locator(".md-sidebar--primary").get_by_text("Use with an agent", exact=True).first.click()
+    drawer = page.locator(".md-sidebar--primary")
+    drawer.locator("label.md-nav__link").filter(has_text="Resources").click()
+    drawer.get_by_role("link", name="AI assistants", exact=True).click()
     expect(page).to_have_url(url + "pattern-advisor/")
     assert not errors, errors
     desktop.close()
@@ -266,12 +371,17 @@ def check(browser, url, screenshots):
     page = offline.new_page()
     page.goto(url)
     expect(page.locator(".pattern-card:visible")).to_have_count(17)
-    expect(page.get_by_text("Browse the 17 patterns")).to_be_visible()
+    expect(page.get_by_text("Browse the 17 EKS patterns")).to_be_visible()
     direct_map = page.locator("#preview-map")
     expect(direct_map).to_have_attribute("href", re.compile(r"patterns/.+/#architecture$"))
-    launch = page.get_by_role("navigation", name="Choose a starting point")
-    for name, path in (("Launch a pattern", "patterns/"), ("Explore signals", "#signals"),
-                       ("Use an AI assistant", "pattern-advisor/"), ("Set up CDK", "getting-started/")):
+    page.get_by_role("link", name="Find a pattern", exact=True).press("Enter")
+    expect(page.locator("#pattern-finder")).to_be_focused()
+    expect(page.locator("#static-browse")).to_be_in_viewport()
+    launch = page.get_by_role("navigation", name="Explore by workload")
+    for name, path in (("Self-managed AI", "self-managed-ai/"), ("Managed AI", "managed-ai/"),
+                       ("AIOps investigations", "aiops/"), ("Browse application patterns on EKS", "patterns/"),
+                       ("Explore metrics, logs and traces", "#signals"), ("Connect an AI assistant", "pattern-advisor/"),
+                       ("Set up AWS CDK", "getting-started/")):
         link = launch.get_by_role("link", name=re.compile(name))
         expect(link).to_be_visible()
         assert link.evaluate("a => a.href") == url + path
@@ -504,11 +614,17 @@ def check_guides(browser, url, screenshots):
 
     page.set_viewport_size({"width": 1440, "height": 960})
     page.goto(url + "getting-started/")
-    page.locator(".guide-body").get_by_role("link", name="Find your EKS observability pattern").click()
+    page.get_by_role("navigation", name="Breadcrumb").get_by_role("link", name="Home").click()
     expect(page).to_have_url(url)
     search = page.locator("input[data-md-component=search-query]")
     search.click()
-    search.fill("Install the pattern advisor")
+    search.press_sequentially("CloudWatch")
+    expect(page.locator(".md-search-result__link").first).to_be_visible()
+    # A paste from the context menu emits input without a keyup, even after the search worker is ready.
+    search.evaluate("""el => {
+        el.value = "Install the pattern advisor";
+        el.dispatchEvent(new InputEvent("input", {bubbles: true, inputType: "insertFromPaste"}));
+    }""")
     result = page.locator(".md-search-result__link").filter(has_text="Install the pattern advisor").first
     expect(result).to_be_visible()
     result.click()
