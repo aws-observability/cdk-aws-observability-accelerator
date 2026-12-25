@@ -95,3 +95,21 @@
 .agentic-section .motion-control { flex: none; }
 .agentic-section:not(.motion-enabled) .motion-control::before { border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 
+@media (prefers-reduced-motion: no-preference) {
+  .path-card { transition: transform .18s ease, box-shadow .18s ease, border-color 140ms; }
+  .path-card:hover { transform: translateY(-2px); }
+}
+@media (max-width: 960px) {
+  .agentic-board { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .agentic-heading { align-items: start; flex-direction: column; gap: 13px; }
+  .agentic-paths { grid-template-columns: 1fr; }
+}
+@media (max-width: 375px) {
+  .agentic-section .explorer-wrap { padding-inline: 12px; }
+  .agentic-board, .span-tree { padding: 10px; }
+  .span-row { padding-inline-end: 4px; padding-inline-start: calc(4px + var(--depth) * 10px); }
+  .span-row::before { left: calc(var(--depth) * 10px - 3px); }
+}
+@media print { .agentic-section .motion-control { display: none; } }
