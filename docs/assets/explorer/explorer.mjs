@@ -11,6 +11,8 @@ const cards = [...document.querySelectorAll(".pattern-card")];
 const more = get("more-patterns");
 const planDialog = get("plan-dialog");
 const previewDialog = get("preview-dialog");
+const mapDialog = get("map-dialog");
+const mapLink = get("preview-map");
 let currentPreview;
 let planPreview;
 let expanded = false;
@@ -33,12 +35,16 @@ function showPreview(pattern, context) {
   const title = preview?.title || pattern?.title || "No matching dashboard";
   if (get("preview-name").textContent !== title) get("preview-name").textContent = title;
   if (get("preview-context").textContent !== context) get("preview-context").textContent = context;
-  root.dataset.destination = pattern?.destination || "";
   get("preview-guide").hidden = !pattern;
+  mapLink.hidden = !pattern;
+  get("preview-command").hidden = !pattern;
+  get("preview-synth").textContent = pattern ? patternPlan(pattern, base).commands.synth : "";
   const handoff = get("preview-assistant");
   if (pattern) {
     const guide = catalogUrl(pattern.guide, base, "patterns/");
     get("preview-guide").href = guide.href;
+    guide.hash = "architecture";
+    mapLink.href = guide.href;
     guide.hash = "assistant-workflow";
     handoff.href = guide.href;
   } else {
@@ -202,7 +208,19 @@ function openDashboard(preview) {
 }
 get("expand-preview").addEventListener("click", () => openDashboard(currentPreview?.preview));
 get("plan-preview").addEventListener("click", () => openDashboard(planPreview));
-for (const dialog of [planDialog, previewDialog]) {
+// The same source builds the guide and the inert, page-relative preview.
+mapLink.setAttribute("aria-haspopup", "dialog");
+mapLink.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const diagram = get("architecture-" + currentPreview.id);
+  if (!diagram) return;
+  event.preventDefault();
+  get("map-dialog-title").textContent = currentPreview.title;
+  get("map-dialog-guide").href = mapLink.href;
+  get("map-dialog-content").replaceChildren(diagram.content.cloneNode(true));
+  mapDialog.showModal();
+});
+for (const dialog of [planDialog, previewDialog, mapDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 }
