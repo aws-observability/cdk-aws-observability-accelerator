@@ -168,12 +168,25 @@ Wait until the status is `SUCCEEDED` before you read results. Each row's `kubern
 `nfm-traffic` and a positive `value`. If the two nodes are in different zones, repeat with
 `--destination-category INTER_AZ`.
 
+In a live run in us-west-2 (December 2026), with the nodes in `usw2-az1` and `usw2-az2`, the `INTER_AZ`
+`DATA_TRANSFERRED` query returned the fixture flow in both directions. 150,078,348 bytes is the 143 MBytes
+that iperf3 reported:
+
+```console
+usw2-az2 -> usw2-az1 port 5201 value 150078348 {"localPodName": "iperf3-client-skfs4", "localPodNamespace": "nfm-traffic", "remoteServiceName": "iperf3-server", "remotePodName": "iperf3-server-84c878cbd7-6chbs", "remotePodNamespace": "nfm-traffic", ...}
+usw2-az1 -> usw2-az2 port 0 value 150078346 {"localServiceName": "iperf3-server", "localPodName": "iperf3-server-84c878cbd7-6chbs", "remotePodName": "iperf3-client-skfs4", ...}
+```
+
+Data took about 10 minutes to appear. Traffic sent in the first minutes after a new scope and monitor were
+created did not show up, so the Job was run again (`kubectl -n nfm-traffic delete job iperf3-client` and then
+apply the fixture again).
+
 ### Where to read retransmissions and timeouts
 
 Use `--metric-name RETRANSMISSIONS` or `--metric-name TIMEOUTS` in the same query, or read the RT and RTO
 columns in the service map and flow table. Healthy traffic inside a VPC often has **zero** retransmissions and
-timeouts. Zero is a valid result: the flow can then be missing from those top-contributor lists, while it is
-still present for `DATA_TRANSFERRED`.
+timeouts. Zero is a valid result. In the live run above, iperf3 reported `Retr 0`, and the `RETRANSMISSIONS`
+and `TIMEOUTS` queries returned no rows while `DATA_TRANSFERRED` listed the flow.
 
 Remove the fixture when you are done:
 
@@ -261,6 +274,6 @@ aws ec2 create-flow-logs --resource-type VPC --resource-ids $VPC_ID --traffic-ty
 | Synthesis fails with `must be 1.1.0 or later` | Remove `addOnVersion` or pin a 1.1.x or later build from `aws eks describe-addon-versions --addon-name aws-network-flow-monitoring-agent`. |
 | The `NetworkFlowMonitorScope` resource fails to create | The account already has its one scope in this Region. Run `aws networkflowmonitor list-scopes` and deploy with that `scopeArn`. |
 | Agent pods are not `Running` | `kubectl -n amazon-network-flow-monitor describe pods`, and confirm the Pod Identity association and the `eks-pod-identity-agent` add-on are `ACTIVE`. |
-| No `iperf3-` rows in query results | Wait a few minutes after the Job completes, widen `--start-time`, and try `INTER_AZ`. Confirm the monitor is `ACTIVE`. |
+| No `iperf3-` rows in query results | Wait about 10 minutes after the Job completes, widen `--start-time`, and try `INTER_AZ`. Confirm the monitor is `ACTIVE` and the agent logs show `HTTP request complete` with `status` 200. On a newly created scope, run the Job again. |
 | Rows have no pod names | The pods must not use `hostNetwork: true`. |
 | The client Job does not schedule | The anti-affinity rule needs two schedulable Linux nodes. |
