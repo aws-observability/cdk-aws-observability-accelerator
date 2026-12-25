@@ -29,3 +29,10 @@ def test_one_request_is_one_trace_rooted_at_the_agent(client, spans):
     assert all(s.parent.span_id == root.context.span_id for s in finished if s.parent is not None)
     assert root.attributes["session.id"] == "session-1"
     assert body["session_id"] == "session-1" and body["pod"] == "test-pod"
+
+
+def test_orchestration_and_http_framework_spans_are_not_exported(client, spans):
+    _invoke(client)
+    names = [s.name for s in spans.get_finished_spans()]
+    assert not [n for n in names if "event_loop" in n]
+    assert not [s for s in spans.get_finished_spans() if s.instrumentation_scope.name == "fastapi"]
