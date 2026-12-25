@@ -58,3 +58,34 @@ A space reads telemetry from the account and Region that host it
 so deploy the stack into the space's account and Region. This walkthrough is single-account; cross-account
 centralization is out of scope.
 
+## Prerequisites
+
+**From the space owner**
+
+1. An Omni space in the account and Region you deploy to, created on the
+   [CloudWatch Omni setup page](https://setup.cloudwatch-omni.global.app.aws/)
+   ([single-account setup](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-set-up-omni-for-a-single-account.html)).
+   Setup turns on the Dataset integration and OTel span ingestion (Transaction Search) for that account and Region.
+2. Transaction Search enabled **before** you send traffic. Traces sent before it is enabled are not searchable.
+   Check it with:
+
+    ```bash
+    aws xray get-trace-segment-destination --region <region>
+    ```
+
+    Expected: `"Destination": "CloudWatchLogs"` and `"Status": "ACTIVE"`.
+
+3. Access to the space for the people who will verify (space admins or IAM Identity Center users), and the domain URL
+   `https://<domain-name>.cloudwatch-omni.global.app.aws`.
+
+**Supported compute, versions and Regions**
+
+| Item | Requirement |
+| --- | --- |
+| Regions | A Region where [Omni is available](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-supported-regions.html): us-east-1, us-east-2, us-west-2, ca-central-1, sa-east-1, ap-south-1, ap-southeast-1, ap-southeast-2, ap-northeast-1, eu-central-1, eu-west-1, eu-west-2. Synthesis warns for other Regions. |
+| Compute | Linux EC2 nodes (the AWS-native pattern's managed node group, or the existing cluster's Linux nodes). The agent is a host-network DaemonSet, so Fargate pods cannot reach it. Windows nodes are not covered (Application Signals is not supported on Windows). EKS Auto Mode is not qualified by this walkthrough. |
+| Add-on | `amazon-cloudwatch-observability` **v8.0.0 or later** (the OTLP endpoint is on by default from 8.0.0). Default pin: `v8.0.1-eksbuild.1`, the EKS default build for Kubernetes 1.35 on 2026-12-25. List builds with `aws eks describe-addon-versions --addon-name amazon-cloudwatch-observability --kubernetes-version <version> --query 'addons[0].addonVersions[].addonVersion'`. |
+| Kubernetes | The pattern default (1.35). The add-on supports 1.23 and later. |
+| Sample images | `public.ecr.aws/docker/library/python:3.15.3-slim` and `ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.67b1`. Nodes need egress to both registries. |
+| Tools | AWS CLI v2, kubectl, Node.js 22.13+, and the accelerator checkout with `npm ci`. |
+
