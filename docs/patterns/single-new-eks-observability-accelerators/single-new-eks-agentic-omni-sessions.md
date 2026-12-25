@@ -1,17 +1,17 @@
 ---
-title: "Agent sessions in CloudWatch Omni"
+title: "AI agent sessions in CloudWatch Omni"
 description: "Send agent spans with a session.id to CloudWatch and follow a multi-turn conversation in Omni Agent sessions."
 advisor_base: "single-new-eks-agentic-observability"
 advisor_context: '{"agentObservability":{"telemetryDestination":"cloudwatch","environment":"dev","agentReplicas":2,"modelMode":"fixture"}}'
 ---
 
-# Agent sessions in CloudWatch Omni
+# AI agent sessions in CloudWatch Omni
 
 ## Objective
 
 Follow one conversation with an EKS-hosted agent across several turns in **CloudWatch Omni → Agent sessions**, even when different pods serve the turns.
 
-This guide extends the [agentic observability pattern](./single-new-eks-agentic-observability.md) with a `cloudwatch` telemetry destination. The sample Strands agent runs as two replicas behind one Kubernetes Service, exports its spans directly from the AWS Distro for OpenTelemetry (ADOT) Python distribution to the X-Ray OTLP endpoint, and sets an opaque `session.id` on the root span of every turn. Omni groups traces into sessions using that attribute ([Agent sessions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-agent-sessions.html)).
+This guide extends the [AI agent traces in Langfuse](./single-new-eks-agentic-observability.md) with a `cloudwatch` telemetry destination. The sample Strands agent runs as two replicas behind one Kubernetes Service, exports its spans directly from the AWS Distro for OpenTelemetry (ADOT) Python distribution to the X-Ray OTLP endpoint, and sets an opaque `session.id` on the root span of every turn. Omni groups traces into sessions using that attribute ([Agent sessions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-agent-sessions.html)).
 
 The destination is opt-in. Without it the pattern keeps its default destination and no CloudWatch resources are created.
 
@@ -22,7 +22,7 @@ The destination is opt-in. Without it the pattern keeps its default destination 
 ```mermaid
 flowchart LR
 %% accelerator-map
-accTitle: Agent sessions in CloudWatch Omni
+accTitle: AI agent sessions in CloudWatch Omni
 accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP endpoint, which writes them to a custom spans log group that CloudWatch Omni reads as Agent sessions.
   subgraph route_a["Agent turns to Omni Agent sessions"]
     eks_a0["Amazon EKS agent pods (2 replicas)"] -->|export OTLP spans with session.id| xray_a1["AWS X-Ray OTLP traces endpoint"] -->|writes spans| cw_a2["Amazon CloudWatch Logs spans log group"] -->|groups traces by session.id| cw_a3["Amazon CloudWatch Omni Agent sessions"]
@@ -48,7 +48,7 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 
 ## Prerequisites
 
-- Everything in the [agentic observability pattern prerequisites](./single-new-eks-agentic-observability.md#prerequisites) (AWS CLI, kubectl, CDK, Node.js, Docker for the agent image).
+- Everything in the [AI agent traces in Langfuse prerequisites](./single-new-eks-agentic-observability.md#prerequisites) (AWS CLI, kubectl, CDK, Node.js, Docker for the agent image).
 - **An existing CloudWatch Omni space** in the same account and Region as the cluster, with its CloudWatch Dataset integration. Setting up a space on the [Omni setup page](https://setup.cloudwatch-omni.global.app.aws/) creates the integration. Forwarding is same-account and same-Region, and log groups in the Delivery log class do not forward ([Send telemetry to CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-telemetry.html)). The spans log group this pattern creates is in the Standard class.
 - **Transaction Search enabled** in the account and Region. Traces sent before it is enabled are not searchable, and spans that reach the log group do not appear under Agent traces without it ([Send AI agent telemetry](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-send-ai-agent-telemetry.html)). Check it with:
 
@@ -73,7 +73,7 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 
 ## Deploy
 
-Follow the [agentic observability pattern deployment steps](./single-new-eks-agentic-observability.md) and select the `cloudwatch` destination in the `agentObservability` context, either in `cdk.json` or on the command line. Omni requires the same account and Region as the space.
+Follow the [AI agent traces in Langfuse deployment steps](./single-new-eks-agentic-observability.md) and select the `cloudwatch` destination in the `agentObservability` context, either in `cdk.json` or on the command line. Omni requires the same account and Region as the space.
 
 ```bash
 export AWS_REGION=us-west-2   # a Region with your Omni space and custom spans log groups
