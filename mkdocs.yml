@@ -36,6 +36,7 @@ nav:
       - OSS ADOT Collector Mon : patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
     - New Cluster:
       - AWS Native : patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
+      - AWS Native Network Flow Monitor: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md
       - AWS Native EKS Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md
       - Graviton OSS : patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md
       - EKS Fargate :
