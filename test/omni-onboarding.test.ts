@@ -142,3 +142,9 @@ describe('with Omni onboarding enabled', () => {
     });
 });
 
+test('sampleApp false removes the sample but keeps the add-on settings', async () => {
+    const template = await synthesizeNative({ omniOnboarding: { ...enabled, sampleApp: false } });
+    expect(cloudWatchAddOn(template).Properties.AddonVersion).toBe(ADDON_VERSION);
+    expect(kubernetesObjects(template).filter(object => object.metadata?.namespace === 'omni-sample')).toHaveLength(0);
+});
+
