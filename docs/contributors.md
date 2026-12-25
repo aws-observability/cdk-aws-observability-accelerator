@@ -11,7 +11,7 @@ volunteers from across the organization.
 
 Our goal is to make it easier to use AWS Native and Open Source Observability Services.
 
-The core team include the following people:
+The core team includes the following people.
 
 * Elamaran Shanmugam
 * Imaya Kumar Jagannathan
