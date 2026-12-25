@@ -120,3 +120,21 @@ To call Amazon Bedrock instead of the fixture model, deploy with Bedrock mode:
 ```bash
 make pattern single-new-eks-agentic-observability deploy -c agentObservability='{"modelMode":"bifrost"}'
 ```
+
+### Use an existing Langfuse project
+
+Create a secret with the project's API keys, then deploy with `external` mode. This skips the in-cluster Langfuse, so the cluster is smaller.
+
+```bash
+aws secretsmanager create-secret --name team-a/langfuse \
+  --secret-string '{"publicKey":"pk-lf-...","secretKey":"sk-lf-..."}'
+
+make pattern single-new-eks-agentic-observability deploy -c agentObservability='{
+  "langfuse": {"mode": "external", "baseUrl": "https://cloud.langfuse.com", "secretName": "team-a/langfuse"}}'
+```
+
+Give each team its own Langfuse project and its own secret. The External Secrets Operator role can read only the secret you name, so one stack cannot read another team's keys.
+
+### GitOps delivery
+
+This pattern deploys the workloads with the CDK. An Argo CD app-of-apps variant of the agent layer is a planned follow-up.
