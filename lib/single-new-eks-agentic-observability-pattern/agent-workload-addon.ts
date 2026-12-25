@@ -112,3 +112,29 @@ export function networkPolicy(name: string, namespace: string, podName: string, 
         }
     };
 }
+
+/** Agent environment. Credentials come from a Secret reference, never from literal values. */
+export function agentEnv(props: AgentWorkloadProps): Record<string, unknown>[] {
+    const { options } = props;
+    const destination = props.langfuseBaseUrl ? options.telemetryDestination : 'none';
+    const env: Record<string, unknown>[] = [
+        { name: 'AGENT_NAME', value: AGENT_NAME },
+        { name: 'MODEL_MODE', value: options.modelMode },
+        { name: 'MODEL_ID', value: gatewayModelId(options) },
+        { name: 'MODEL_MAX_TOKENS', value: String(options.bedrock.maxTokens) },
+        { name: 'MODEL_GATEWAY_URL', value: GATEWAY_URL },
+        { name: 'TELEMETRY_DESTINATION', value: destination },
+        { name: 'CAPTURE_CONTENT', value: String(options.captureContent) },
+        { name: 'OTEL_SERVICE_NAME', value: AGENT_NAME },
+        { name: 'DEPLOYMENT_ENVIRONMENT', value: options.environment },
+        { name: 'POD_NAME', valueFrom: { fieldRef: { fieldPath: 'metadata.name' } } }
+    ];
+    if (destination === 'langfuse') {
+        env.push(
+            { name: 'LANGFUSE_BASE_URL', value: props.langfuseBaseUrl },
+            { name: 'LANGFUSE_PUBLIC_KEY', valueFrom: { secretKeyRef: { name: AGENT_LANGFUSE_SECRET, key: 'LANGFUSE_PUBLIC_KEY' } } },
+            { name: 'LANGFUSE_SECRET_KEY', valueFrom: { secretKeyRef: { name: AGENT_LANGFUSE_SECRET, key: 'LANGFUSE_SECRET_KEY' } } }
+        );
+    }
+    return env;
+}
