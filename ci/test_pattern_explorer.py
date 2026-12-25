@@ -160,8 +160,8 @@ def check(browser, url, screenshots):
     expect(card.get_by_text("View plan")).to_be_focused()
 
     for request, stack, feature in (
-        ("trace my AI agents on EKS", "single-new-eks-agentic-observability", "Agent traces in Langfuse"),
-        ("pod-to-pod network traffic", "single-new-eks-awsnative-observability", "Network Flow Monitor"),
+        ("trace my AI agents on EKS", "single-new-eks-agentic-observability", "AI agent traces in Langfuse"),
+        ("pod-to-pod network traffic", "single-new-eks-awsnative-observability", "Pod-to-pod flows with Network Flow Monitor"),
     ):
         prompt.fill(request)
         expect(page.locator("#result-count")).to_have_text("1 matching pattern")
