@@ -158,5 +158,43 @@ export class CloudWatchAgentDestination extends Construct {
             roleArn: this.role.roleArn,
         });
         association.node.addDependency(this.logGroup);
+
+        if (destination.enableTransactionSearch) {
+            enableTransactionSearch(this, destination.indexingPercentage);
+        }
     }
+}
+
+/**
+ * Account-wide Transaction Search, following "Enabling Transaction Search using an API":
+ * https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html
+ * A CloudWatch Logs resource policy lets X-Ray write `aws/spans`, then AWS::XRay::TransactionSearchConfig
+ * sets the destination and indexing percentage. Deleting the stack turns Transaction Search off again,
+ * so only opt in when no one else in the account relies on it.
+ */
+function enableTransactionSearch(scope: Construct, indexingPercentage: number): xray.CfnTransactionSearchConfig {
+    const stack = cdk.Stack.of(scope);
+    const logGroupArn = (name: string) => stack.formatArn({
+        service: 'logs', resource: 'log-group', resourceName: `${name}:*`, arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
+    });
+    const policy = new logs.CfnResourcePolicy(scope, 'TransactionSearchLogsPolicy', {
+        policyName: `${stack.stackName}-TransactionSearch`,
+        policyDocument: stack.toJsonString({
+            Version: '2012-10-17',
+            Statement: [{
+                Sid: 'TransactionSearchXRayAccess',
+                Effect: 'Allow',
+                Principal: { Service: 'xray.amazonaws.com' },
+                Action: 'logs:PutLogEvents',
+                Resource: [logGroupArn('aws/spans'), logGroupArn('/aws/application-signals/data')],
+                Condition: {
+                    ArnLike: { 'aws:SourceArn': stack.formatArn({ service: 'xray', resource: '*' }) },
+                    StringEquals: { 'aws:SourceAccount': stack.account },
+                },
+            }],
+        }),
+    });
+    const config = new xray.CfnTransactionSearchConfig(scope, 'TransactionSearch', { indexingPercentage });
+    config.addDependency(policy);
+    return config;
 }
