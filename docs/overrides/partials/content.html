@@ -3,7 +3,12 @@
 {% set src = page.file.src_uri %}
 {% set is_pattern = src.startswith('patterns/') %}
 {% set is_signal = signal_preview %}
-<header class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
+{% set base_pattern = guide_pattern or advisor_base %}
+{% set family = src.split('.')[0] if is_signal else
+  'grafana' if base_pattern and ('Grafana' in base_pattern.destination or 'AMP' in base_pattern.destination) else
+  'cloudwatch' if base_pattern and 'CloudWatch' in base_pattern.destination else
+  'assistant' if src == 'pattern-advisor.md' else 'guide' %}
+<header data-family="{{ family }}" class="guide-cover{% if is_signal %} signal-cover {{ src.split('.')[0] }}-cover{% endif %}">
   <div class="guide-intro">
     <nav class="guide-path" aria-label="Breadcrumb">
       <a href="{{ '.' | url }}">Pattern explorer</a>

@@ -202,6 +202,22 @@
 .md-typeset .cluster-paths small { opacity: 1; margin-top: .1rem; color: var(--muted); font: .57rem/1.4 var(--mono); }
 @media (max-width: 600px) { .md-typeset .cluster-paths { grid-template-columns: 1fr; } }
 
+/* Match each cover to its signal or destination while keeping the action color consistent. */
+.guide-cover { --section-wash: #e2f2e8; --section-rule: #447b64; }
+.guide-cover:is([data-family="grafana"], [data-family="tracing"], [data-family="assistant"]) { --section-wash: #eee8f7; --section-rule: #796294; }
+.guide-cover:is([data-family="cloudwatch"], [data-family="logs"]) { --section-wash: #f9e9d9; --section-rule: #9b643b; }
+[data-md-color-scheme="slate"] .guide-cover { --section-wash: #263b35; --section-rule: #8fc5a9; }
+[data-md-color-scheme="slate"] .guide-cover:is([data-family="grafana"], [data-family="tracing"], [data-family="assistant"]) { --section-wash: #363044; --section-rule: #bea3dd; }
+[data-md-color-scheme="slate"] .guide-cover:is([data-family="cloudwatch"], [data-family="logs"]) { --section-wash: #3c312d; --section-rule: #e3ad7e; }
+.md-typeset .guide-cover {
+  background: linear-gradient(105deg, var(--surface) 43%, var(--section-wash));
+  border-top: 3px solid var(--section-rule) !important;
+}
+.md-typeset .guide-cover h1 { max-width: 26ch; font-weight: 710; letter-spacing: -.04em; line-height: 1.09; text-wrap: balance; }
+.md-typeset .guide-cover .guide-summary { max-width: 60ch; font-size: .88rem; line-height: 1.5; }
+.md-typeset .guide-facts { width: fit-content; max-width: 100%; gap: .42rem 1.1rem; }
+.md-typeset .guide-facts dt { font-size: .61rem; }
+.md-typeset .guide-facts dd { font-size: .79rem; }
 .md-typeset .guide-body > p:has(img) { max-width: none; }
 .md-typeset .guide-body h2 { font-weight: 710; letter-spacing: -.035em; text-wrap: balance; }
 .md-typeset .guide-body h3 { font-weight: 665; letter-spacing: -.018em; }
