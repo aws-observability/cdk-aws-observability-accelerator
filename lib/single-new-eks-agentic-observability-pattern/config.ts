@@ -37,3 +37,19 @@ export interface AgentObservabilityOptions {
     readonly bedrock: BedrockOptions;
     readonly langfuse: LangfuseOptions;
 }
+
+export const AGENT_NAMESPACE = 'agents';
+export const GATEWAY_NAMESPACE = 'llm-gateway';
+export const LANGFUSE_NAMESPACE = 'langfuse';
+export const DEFAULT_BEDROCK_MODEL_ID = 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
+export const DEFAULT_LANGFUSE_SECRET_NAME = 'coa/agentic-observability/langfuse-api-keys';
+
+export const defaultAgentObservabilityOptions: AgentObservabilityOptions = {
+    modelMode: 'fixture',
+    telemetryDestination: 'langfuse',
+    captureContent: false,
+    environment: 'dev',
+    agentReplicas: 1,
+    bedrock: { modelId: DEFAULT_BEDROCK_MODEL_ID, maxTokens: 256 },
+    langfuse: { mode: 'self-hosted', secretName: DEFAULT_LANGFUSE_SECRET_NAME }
+};
