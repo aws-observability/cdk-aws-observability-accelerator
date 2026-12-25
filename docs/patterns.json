@@ -164,7 +164,7 @@
     {
       "id": "single-new-eks-awsnative-fargate-observability",
       "title": "Fargate with CloudWatch",
-      "description": "Observe pod-based Fargate compute with Container Insights and CloudWatch Logs.",
+      "description": "Collect Fargate metrics in CloudWatch and application traces in X-Ray. Configure the Fargate log router for pod logs.",
       "cluster": "New",
       "compute": "Fargate",
       "destination": "CloudWatch",
