@@ -1,0 +1,40 @@
+<section class="brand-intro" id="eks-observability-pattern-explorer" aria-labelledby="aws-observability-accelerators">
+  <div class="explorer-wrap intro-layout">
+    <div class="intro-copy">
+      <p class="eyebrow intro-kicker"><span class="signal-mark" aria-hidden="true"></span> Open-source AWS CDK patterns</p>
+      <h1 id="aws-observability-accelerators" tabindex="-1"><span id="from-gpus-to-agent-traces">AWS Observability</span> <em>Accelerators</em></h1>
+      <p class="intro-description">See where a request slows down or a GPU sits idle. Deploy observability patterns and dashboards on Amazon EKS, and explore what’s planned for Amazon Bedrock, AgentCore and AIOps.</p>
+      <div class="intro-actions">
+        <a class="intro-primary" href="#pattern-finder">Find a pattern <span aria-hidden="true">↓</span></a>
+        <a class="intro-secondary" href="#start">Workload paths <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="intro-assistants">
+        <a href="{{ 'pattern-advisor/' | url }}">Use your AI assistant</a>
+        {% with assistant_label="Assistant shortcuts" %}{% include "partials/assistant-links.html" %}{% endwith %}
+      </div>
+    </div>
+    <figure class="signal-study">
+      <div class="study-stage">
+        <div class="study-planes" aria-hidden="true">
+          {% for signal in ['traces', 'logs', 'metrics'] %}
+            <img class="study-plane plane-{{ signal }}" src="{{ ('images/request-' ~ signal ~ '.webp') | url }}" width="1152" height="888" alt="">
+          {% endfor %}
+        </div>
+        {% for name, path in [('Metrics', 'metrics/'), ('Logs', 'logs/'), ('Traces', 'tracing/')] %}
+          <a class="study-key key-{{ name | lower }}" href="{{ path | url }}">
+            <span class="study-hit" aria-hidden="true"></span><span class="study-label">{{ name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <figcaption>
+        <span class="study-caption">
+          <span class="caption-default">One request, three signals</span>
+          <span class="caption-metrics">Did request latency rise?</span>
+          <span class="caption-logs">Which events were logged?</span>
+          <span class="caption-traces">Where did the request wait?</span>
+        </span>
+        <a href="#signals">Follow the example <span aria-hidden="true">↘</span></a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
