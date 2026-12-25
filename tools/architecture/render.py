@@ -680,6 +680,34 @@ def assistant():
     return d
 
 
+def agentic():
+    d = Diagram(
+        "AI agent tracing with Langfuse",
+        "CDK provisions an EKS Auto Mode cluster. The agent and the Bifrost gateway export OTLP traces straight to Langfuse, with no shared collector. Model requests go through Bifrost to the fixture model by default, or to Amazon Bedrock.",
+        585,
+    )
+    d.zone("region", (16, 18, 1048, 547), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 358), "EKS Auto Mode cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("agents", (58, 130, 260, 205), "agents namespace", "compute", "eks")
+    d.zone("gateway", (400, 130, 240, 205), "llm-gateway namespace", "compute", "eks")
+    d.zone("tracing", (722, 130, 300, 205), "langfuse namespace", "compute", "eks")
+    d.node("agent", "agents", (74, 178, 228, 62), "eks-sample-agent", "Strands agent and runbook tool", "agent")
+    d.node("fixture", "agents", (74, 262, 228, 62), "fixture-model", "Default deterministic model")
+    d.node("bifrost", "gateway", (416, 178, 208, 62), "Bifrost", "LLM gateway", "operator")
+    d.node("langfuse", "tracing", (738, 178, 268, 62), "Langfuse", "Self-hosted or your project", "stack")
+    d.node("eso", "eks", (738, 352, 268, 58), "External Secrets", "Syncs the Langfuse keys", "operator")
+    d.node("bedrock", "region", (416, 480, 208, 62), "Amazon Bedrock", "Configured model only", "model")
+    d.node("secrets", "region", (738, 480, 268, 62), "AWS Secrets Manager", "Langfuse API keys", "key")
+    d.wire("agent", "bifrost", "model request", start="e", end="w", at=(359, 183))
+    d.wire("bifrost", "fixture", "fixture mode", start="s", end="e", via=[(520, 293)], at=(460, 286))
+    d.wire("bifrost", "bedrock", "Bifrost mode", start="s", end="n", sf=0.75, tf=0.75, at=(572, 455))
+    d.wire("agent", "langfuse", "agent and tool spans", start="n", end="n", via=[(188, 114), (872, 114)], at=(545, 108))
+    d.wire("bifrost", "langfuse", "OTLP spans", start="e", end="w", at=(681, 201))
+    d.wire("secrets", "eso", "read keys", start="n", end="s", at=(930, 450), control=True)
+    d.wire("eso", "langfuse", "Kubernetes Secrets", start="n", end="s", at=(938, 300), control=True)
+    return d
+
+
 def catalogue():
     single_prefix = "single-new-eks-"
     models = {
@@ -779,6 +807,7 @@ def catalogue():
                     control_logs=False,
                 ),
                 "cost-monitoring-ingress-observability": cost(),
+                "agentic-observability": agentic(),
             }.items()
         }
     )
