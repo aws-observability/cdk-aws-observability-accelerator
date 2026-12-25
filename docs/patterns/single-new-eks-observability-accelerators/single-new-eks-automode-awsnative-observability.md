@@ -1,4 +1,6 @@
-# Single Cluster AWS Native Observability - Auto Mode
+# CloudWatch on EKS Auto Mode
+
+<a id="single-cluster-aws-native-observability-auto-mode"></a>
 
 ## Architecture
 

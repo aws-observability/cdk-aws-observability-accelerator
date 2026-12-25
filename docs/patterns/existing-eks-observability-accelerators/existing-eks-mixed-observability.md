@@ -1,4 +1,6 @@
-# Single Cluster AWS Mixed Observability
+# Add CloudWatch with OpenTelemetry
+
+<a id="single-cluster-aws-mixed-observability"></a>
 
 ## Architecture
 
@@ -35,7 +37,7 @@ Ensure that you have installed the following tools on your machine:
 
 You will also need:
 
-1. Either an existing EKS cluster, or you can setup a new one with  [Single New EKS Cluster Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
+1. Either an existing EKS cluster, or you can setup a new one with  [EKS cluster starter](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
@@ -54,7 +56,7 @@ You will also need:
     }
 ```
 
-2. Edit `~/.cdk.json` by setting the kubectl role name; if you used Single New EKS Cluster Observability Accelerator to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
+2. Edit `~/.cdk.json` by setting the kubectl role name; if you used EKS cluster starter to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
 
 ```json
     "context": {
@@ -73,7 +75,7 @@ make pattern existing-eks-mixed-observability deploy
 
 ## Verify the resources
 
-Please see [Single New EKS Cluster AWS Mixed Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md).
+Please see [CloudWatch with OpenTelemetry](../single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md).
 
 ## Teardown
 
@@ -83,7 +85,7 @@ You can teardown the whole CDK stack with the following command:
 make pattern existing-eks-mixed-observability destroy
 ```
 
-If you setup your cluster with Single New EKS Cluster Observability Accelerator, you also need to run:
+If you setup your cluster with EKS cluster starter, you also need to run:
 
 ```bash
 make pattern single-new-eks-cluster destroy

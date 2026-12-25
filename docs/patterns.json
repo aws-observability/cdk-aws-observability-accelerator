@@ -3,7 +3,7 @@
   "patterns": [
     {
       "id": "single-new-eks-automode-opensource-observability",
-      "title": "Auto Mode with Grafana",
+      "title": "Grafana on EKS Auto Mode",
       "description": "Collect metrics in AMP and explore Kubernetes workloads in Grafana on an EKS-managed fleet.",
       "cluster": "New",
       "compute": "Auto Mode",
@@ -43,7 +43,7 @@
     },
     {
       "id": "existing-eks-awsnative-observability",
-      "title": "CloudWatch on your cluster",
+      "title": "Add CloudWatch to EKS",
       "description": "Add AWS-native logs, metrics and traces to a cluster you already operate.",
       "cluster": "Existing",
       "compute": "Existing nodes",
@@ -63,7 +63,7 @@
     },
     {
       "id": "single-new-eks-automode-awsnative-observability",
-      "title": "Auto Mode with CloudWatch",
+      "title": "CloudWatch on EKS Auto Mode",
       "description": "Inspect workloads and control-plane logs on an Auto Mode cluster using CloudWatch.",
       "cluster": "New",
       "compute": "Auto Mode",
@@ -103,7 +103,7 @@
     },
     {
       "id": "existing-eks-opensource-observability",
-      "title": "Grafana on your cluster",
+      "title": "Add Prometheus and Grafana to EKS",
       "description": "Install ADOT, Prometheus rules and Grafana dashboards on an existing cluster.",
       "cluster": "Existing",
       "compute": "Existing nodes",
@@ -123,7 +123,7 @@
     },
     {
       "id": "single-new-eks-mixed-observability",
-      "title": "OpenTelemetry to CloudWatch",
+      "title": "CloudWatch with OpenTelemetry",
       "description": "Send selected metrics, logs and traces to AWS destinations through an ADOT pipeline.",
       "cluster": "New",
       "compute": "EC2",
@@ -143,7 +143,7 @@
     },
     {
       "id": "existing-eks-mixed-observability",
-      "title": "OpenTelemetry on your cluster",
+      "title": "Add CloudWatch with OpenTelemetry",
       "description": "Add ADOT collection for CloudWatch metrics and X-Ray traces to your own cluster.",
       "cluster": "Existing",
       "compute": "Existing nodes",
@@ -163,7 +163,7 @@
     },
     {
       "id": "single-new-eks-awsnative-fargate-observability",
-      "title": "Fargate with CloudWatch",
+      "title": "CloudWatch on EKS Fargate",
       "description": "Collect Fargate metrics in CloudWatch and application traces in X-Ray. Configure the Fargate log router for pod logs.",
       "cluster": "New",
       "compute": "Fargate",
@@ -183,7 +183,7 @@
     },
     {
       "id": "single-new-eks-fargate-opensource-observability",
-      "title": "Fargate with Grafana",
+      "title": "Grafana on EKS Fargate",
       "description": "Collect metrics from Fargate workloads and explore them with Prometheus and Grafana.",
       "cluster": "New",
       "compute": "Fargate",
@@ -203,7 +203,7 @@
     },
     {
       "id": "single-new-eks-gpu-opensource-observability",
-      "title": "NVIDIA GPU monitoring",
+      "title": "NVIDIA GPU telemetry",
       "description": "Inspect GPU utilization and Kubernetes workload metrics with DCGM and Grafana.",
       "cluster": "New",
       "compute": "NVIDIA GPU",
@@ -223,7 +223,7 @@
     },
     {
       "id": "single-new-eks-inferentia-opensource-observability",
-      "title": "Inferentia monitoring",
+      "title": "AWS Inferentia telemetry",
       "description": "Use Neuron Monitor to inspect Inferentia device metrics in Prometheus and Grafana.",
       "cluster": "New",
       "compute": "Inferentia",
@@ -243,7 +243,7 @@
     },
     {
       "id": "single-new-eks-graviton-opensource-observability",
-      "title": "Graviton with Grafana",
+      "title": "Grafana on AWS Graviton",
       "description": "Collect metrics and visualize workloads running on Arm-based Graviton nodes.",
       "cluster": "New",
       "compute": "Graviton",
@@ -263,7 +263,7 @@
     },
     {
       "id": "single-new-eks-cost-monitoring",
-      "title": "Kubernetes cost allocation",
+      "title": "Cost allocation with Kubecost",
       "description": "Explore namespace and workload spend with Kubecost backed by AMP.",
       "cluster": "New",
       "compute": "EC2",
@@ -284,7 +284,7 @@
     },
     {
       "id": "multi-acc-new-eks-mixed-observability",
-      "title": "Multi-account observability",
+      "title": "Cross-account EKS observability",
       "description": "Compare AMP and CloudWatch telemetry across EKS clusters using a central Grafana workspace.",
       "cluster": "New",
       "compute": "EC2",
@@ -305,7 +305,7 @@
     },
     {
       "id": "single-new-eks-cluster",
-      "title": "EKS cluster foundation",
+      "title": "EKS cluster starter",
       "description": "Create a base cluster for trying the existing-cluster observability patterns.",
       "cluster": "New",
       "compute": "EC2",

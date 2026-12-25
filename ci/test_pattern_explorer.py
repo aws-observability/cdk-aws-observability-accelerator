@@ -123,7 +123,7 @@ def check(browser, url, screenshots):
     card = page.locator(".pattern-card:visible")
     expect(card).to_have_attribute("data-id", "existing-eks-awsnative-observability")
     card.get_by_text("View plan").click()
-    expect(page.get_by_role("dialog", name="CloudWatch on your cluster")).to_be_visible()
+    expect(page.get_by_role("dialog", name="Add CloudWatch to EKS")).to_be_visible()
     expected_command = "make pattern existing-eks-awsnative-observability synth"
     expect(page.locator("#plan-commands")).to_contain_text(expected_command)
     page.get_by_role("button", name="Copy synthesize command").click()

@@ -1,14 +1,16 @@
 ---
-title: "Monitor the ADOT Collector on a new cluster"
+title: "ADOT Collector health"
 description: "Inspect the collector’s own telemetry alongside the metrics it sends to AMP."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - OTEL Collector Monitoring
+# ADOT Collector health
+
+<a id="single-cluster-open-source-observability-otel-collector-monitoring"></a>
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with monitoring for ADOT collector health.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with monitoring for ADOT collector health.
 
 ## Architecture
 
@@ -27,7 +29,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
  "context": {

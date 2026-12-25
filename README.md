@@ -32,11 +32,15 @@ The patterns cover the following workloads and signals.
 - Trace collection with the ADOT X-Ray exporter
 - Trace collection with the X-Ray daemon
 
-## Single EKS Cluster AWS Native Observability Accelerator
+## CloudWatch on EKS
+
+<a id="single-eks-cluster-aws-native-observability-accelerator"></a>
 
 ![CloudWatch on a new EKS cluster][native-architecture]
 
-## Single EKS Cluster Open Source Observability Accelerator
+## Prometheus and Grafana on EKS
+
+<a id="single-eks-cluster-open-source-observability-accelerator"></a>
 
 ![Prometheus and Grafana on a new EKS cluster][oss-architecture]
 

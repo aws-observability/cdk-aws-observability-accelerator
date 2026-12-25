@@ -1,4 +1,6 @@
-# Single Cluster AWS Mixed Observability
+# CloudWatch with OpenTelemetry
+
+<a id="single-cluster-aws-mixed-observability"></a>
 
 ## Architecture
 

@@ -1,10 +1,12 @@
 ---
-title: "Monitor a Java workload with JMX"
+title: "JVM metrics with JMX"
 description: "Export JVM metrics to AMP and inspect the Java workload dashboard in Grafana."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - Java Monitoring
+# JVM metrics with JMX
+
+<a id="single-cluster-open-source-observability-java-monitoring"></a>
 
 ## Architecture
 
@@ -14,7 +16,7 @@ advisor_base: "single-new-eks-opensource-observability"
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with Java based workloads.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with Java based workloads.
 
 It also enables control plane logging for comprehensive monitoring on the EKS cluster.
 
@@ -29,7 +31,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

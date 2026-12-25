@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability - Inferentia-based cluster
+# AWS Inferentia telemetry
+
+<a id="single-cluster-open-source-observability-inferentia-based-cluster"></a>
 
 [AWS Inferentia](https://aws.amazon.com/machine-learning/inferentia/) is an accelerated Machine Learning (ML) chip, designed by AWS.
 

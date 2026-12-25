@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability - EKS Auto Mode
+# Grafana on EKS Auto Mode
+
+<a id="single-cluster-open-source-observability-eks-auto-mode"></a>
 
 ## Architecture
 

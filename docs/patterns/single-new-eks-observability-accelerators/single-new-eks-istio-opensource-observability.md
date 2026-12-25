@@ -1,10 +1,12 @@
 ---
-title: "Monitor an Istio service mesh"
+title: "Istio mesh telemetry"
 description: "Follow Bookinfo traffic through Istio’s control plane, services and Envoy dashboards."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - Istio Monitoring
+# Istio mesh telemetry
+
+<a id="single-cluster-open-source-observability-istio-monitoring"></a>
 
 ## Architecture
 
@@ -34,7 +36,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

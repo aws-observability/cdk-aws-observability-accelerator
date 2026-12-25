@@ -53,33 +53,33 @@ nav:
   - Pattern guides:
     - Browse all guides: patterns/index.md
     - Existing cluster:
-      - CloudWatch: patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
-      - CloudWatch and Grafana: patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
-      - Prometheus and Grafana: patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md
-      - Kubernetes API server: patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md
-      - NGINX: patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md
-      - ADOT collector metrics: patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
+      - Add CloudWatch to EKS: patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md
+      - Add CloudWatch with OpenTelemetry: patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md
+      - Add Prometheus and Grafana to EKS: patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md
+      - API server metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md
+      - NGINX metrics on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md
+      - ADOT Collector health on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
     - New cluster:
-      - CloudWatch: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
-      - CloudWatch on Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md
-      - Grafana on Graviton: patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md
+      - CloudWatch on EKS: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
+      - CloudWatch on EKS Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md
+      - Grafana on AWS Graviton: patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md
       - EKS Fargate:
-        - CloudWatch: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md
-        - Prometheus and Grafana: patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md
-      - CloudWatch and Grafana: patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md
-      - Multiple accounts and Regions: patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability.md
-      - Prometheus and Grafana: patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md
-      - Grafana on Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md
-      - Kubernetes API server: patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md
-      - NVIDIA GPU: patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md
-      - Java and JMX: patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md
-      - NGINX: patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md
-      - ADOT collector metrics: patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md
-      - Istio service mesh: patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md
-      - ADOT container logs: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
-      - Cost monitoring: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
-      - Inferentia and Neuron: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
-    - Cluster foundation: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
+        - CloudWatch on EKS Fargate: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md
+        - Grafana on EKS Fargate: patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md
+      - CloudWatch with OpenTelemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md
+      - Cross-account EKS observability: patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability.md
+      - Prometheus and Grafana on EKS: patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md
+      - Grafana on EKS Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md
+      - Kubernetes API server metrics: patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md
+      - NVIDIA GPU telemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md
+      - JVM metrics with JMX: patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md
+      - NGINX traffic metrics: patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md
+      - ADOT Collector health: patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md
+      - Istio mesh telemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md
+      - Container logs with ADOT: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
+      - Cost allocation with Kubecost: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
+      - AWS Inferentia telemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+    - EKS cluster starter: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
   - Signal guides:
     - Metrics: metrics.md
     - Logs: logs.md

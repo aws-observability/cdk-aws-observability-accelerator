@@ -1,4 +1,6 @@
-# Single Cluster Setup
+# EKS cluster starter
+
+<a id="single-cluster-setup"></a>
 
 ## Architecture
 

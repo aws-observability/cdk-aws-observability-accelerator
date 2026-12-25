@@ -1,10 +1,12 @@
 ---
-title: "Collect container logs with ADOT"
+title: "Container logs with ADOT"
 description: "Send EKS workload logs to CloudWatch Logs and look up events from a running container."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - Container Logs Collection
+# Container logs with ADOT
+
+<a id="single-cluster-open-source-observability-container-logs-collection"></a>
 
 ## Architecture
 
@@ -16,7 +18,7 @@ advisor_base: "single-new-eks-opensource-observability"
 
 The filelog receiver tails pod log files on the node that hosts the collector. This pattern runs the collector as a Deployment. Pods on other nodes need a log collector on their own node for complete coverage.
 
-Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ to forward container logs to cloud watch using ADOT containers log collector.
+Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _Prometheus and Grafana on EKS_ to forward container logs to cloud watch using ADOT containers log collector.
 
 ## Prerequisites
 
@@ -29,7 +31,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

@@ -1,10 +1,12 @@
 ---
-title: "Monitor the Kubernetes API server on a new cluster"
+title: "Kubernetes API server metrics"
 description: "Enable the API server monitoring configuration and verify its Grafana dashboard."
 advisor_base: "single-new-eks-opensource-observability"
 ---
 
-# Single Cluster Open Source Observability - API Server Monitoring
+# Kubernetes API server metrics
+
+<a id="single-cluster-open-source-observability-api-server-monitoring"></a>
 
 ## Architecture
 
@@ -14,7 +16,7 @@ The CDK pattern enables the API server scrape job and adds its recording rules t
 
 ## Objective
 
-This pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ with API Server monitoring.
+This pattern demonstrates how to use the _Prometheus and Grafana on EKS_ with API Server monitoring.
 
 ## Prerequisites
 
@@ -27,7 +29,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

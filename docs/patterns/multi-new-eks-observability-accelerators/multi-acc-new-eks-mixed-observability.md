@@ -1,4 +1,6 @@
-# Multi-Cluster Multi-Account Multi-Region (M3) Observability
+# Cross-account EKS observability
+
+<a id="multi-cluster-multi-account-multi-region-m3-observability"></a>
 
 ## Architecture
 
