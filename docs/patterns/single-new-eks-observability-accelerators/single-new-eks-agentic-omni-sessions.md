@@ -62,6 +62,44 @@ accDescr: Two agent pods export spans tagged with session.id to the X-Ray OTLP e
 - **IAM for the agent pods** is created by the stack: the AWS managed policy `AWSXrayWriteOnlyAccess` and `logs:CreateLogStream` and `logs:PutLogEvents` on the spans log group only.
 - **Omni access** for the operator who follows the walkthrough: membership in the space with access to Agent sessions and Agent traces ([Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html)).
 
+## Operator walkthrough in Omni
+
+Requires a live account with an Omni space; these steps follow [Agent sessions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-agent-sessions.html) and [Monitor agents in the web UI](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-monitor-agents-in-the-web-ui.html).
+
+1. Sign in to your space and open **Agents**. The sample appears under its `serviceName` (default `eks-sample-agent`). Filter the environment to your `environmentName`; Omni compares values exactly.
+2. Choose **Agent sessions**. Each conversation from the smoke test is one session, named by its `session.id`. Two interleaved conversations produce two sessions, each with only its own turns.
+3. Select a session. Its turns are listed in order; compare their trace IDs with the `trace_id` values that `POST /invoke` returned and the pod names recorded by the smoke test.
+4. Select a turn to open its trace in **Agent traces**. Expand the root `POST /invoke` span to find the `invoke_agent` span and, beneath it, the `chat` (model) and `execute_tool cluster_facts` (tool) spans.
+
+Spans appear in the log group within seconds, and a trace appears in Omni within about five minutes. Transaction Search lists 1 percent of spans in the trace list by default; the spans themselves are all stored.
+
+### Sanitized session/trace example
+
+The local end-to-end run (two replicas, two interleaved conversations) produced root and child spans like the following. Only IDs, names, timings and resource attributes are kept; the sample never records prompt or answer text.
+
+<!-- sanitized-example -->
+
+### Inspect grouping with IDs and timings only
+
+Use CloudWatch Logs Insights on the spans log group, without reading any conversation text. Spans in a custom log group use the same format as `aws/spans` ([Sending spans to your own log group](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search-custom-log-group.html#CloudWatch-Transaction-Search-custom-log-group-query)).
+
+Turns per session, in order:
+
+```text
+fields @timestamp, traceId, `attributes.session.id` as session, `resource.attributes.k8s.pod.name` as pod, durationNano / 1000000 as ms
+| filter name = "POST /invoke"
+| sort session asc, @timestamp asc
+```
+
+Root spans without a session (the missing-session-ID symptom):
+
+```text
+fields @timestamp, traceId, name
+| filter name = "POST /invoke" and ispresent(`attributes.session.id`) = 0
+| sort @timestamp desc
+| limit 20
+```
+
 ## Troubleshooting
 
 | What you see | Likely cause | What to do |
