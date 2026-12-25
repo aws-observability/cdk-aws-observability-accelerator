@@ -6,9 +6,7 @@ assistant_task: "Help me prepare a reproducible issue. Ask for the accelerator v
 
 # Support & Feedback
 
-AWS Observability Accelerator for CDK is maintained by AWS Solution Architects.
-It is not part of an AWS service and support is provided best-effort by the
-AWS Observability Accelerator community.
+AWS Solutions Architects maintain the AWS CDK Observability Accelerator. The community provides best-effort support for this open-source project.
 
 To post feedback, submit feature ideas, or report bugs, please use the [issues](https://github.com/aws-observability/cdk-aws-observability-accelerator/issues) section of this GitHub repo.
 

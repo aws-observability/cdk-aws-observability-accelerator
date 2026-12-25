@@ -1,4 +1,6 @@
-# AWS Observability Accelerator for CDK
+# AWS CDK Observability Accelerator
+
+<a id="aws-observability-accelerator-for-cdk"></a>
 
 ![GitHub](https://img.shields.io/github/license/aws-observability/cdk-aws-observability-accelerator)
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)

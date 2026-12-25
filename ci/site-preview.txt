@@ -1,4 +1,4 @@
-AWS Observability Accelerator for CDK
+AWS CDK Observability Accelerator
 Website preview
 
 Extract the entire ZIP to a folder. In a terminal, open that folder (the one

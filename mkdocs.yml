@@ -1,4 +1,4 @@
-site_name: AWS Observability Accelerator for CDK
+site_name: AWS CDK Observability Accelerator
 docs_dir: "docs"
 exclude_docs: |
   /overrides/

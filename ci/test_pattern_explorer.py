@@ -47,6 +47,7 @@ def check_headers_and_prompts(browser, site, url):
     for file in sorted(site.rglob("*.html")):
         route = file.relative_to(site).as_posix().removesuffix("index.html")
         page.goto(url + route, wait_until="domcontentloaded")
+        expect(page).to_have_title(re.compile("AWS CDK Observability Accelerator"))
         header = page.locator(".md-header__source .md-source")
         expect(header).to_be_visible()
         expect(header).to_have_attribute("href", "https://github.com/aws-observability/cdk-aws-observability-accelerator")
