@@ -58,6 +58,9 @@
       "maxSize": 3,
       "ebsSize": 512
     },
+    "networkFlowMonitor": {
+      "enabled": false
+    },
     "existing.cluster.name": "single-new-eks-observability-accelerator",
     "existing.kubectl.rolename": "YOUR_KUBECTL_ROLE"
   }
