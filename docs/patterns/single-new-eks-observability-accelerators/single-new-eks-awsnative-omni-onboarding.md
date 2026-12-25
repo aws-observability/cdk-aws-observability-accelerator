@@ -254,3 +254,14 @@ in streams `omni-sample/omni-sample/omni-frontend` and `omni-sample/omni-sample/
 `traces.span.metrics.calls` series per service and span name. The agent adds `k8s.cluster.name`,
 `k8s.workload.name`, `cloud.resource_id` and node attributes to every signal.
 
+### Expected attributes
+
+| Attribute | `omni-frontend` | `omni-backend` |
+| --- | --- | --- |
+| `service.name` | `omni-frontend` | `omni-backend` |
+| `service.namespace` | `omni-sample` | `omni-sample` |
+| `deployment.environment.name` | value of `environmentName` | value of `environmentName` |
+| `k8s.namespace.name` | `omni-sample` | `omni-sample` |
+| `k8s.cluster.name` | added by the agent | added by the agent |
+| Span kinds | `SERVER` (`GET /`), `CLIENT` (`GET`) | `SERVER` (`GET /api/item`) |
+
