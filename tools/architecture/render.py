@@ -709,6 +709,7 @@ def catalogue():
         ),
         "multi-acc-new-eks-mixed-observability": multi(),
         "assistant-workflow": assistant(),
+        "grafana-dashboard-delivery": dashboard_delivery(),
         "kubecost-telemetry": kubecost_telemetry(),
     }
     models.update(
