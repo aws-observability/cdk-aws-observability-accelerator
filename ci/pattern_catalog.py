@@ -100,6 +100,12 @@ def on_page_context(context, page, config, nav):
         context["signal_preview"] = dict(image=image, caption=caption, thumbnail=thumbnail_path(image).as_posix())
     pattern = next((item for item in patterns if item["guide"] == page.url), None)
     context["guide_pattern"] = pattern
+    base_id = page.meta.get("advisor_base")
+    if base_id:
+        base = next((entry for entry in patterns if entry["id"] == base_id), None)
+        if base is None:
+            raise PluginError(f"Unknown advisor_base {base_id} in {page.file.src_uri}")
+        context["advisor_base"] = base
     if pattern:
         context["guide_sections"] = guide_sections(page.toc, pattern)
     return context
