@@ -40,7 +40,7 @@ Ensure that you have installed the following tools on your machine.
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
