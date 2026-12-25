@@ -10,7 +10,13 @@ advisor_base: "existing-eks-opensource-observability"
 
 This pattern aims to add Observability on top of an existing EKS cluster and adds monitoring for ADOT collector health, with open source managed AWS services.
 
-## Prerequisites:
+## Architecture
+
+![Inside the collector metrics pipeline](../../images/architecture/existing-eks-adotmetrics-collection-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
+
+## Prerequisites
 
 Ensure that you have installed the following tools on your machine:
 
@@ -154,20 +160,9 @@ make pattern existing-eks-opensource-observability deploy
 
 ## Visualization
 
-The OpenTelemetry collector produces metrics to monitor the entire pipeline. 
+Open **OpenTelemetry Health Collector** in the **Observability Accelerator Dashboards** folder of your Grafana workspace. The dashboard uses the collector's own metrics to show where it accepts, queues, exports or drops telemetry.
 
-Login to your Grafana workspace and navigate to the Dashboards panel. You should see three new dashboard named `OpenTelemetry Health Collector`, under `Observability Accelerator Dashboards`
-
-This dashboard shows useful telemetry information about the ADOT collector itself which can be helpful when you want to troubleshoot any issues with the collector or understand how much resources the collector is consuming.
-
-### Architecture
-
-![Inside the collector metrics pipeline](../../images/architecture/existing-eks-adotmetrics-collection-observability.svg)
-
-[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
-
-
-In this dashboard, there are five sections. Each section has [metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector) relevant to the various [components](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/#data-flow-overview) of the AWS Distro for OpenTelemetry (ADOT) collector :
+Its five sections follow the collector pipeline. [Collector health metrics](https://github.com/aws-observability/observability-best-practices/blob/main/docusaurus/docs/guides/operational/adot-at-scale/operating-adot-collector.md#collecting-health-metrics-from-the-collector)
 
 ### Receivers
 Shows the receiver’s accepted and refused rate/count of spans and metric points that are pushed into the telemetry pipeline.
@@ -194,8 +189,7 @@ Shows the metrics and spans data flow through the collector’s components.
 
 ![dataflow](../images/ADOTDataflow.png)
 
-Note:
-    To read more about the metrics and the dashboard used, visit the upstream documentation [here](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/).
+[Explore the upstream collector data-flow dashboard](https://opentelemetry.io/docs/demo/collector-data-flow-dashboard/).
 
 
 ## Disable ADOT health monitoring
