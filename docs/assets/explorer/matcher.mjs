@@ -18,6 +18,7 @@ const vocabulary = {
     "ADOT + CloudWatch": /\b(mixed|hybrid telemetry|adot (?:to|with) cloudwatch|opentelemetry (?:to|with) cloudwatch)\b/i,
     "Kubecost + AMP": /\b(kubecost|cost monitoring|cost allocation|costs?|spend)\b/i,
     "Cluster only": /\b(cluster only|bare cluster|cluster foundation|without observability|no add[- ]?ons)\b/i,
+    Langfuse: /\blangfuse\b/i,
   },
   accounts: {
     Multiple: /\b(multi(?:ple)?[- ]accounts?|cross[- ]account|multi[- ]region|several accounts)\b/i,
@@ -25,7 +26,7 @@ const vocabulary = {
   },
 };
 
-const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|trainium|trn[123]|cloudwatch omni|omni|network flow monitor|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
+const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|trainium|trn[123]|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
 const generic = /\b(eks|kubernetes|cluster|metrics|logs|traces|monitoring|observability|pattern)\b/i;
 
 export const dimensions = {
@@ -43,6 +44,26 @@ function isNegated(text, match) {
 function accepts(pattern, key, value) {
   if (key === "compute" && value === "EC2" && pattern.compute === "Existing nodes") return true;
   return pattern[key] === value;
+}
+
+// Opt-in features are matched before the dimensions. A longer phrase wins over one it contains,
+// so "agent sessions in CloudWatch Omni" selects the agent sessions feature, not Omni onboarding.
+function findFeatures(patterns, text) {
+  const hits = [];
+  for (const pattern of patterns) {
+    for (const feature of pattern.features || []) {
+      for (const term of feature.terms) {
+        const match = new RegExp("\\b(?:" + term + ")\\b", "i").exec(text);
+        if (match && !isNegated(text, match)) hits.push({ id: feature.id, start: match.index, end: match.index + match[0].length });
+      }
+    }
+  }
+  const kept = hits.filter(hit => !hits.some(other => other.id !== hit.id && other.start <= hit.start &&
+    other.end >= hit.end && other.end - other.start > hit.end - hit.start));
+  // Blank the feature phrases so words inside them, such as CloudWatch, do not also filter destinations.
+  let rest = text;
+  for (const hit of hits) rest = rest.slice(0, hit.start) + " ".repeat(hit.end - hit.start) + rest.slice(hit.end);
+  return { ids: [...new Set(kept.map(hit => hit.id))], rest };
 }
 
 function parse(text) {
@@ -76,7 +97,8 @@ const questions = {
 export function recommend(patterns, request = "", filters = {}) {
   const text = request.trim();
   const exact = patterns.find(pattern => pattern.id === text);
-  const { include, exclude } = parse(exact ? "" : text);
+  const features = exact ? { ids: [], rest: "" } : findFeatures(patterns, text);
+  const { include, exclude } = parse(exact ? "" : features.rest);
   if (!exact && /^(?:single-new-eks-|existing-eks-|multi-acc-new-eks-)\S+$/.test(text)) {
     return { status: "unsupported", message: "That pattern ID is not in the released catalog.", matches: [] };
   }
@@ -84,11 +106,12 @@ export function recommend(patterns, request = "", filters = {}) {
   if (!exact && unsupportedTerm && !isNegated(text, unsupportedTerm)) {
     return { status: "unsupported", message: "The released catalog has no qualified pattern for “" + unsupportedTerm[0] + "”.", matches: [] };
   }
-  const understood = Object.values(include).some(v => v.length) || Object.values(exclude).some(v => v.length);
+  const understood = features.ids.length > 0 || Object.values(include).some(v => v.length) || Object.values(exclude).some(v => v.length);
   if (text && !exact && !understood && !generic.test(text)) {
     return { status: "unrecognized", message: "I couldn’t identify an EKS setup in that description. Choose a filter or describe your cluster and telemetry destination.", matches: [] };
   }
-  const matches = (exact ? [exact] : patterns).filter(pattern => Object.keys(dimensions).every(key => {
+  const offers = pattern => features.ids.every(id => (pattern.features || []).some(feature => feature.id === id));
+  const matches = (exact ? [exact] : patterns).filter(pattern => offers(pattern) && Object.keys(dimensions).every(key => {
     if (filters[key] && !accepts(pattern, key, filters[key])) return false;
     const positive = include[key];
     return (!positive.length || positive.some(value => accepts(pattern, key, value))) &&
@@ -97,12 +120,14 @@ export function recommend(patterns, request = "", filters = {}) {
   if (!matches.length) {
     return { status: "unsupported", message: "No released pattern matches this combination. Change a requirement or browse the full catalog.", matches };
   }
-  if (matches.length === 1) return { status: "match", message: "One pattern fits your setup.", matches };
+  const found = matches[0].features?.filter(feature => features.ids.includes(feature.id)) || [];
+  const extra = found.length ? { features: found.map(({ id, title, summary, guide }) => ({ id, title, summary, guide })) } : {};
+  if (matches.length === 1) return { status: "match", message: "One pattern fits your setup.", matches, ...extra };
   for (const dimension of Object.keys(questions)) {
     const options = choices(matches, dimension);
-    if (options.length > 1) return { status: "clarify", message: questions[dimension], dimension, options, matches };
+    if (options.length > 1) return { status: "clarify", message: questions[dimension], dimension, options, matches, ...extra };
   }
-  return { status: "compare", message: "Compare the matching guides to choose a pattern.", matches };
+  return { status: "compare", message: "Compare the matching guides to choose a pattern.", matches, ...extra };
 }
 
 export function catalogUrl(path, baseUrl, directory) {
