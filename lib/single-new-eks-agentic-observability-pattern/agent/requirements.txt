@@ -1,0 +1,8 @@
+# Runtime dependencies for the sample agent and the fixture model server (Python 3.12).
+# Pinned so traces keep the same span names and attributes from build to build.
+strands-agents[openai]==1.71.0
+openai==3.76.1
+httpx2==2.18.2
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
