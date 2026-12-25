@@ -165,7 +165,7 @@
   --md-code-hl-operator-color: #53615b;
   --md-code-hl-punctuation-color: #53615b;
 }
-[data-md-color-scheme="slate"] { --md-code-hl-number-color: #ffa494; --md-code-hl-keyword-color: #9adeb7; }
+[data-md-color-scheme="slate"] { --md-code-hl-constant-color: #b8a8ff; --md-code-hl-number-color: #ffa494; --md-code-hl-keyword-color: #9adeb7; }
 .md-typeset .signal-cover { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(18px, 2vw, 32px); }
 .md-typeset .signal-figure { width: 100%; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; background: var(--surface); }
 .md-typeset .signal-figure > a { display: block; }
