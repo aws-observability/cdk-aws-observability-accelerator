@@ -49,3 +49,10 @@ def test_model_calls_carry_the_traceparent_of_their_chat_span(client, spans):
         assert int(flags, 16) & 0x01, "the sampled flag must be set"
         assert trace_id == body["trace_id"]
         assert parent_id in chat_ids
+
+
+def test_resource_identifies_the_service_and_environment(client, spans):
+    _invoke(client)
+    resource = spans.get_finished_spans()[0].resource.attributes
+    assert resource["service.name"] == "eks-sample-agent-test"
+    assert resource["deployment.environment.name"] == "test"
