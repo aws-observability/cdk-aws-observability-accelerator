@@ -239,7 +239,7 @@ If you add Amazon Managed Service for Prometheus collectors or ADOT collectors t
 - **A `cloudwatch-agent` pod stays `Pending`**: another pod on the node holds a host port that the agent needs, such as 4317 or 4318. Check with `kubectl describe pod -n amazon-cloudwatch <pod>`.
 - **No PromQL results**: wait 5 minutes, check that the Region supports PromQL, and check the agent logs with `kubectl logs -n amazon-cloudwatch -l app.kubernetes.io/name=cloudwatch-agent --tail=100`.
 
-### Teardown
+### Clean up OTel telemetry
 
 The teardown below removes the add-on with the stack. The log groups that the agent created under `/aws/containerinsights/<cluster-name>/` stay in your account. To stop paying for their storage, delete them in the CloudWatch console or with `aws logs delete-log-group`.
 
