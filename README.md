@@ -9,15 +9,12 @@
 
 [![EKS pattern explorer with an Auto Mode request and a matching Grafana dashboard][explorer-preview]][pattern-explorer]
 
-The AWS Observability Accelerator for CDK is a set of opinionated modules
-to help you set up observability for your AWS environments with AWS Native services and AWS-managed observability services such as Amazon Managed Service for Prometheus,Amazon Managed Grafana, AWS Distro for OpenTelemetry (ADOT) and Amazon CloudWatch.
+The accelerator provides AWS CDK patterns for new and existing Amazon EKS clusters. Choose where to send your telemetry, then use the pattern’s guide to configure collection and verify the result in Amazon CloudWatch or Grafana.
 
-One of the fallacies of distributed computing is that observability is optional. It's a prevalent but wrong assumption. To have a reliable and changeable system, you need to have proper observability in place. And this project aims to help you.
-
-AWS Observability Accelerator for CDK provides patterns with:
+The patterns cover the following workloads and signals.
 
 - ADOT Collector monitoring
-- Amazon Cloudwatch dashboards
+- Amazon CloudWatch dashboards
 - Amazon Managed Grafana Dashboards
 - Amazon Managed Service for Prometheus - Alerting rules
 - Amazon Managed Service for Prometheus - Recording rules
@@ -29,9 +26,9 @@ AWS Observability Accelerator for CDK provides patterns with:
 - Istio Service Mesh monitoring
 - NGINX monitoring
 - Java/JMX Workload monitoring
-- Logs using FluentBit and ADOT Exporter
-- Traces collection with ADOT XRAY Exporter
-- Traces collection with XRAY Daemon
+- Logs using Fluent Bit and the ADOT exporter
+- Trace collection with the ADOT X-Ray exporter
+- Trace collection with the X-Ray daemon
 
 ## Single EKS Cluster AWS Native Observability Accelerator
 
@@ -43,7 +40,7 @@ AWS Observability Accelerator for CDK provides patterns with:
 
 ## Patterns
 
-The individual patterns can be found in the [`lib`](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib) directory.  Most of the patterns are self-explanatory, for some more complex examples please use this guide and docs/patterns directory for more information.
+The [pattern explorer][pattern-explorer] links each stack to its walkthrough. CDK entry points live in `bin/`, and the underlying constructs are in the [lib directory](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib).
 
 ## Usage
 
@@ -75,6 +72,9 @@ Install Git and GNU Make. Install Node.js 24 using the [Node.js download instruc
 
 ```bash
 sudo apt update
+sudo apt install git make
+node --version
+npm --version
 ```
 
 Continue with [Repo setup](#repo-setup).
@@ -92,7 +92,7 @@ npm --version
 
 ## Repo setup
 
-1. Clone the `cdk-aws-observability-accelerator` repository
+Clone the repository, enter the checkout and install its locked dependencies. If you use nvm, run `nvm install` in the checkout first to select the version in `.nvmrc`.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
@@ -107,16 +107,17 @@ make list
 For deployment, configure the AWS CLI for the target account and Region. Follow the chosen pattern's prerequisites, bootstrap the environment if needed and review the diff. These commands use the open-source EKS pattern as an example.
 
 ```sh
+aws sts get-caller-identity
 npx cdk bootstrap
 make pattern single-new-eks-opensource-observability diff
 make pattern single-new-eks-opensource-observability deploy
 ```
 
-- To access instructions for individual patterns check documentation in `docs/patterns` directory.
+The pattern guide includes verification and teardown. Contributors can fork the repository and open a pull request from their fork.
 
-# Developer Flow
+## Developer Flow
 
-## Modifications
+### Modifications
 
 All files are compiled to the dist folder including `lib` and `bin` directories. For iterative development (e.g. if you make a change to any of the patterns) make sure to run compile:
 
@@ -126,7 +127,7 @@ make compile
 
 The `compile` command is optimized to build only modified files and is fast.
 
-## New Patterns
+### New Patterns
 
 To create a new pattern, please follow these steps:
 
