@@ -1,0 +1,58 @@
+/* The vector artwork contains nested boundaries and its own two palettes. Embedded
+   SVGs inherit the color scheme of the image, including a manually chosen theme. */
+.architecture-map {
+  display: block; min-width: 0; overflow: hidden; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 15px;
+}
+.md-typeset figure.architecture-map { width: 100%; margin: 1rem 0; text-align: start; }
+.architecture-map .map-caption {
+  display: grid; gap: 4px; max-width: none; margin: 0; padding: 15px 19px; border-bottom: 1px solid var(--line);
+  text-align: start; font: 450 13px/1.48 "DM Sans", sans-serif; color: var(--muted);
+}
+.map-caption strong { font-size: 18px; font-weight: 690; color: var(--ink); line-height: 1.22; letter-spacing: -.025em; }
+.map-zoom { position: relative; display: block; padding: 5px; background: #fcfbf8; cursor: zoom-in; }
+.architecture-map .map-zoom img, .md-typeset .guide-body .architecture-map .map-zoom img {
+  display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; background: transparent; border-radius: 0;
+}
+[data-md-color-scheme] .map-zoom img, [data-md-color-scheme] .topology-canvas img { color-scheme: light; }
+[data-md-color-scheme="slate"] .map-zoom img, [data-md-color-scheme="slate"] .topology-canvas img { color-scheme: dark; }
+[data-md-color-scheme="slate"] :is(.map-zoom,.topology-canvas) { background: #191b22; }
+.map-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 0 12px 6px; }
+.map-key { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 11px/1.4 var(--mono); }
+.map-key::before { content: ""; width: 16px; height: 11px; border: 1px dashed currentColor; border-radius: 3px; }
+.map-expand { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 3px 9px;
+  border: 1px solid var(--border-control); background: var(--surface); color: var(--link); border-radius: 6px; font: 620 12px/1.45 "DM Sans", sans-serif; }
+.map-expand svg { width: 15px; height: 15px; fill: currentColor; }
+.map-zoom:hover .map-expand { outline: 1px solid var(--link); }
+.architecture-map details.map-description, .md-typeset .architecture-map details.map-description {
+  margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+  background: var(--surface); color: var(--ink); font: 450 13px/1.5 "DM Sans", sans-serif; }
+.architecture-map .map-description > summary, .md-typeset .architecture-map .map-description > summary {
+  position: static; display: list-item; list-style: disclosure-closed inside; margin: 0; padding: 10px 17px;
+  background: var(--surface); color: var(--link); font: 630 13px/1.45 "DM Sans", sans-serif; cursor: pointer;
+}
+.architecture-map .map-description[open] > summary { list-style-type: disclosure-open; }
+.md-typeset .architecture-map summary::before, .md-typeset .architecture-map summary::after { display: none; }
+.map-text { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; padding: 5px 17px 14px; }
+.architecture-map .map-text ul { list-style: disc; margin: 5px 0 0; padding-inline-start: 18px; }
+.architecture-map .map-text li { margin: 0 0 4px; }
+.topology-viewer {
+  width: min(96vw,1450px); max-height: 96dvh; margin: auto; min-width: 0; padding: clamp(10px,1.6vw,22px);
+  border: 1px solid var(--border-control); border-radius: 14px; background: var(--surface); color: var(--ink);
+}
+.topology-viewer::backdrop { background: #101019d9; }
+.topology-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+.topology-toolbar strong { margin-right: auto; font: 670 clamp(16px,2vw,24px)/1.16 "DM Sans",sans-serif; }
+.topology-toolbar button, .topology-viewer footer a { min-height: 34px; padding: 4px 9px; border: 1px solid var(--border-control); border-radius: 6px; font: 620 13px/1.4 "DM Sans",sans-serif; color: var(--link); cursor: pointer; }
+.topology-toolbar button:disabled { color: var(--muted); cursor: default; opacity: .6; }
+.topology-toolbar output { min-width: 4ch; text-align: center; color: var(--muted); font: 12px var(--mono); }
+.topology-canvas { overflow: auto; overscroll-behavior: contain; max-height: 72dvh; background: #fcfbf8; border: 1px solid var(--line); border-radius: 8px; }
+.topology-canvas img { display:block; max-width: none; height: auto; margin: 0 auto; }
+.topology-viewer footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 9px; }
+.topology-viewer footer a { display: inline-flex; align-items: center; }
+@media (max-width: 640px) {
+  .map-text { grid-template-columns: 1fr; }
+  .topology-toolbar strong { width: 100%; }.topology-toolbar button:last-child { margin-left: auto; }
+  .architecture-map .map-caption { padding: 12px; }
+}
+@media print { .architecture-map { break-inside: avoid; }.map-description,.map-expand,.topology-viewer { display: none; } }
