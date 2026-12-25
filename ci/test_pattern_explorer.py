@@ -174,6 +174,11 @@ def check(browser, url, screenshots):
     page.locator(".md-tabs").get_by_role("link", name="Pattern guides").click()
     expect(page).to_have_url(url + "patterns/")
     expect(page.locator("article table tbody a")).to_have_count(16)
+    for kind, count in (("existing", 3), ("new", 13)):
+        shortcut = page.locator(f".cluster-paths a[href='#{kind}-clusters']")
+        expect(shortcut).to_contain_text(f"{count} CDK patterns")
+        shortcut.click()
+        expect(page.locator(f"#{kind}-clusters")).to_be_in_viewport()
     page.goto(guide_url)
     expect(page.locator("#verify-the-resources")).to_be_visible()
     page.goto(url + "#repo-setup")
