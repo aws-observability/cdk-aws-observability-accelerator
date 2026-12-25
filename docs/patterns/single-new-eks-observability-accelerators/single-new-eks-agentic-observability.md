@@ -177,3 +177,24 @@ agents        langfuse-api-keys   ClusterSecretStore   agentic-secrets-manager  
 langfuse      langfuse-init       ClusterSecretStore   agentic-secrets-manager   1h                 SecretSynced   True    21m
 llm-gateway   langfuse-otlp       ClusterSecretStore   agentic-secrets-manager   1h                 SecretSynced   True    21m
 ```
+
+### Send one synthetic request
+
+Forward the agent port to your workstation. Bind it to `127.0.0.1` only.
+
+```bash
+kubectl -n agents port-forward --address 127.0.0.1 svc/eks-sample-agent 18080:8080
+```
+
+In another terminal, send one request:
+
+```bash
+curl -s http://127.0.0.1:18080/invoke -H 'content-type: application/json' \
+  -d '{"prompt":"My pod is in CrashLoopBackOff. What should I check?","session_id":"live-fixture-2"}'
+```
+
+The response contains the answer and the trace ID:
+
+```json
+{"answer":"From the EKS runbook: CrashLoopBackOff: run `kubectl describe pod` and `kubectl logs --previous`, check the container's exit code and its memory limit, then fix the image or configuration.","trace_id":"dfc677215fdb2b1aa414a93878098e14","session_id":"live-fixture-2","pod":"eks-sample-agent-58d46459c-jmpc2"}
+```
