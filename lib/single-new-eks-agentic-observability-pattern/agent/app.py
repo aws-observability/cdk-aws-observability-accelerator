@@ -99,3 +99,15 @@ def build_agent(session_id: str) -> Agent:
             "k8s.pod.name": POD_NAME,
         },
     )
+
+
+class InvokeRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    session_id: str | None = Field(default=None, max_length=128)
+
+
+class InvokeResponse(BaseModel):
+    answer: str
+    trace_id: str
+    session_id: str
+    pod: str
