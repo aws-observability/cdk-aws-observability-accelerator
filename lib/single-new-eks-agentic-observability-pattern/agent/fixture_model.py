@@ -98,3 +98,20 @@ def stream_chunks(request: dict[str, Any]) -> Iterator[str]:
     if (request.get("stream_options") or {}).get("include_usage"):
         yield event(None, usage=body["usage"])
     yield "data: [DONE]\n\n"
+
+
+@app.get("/healthz")
+def healthz() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/v1/models")
+def models() -> dict[str, Any]:
+    return {"object": "list", "data": [{"id": FIXTURE_MODEL, "object": "model", "created": CREATED, "owned_by": "fixture"}]}
+
+
+@app.post("/v1/chat/completions")
+async def chat_completions(payload: dict[str, Any]):
+    if payload.get("stream"):
+        return StreamingResponse(stream_chunks(payload), media_type="text/event-stream")
+    return JSONResponse(completion_body(payload))
