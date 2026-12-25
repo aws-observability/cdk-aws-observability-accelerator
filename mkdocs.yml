@@ -120,6 +120,7 @@ extra_css:
   - assets/explorer/guides.css
   - assets/explorer/signals.css
   - assets/explorer/architecture.css
+  - assets/explorer/agentic.css
 
 hooks:
   - ci/pattern_catalog.py
