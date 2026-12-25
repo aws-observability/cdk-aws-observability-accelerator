@@ -5,6 +5,7 @@ import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import * as cdk from "aws-cdk-lib";
 import * as eks from 'aws-cdk-lib/aws-eks';
+import { omniOnboardingAddOns } from '../common/omni-sample-app-addon';
 
 export default class ExistingEksAwsNativeObservabilityPattern {
     async buildAsync(scope: cdk.App, id: string) {
@@ -40,7 +41,11 @@ export default class ExistingEksAwsNativeObservabilityPattern {
             new blueprints.addons.XrayAdotAddOn()
         ];
 
-        ObservabilityBuilder.builder()
+        const builder = ObservabilityBuilder.builder();
+        // Opt-in Omni onboarding configures the CloudWatch add-on before the native add-ons are created.
+        addOns.push(...omniOnboardingAddOns(scope, builder, account, region));
+
+        builder
             .account(account)
             .region(region)
             .version(version)
