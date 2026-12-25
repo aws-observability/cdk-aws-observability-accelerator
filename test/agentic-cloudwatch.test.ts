@@ -125,3 +125,49 @@ test.each([
 ])('invalid CloudWatch destination options are rejected: %j', (overrides, message) => {
     expect(() => resolveCloudWatchDestination({ serviceName: 'eks-sample-agent', environmentName: 'dev', ...overrides })).toThrow(message);
 });
+
+describe('agentic pattern with telemetryDestination cloudwatch', () => {
+    let template: Template;
+    let all: any[];
+    beforeAll(async () => {
+        template = await synthesizePattern({ telemetryDestination: 'cloudwatch', agentReplicas: 2, environment: 'dev' });
+        all = manifests(template);
+    });
+
+    test('runs two agent replicas under the OpenTelemetry launcher with the documented variables', () => {
+        const agent = all.find(resource => resource.kind === 'Deployment' && resource.metadata.name === 'eks-sample-agent');
+        expect(agent.spec.replicas).toBe(2);
+        const container = agent.spec.template.spec.containers[0];
+        expect(container.command.slice(0, 3)).toEqual(['opentelemetry-instrument', 'uvicorn', 'app:app']);
+        const env = Object.fromEntries(container.env.filter((item: any) => 'value' in item).map((item: any) => [item.name, item.value]));
+        expect(env).toEqual(expect.objectContaining({
+            TELEMETRY_DESTINATION: 'cloudwatch',
+            AGENT_OBSERVABILITY_ENABLED: 'true',
+            OTEL_PYTHON_DISTRO: 'aws_distro',
+            OTEL_PYTHON_CONFIGURATOR: 'aws_configurator',
+            OTEL_SERVICE_NAME: 'eks-sample-agent',
+            OTEL_TRACES_EXPORTER: 'otlp',
+            OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
+            OTEL_EXPORTER_OTLP_TRACES_HEADERS: 'x-aws-log-group=/agentic-observability/eks-sample-agent/spans,x-aws-log-stream=eks-sample-agent',
+        }));
+        expect(env.OTEL_RESOURCE_ATTRIBUTES).toContain('deployment.environment.name=dev');
+        const names = container.env.map((item: any) => item.name);
+        expect(names.indexOf('POD_NAME')).toBeLessThan(names.indexOf('OTEL_RESOURCE_ATTRIBUTES'));
+        expect(names).not.toContain('LANGFUSE_SECRET_KEY');
+        expect(names).not.toContain('AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT');
+    });
+
+    test('binds the agent service account to the spans role and creates no Langfuse resources', () => {
+        template.hasResourceProperties('AWS::EKS::PodIdentityAssociation', { Namespace: 'agents', ServiceAccount: 'eks-sample-agent' });
+        template.hasResourceProperties('AWS::Logs::LogGroup', { LogGroupName: '/agentic-observability/eks-sample-agent/spans', RetentionInDays: 7 });
+        template.resourceCountIs('AWS::XRay::TransactionSearchConfig', 0);
+        expect(Object.values(template.findResources('Custom::AWSCDK-EKS-HelmChart')).map(r => r.Properties.Chart)).not.toContain('langfuse');
+        expect(all.find(resource => resource.kind === 'ExternalSecret')).toBeUndefined();
+    });
+});
+
+test('the default agentic pattern creates no CloudWatch destination resources', async () => {
+    const template = await synthesizePattern({});
+    template.resourceCountIs('AWS::EKS::PodIdentityAssociation', 0);
+    expect(Object.keys(template.findResources('AWS::Logs::LogGroup', { Properties: { LogGroupName: Match.stringLikeRegexp('agentic-observability') } }))).toHaveLength(0);
+});
