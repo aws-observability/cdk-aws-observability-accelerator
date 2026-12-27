@@ -3,8 +3,7 @@ name: Documentation site
 on:
   pull_request:
     branches: [main, master]
-  push:
-    branches: [main, master]
+  workflow_call:
 
 permissions:
   contents: read
@@ -49,17 +48,23 @@ jobs:
           path: site/
           retention-days: 7
 
-  deploy:
-    name: Publish documentation
+  rehearse:
+    name: Rehearse publishing (does not publish)
     needs: build
-    if: github.event_name == 'push'
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install --prefer-binary -r docs-requirements.txt
-      - run: mkdocs gh-deploy --force
+      - name: Publish to a throwaway repository on this runner
+        run: |
+          rehearsal="$RUNNER_TEMP/rehearsal.git"
+          git init --bare "$rehearsal"
+          git remote add rehearsal "$rehearsal"
+          mkdocs gh-deploy --force --remote-name rehearsal
+          git --git-dir="$rehearsal" log -1 --stat=100 --format='%H %s' gh-pages -- index.html
+          git --git-dir="$rehearsal" cat-file -e gh-pages:index.html
