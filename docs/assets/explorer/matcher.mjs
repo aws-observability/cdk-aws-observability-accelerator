@@ -120,6 +120,17 @@ function isNegated(text, match) {
   return negatedList.test(before) && (/\bn?or\s+(?:an?\s+|the\s+)?$/i.test(before) || listContinues.test(after));
 }
 
+// Ruling out a service also rules out each destination that includes it.
+const parts = {
+  "ADOT + CloudWatch": ["CloudWatch"],
+  "AMP + CloudWatch": ["CloudWatch", "AMP + Grafana"],
+  "Kubecost + AMP": ["AMP"],
+};
+
+function rejects(pattern, key, value) {
+  return accepts(pattern, key, value) || (key === "destination" && Boolean(parts[pattern.destination]?.includes(value)));
+}
+
 function accepts(pattern, key, value) {
   if (key === "compute" && value === "EC2" && pattern.compute === "Existing nodes") return true;
   return pattern[key] === value;
@@ -158,6 +169,7 @@ function parse(request) {
       const unwanted = mentions.map(match => match[0].toLowerCase()).filter(word => !wanted.includes(word));
       if (wanted.length) include[key].push(value);
       if (unwanted.length) exclude[key].push(value);
+      if (value === "AMP + Grafana" && unwanted.some(word => /^(?:amp|prometheus)$/.test(word))) exclude[key].push("AMP");
     }
   }
   const destinations = include.destination;
@@ -207,7 +219,7 @@ export function recommend(patterns, request = "", filters = {}) {
     if (filters[key] && !accepts(pattern, key, filters[key])) return false;
     const positive = include[key];
     return (!positive.length || positive.some(value => accepts(pattern, key, value))) &&
-      !exclude[key].some(value => accepts(pattern, key, value));
+      !exclude[key].some(value => rejects(pattern, key, value));
   }));
   if (!matches.length) {
     return { status: "unsupported", message: "No released pattern matches this combination. Change a requirement or browse the full catalog.", matches };
