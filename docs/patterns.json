@@ -43,7 +43,7 @@
     },
     {
       "id": "single-new-eks-agentic-observability",
-      "title": "AI agents with Langfuse",
+      "title": "AI agent traces in Langfuse",
       "description": "Trace a Strands agent, its tool and its model calls through the Bifrost gateway as one Langfuse trace on Auto Mode.",
       "cluster": "New",
       "compute": "Auto Mode",
