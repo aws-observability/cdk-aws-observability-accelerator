@@ -3,12 +3,14 @@ import json
 import logging
 import os
 import re
+import subprocess
 from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from mkdocs.exceptions import PluginError
+from mkdocs.utils import get_build_date
 from mkdocs.utils.meta import get_data
 from PIL import Image
 
@@ -47,7 +49,26 @@ def workload_guides(config):
     return sorted(extensions, key=lambda guide: guide["title"].casefold())
 
 
+def build_stamp(config):
+    """Name the source commit and build date. SOURCE_DATE_EPOCH fixes the date for a repeatable build."""
+    revision = os.environ.get("DOCS_PREVIEW_REVISION", "")
+    if not revision:
+        describe = ["git", "describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"]
+        try:
+            revision = subprocess.run(describe, cwd=Path(config.docs_dir).parent, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError) as error:
+            logging.getLogger("mkdocs").info("Source commit unavailable: %s", error)
+    source = re.fullmatch(r"([0-9a-f]{40})(-dirty)?", revision)
+    if not source:
+        return f"Built on {get_build_date()}"
+    link = f'<a href="{config.repo_url.rstrip("/")}/commit/{source[1]}">{source[1][:7]}</a>'
+    changes = " with local changes" if source[2] else ""
+    return f"Built from commit {link}{changes} on {get_build_date()}"
+
+
 def on_config(config):
+    config.copyright = f"{config.copyright} {build_stamp(config)}."
     config.extra["workload_guides"] = workload_guides(config)
     # Keep the review archive and JavaScript-free pages useful without a live API.
     package = json.loads((Path(config.docs_dir).parent / "package.json").read_text())
