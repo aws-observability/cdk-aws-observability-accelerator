@@ -160,7 +160,7 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 ## Pattern directory
 
 <details>
-<summary>See all 25 EKS walkthroughs</summary>
+<summary>See all 26 EKS walkthroughs</summary>
 
 **Build an EKS cluster**
 
@@ -176,7 +176,7 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 **Extend a stack**
 
-[ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md)
+[ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [EKS service onboarding to CloudWatch Omni](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md)
 
 </details>
 
