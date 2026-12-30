@@ -34,4 +34,4 @@ For a guided example of agent-assisted investigation, the AWS AppMod Blueprints 
 [ops]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/253
 [timeline]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/255
 [security]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/254
-[workshop]: https://github.com/aws-samples/appmod-blueprints/tree/main/workshop/aiops-agent
+[workshop]: https://github.com/aws-samples/appmod-blueprints/tree/v0.5.2/workshop/aiops-agent
