@@ -15,7 +15,7 @@ from PIL import Image
 
 SIGNAL_PREVIEWS = {
     "metrics.md": ("patterns/images/automode-nodes.png", "Auto Mode nodes in Grafana"),
-    "logs.md": ("patterns/images/mixed-log-results.png", "Workload events in Logs Insights"),
+    "logs.md": ("patterns/images/mixed-log-results.png", "Workload events in Logs Insights (28 June 2023)"),
     "tracing.md": ("patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-xray.png", "X-Ray in Grafana"),
 }
 
