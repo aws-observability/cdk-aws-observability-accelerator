@@ -1,5 +1,6 @@
 import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
+import { cloudWatchInsightsProps } from '../common/cloudwatch-insights-mode';
 // import { Construct } from 'constructs';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -45,6 +46,7 @@ export default class ExistingEksAwsNativeObservabilityPattern {
             .account(account)
             .region(region)
             .version(version)
+            .withCloudWatchInsightsProps(cloudWatchInsightsProps(scope))
             .enableNativePatternAddOns()
             .clusterProvider(importClusterProvider)
             .resourceProvider(blueprints.GlobalResources.Vpc, new blueprints.VpcProvider(vpcId)) // this is required with import cluster provider
