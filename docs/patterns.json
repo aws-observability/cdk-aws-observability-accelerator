@@ -95,7 +95,7 @@
       "verifyCommand": "kubectl get pods -n agents",
       "preview": {
         "image": "patterns/images/agentic-observability/langfuse-trace-bedrock.png",
-        "title": "Langfuse · Agent trace with Bedrock"
+        "title": "Langfuse v4.98.0 · Agent trace with Bedrock (25 December 2026)"
       },
       "features": [
         {
@@ -220,7 +220,7 @@
       "verifyCommand": "kubectl get grafanadashboards -A",
       "preview": {
         "image": "patterns/images/grafana-cluster.png",
-        "title": "Grafana · Cluster resources"
+        "title": "Grafana · Cluster resources (20 July 2023)"
       }
     },
     {
@@ -240,7 +240,7 @@
       "verifyCommand": "kubectl get grafanadashboards -A",
       "preview": {
         "image": "patterns/images/grafana-namespace-workloads.png",
-        "title": "Grafana · Namespace workloads"
+        "title": "Grafana · Namespace workloads (20 July 2023)"
       }
     },
     {
@@ -300,7 +300,7 @@
       "verifyCommand": "kubectl get pods -n default -o wide",
       "preview": {
         "image": "patterns/images/holly-fargate-metrics.png",
-        "title": "CloudWatch · Fargate workload metrics"
+        "title": "CloudWatch · Fargate workload metrics (2023)"
       }
     },
     {
@@ -320,7 +320,7 @@
       "verifyCommand": "kubectl get pods -n default -o wide",
       "preview": {
         "image": "patterns/images/cluster-dashboard-fargate-oss.png",
-        "title": "Grafana · Fargate resources"
+        "title": "Grafana · Fargate resources (22 October 2023)"
       }
     },
     {
@@ -380,7 +380,7 @@
       "verifyCommand": "kubectl get grafanadashboards -A",
       "preview": {
         "image": "patterns/images/grafana-cluster.png",
-        "title": "Grafana · Cluster resources"
+        "title": "Grafana · Cluster resources (20 July 2023)"
       }
     },
     {
@@ -400,7 +400,7 @@
       "verifyCommand": "kubectl get pods -n kubecost",
       "preview": {
         "image": "patterns/images/kubecost-dashboard.png",
-        "title": "Kubecost · Cost allocation"
+        "title": "Kubecost · Cost allocation (29 April 2024)"
       },
       "stack": "single-new-eks-cost-monitoring-observability-accelerator cognito-idp-stack"
     },
@@ -422,7 +422,7 @@
       "stack": "multi-account-COA-pipeline",
       "preview": {
         "image": "patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-amp1.png",
-        "title": "Grafana · Cross-account workloads"
+        "title": "Grafana · Cross-account workloads (19 September 2023)"
       }
     },
     {
