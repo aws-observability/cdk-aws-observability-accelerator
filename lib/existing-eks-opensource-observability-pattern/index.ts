@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { ampCollector } from '../common/amp-collector';
 import { collectorStackProps } from '../common/collector-manifest';
 import { istioAddOns } from '../common/cluster-config';
@@ -115,6 +116,6 @@ export default class ExistingEksOpenSourceobservabilityPattern {
             .resourceProvider(blueprints.GlobalResources.Vpc, new blueprints.VpcProvider(vpcId)) // this is required with import cluster provider
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('Add Prometheus and Grafana to EKS', collectorStackProps));
     }
 }

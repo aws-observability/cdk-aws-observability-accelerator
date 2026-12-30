@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { ampCollector } from '../common/amp-collector';
 import { collectorStackProps } from '../common/collector-manifest';
 import { istioAddOns, kubernetesVersion } from '../common/cluster-config';
@@ -99,6 +100,6 @@ export default class SingleNewEksGravitonOpenSourceObservabilityPattern {
             .resourceProvider(ampWorkspaceName, new blueprints.CreateAmpProvider(ampWorkspaceName, ampWorkspaceName))
             .clusterProvider(new blueprints.MngClusterProvider(mngProps))
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('Grafana on AWS Graviton', collectorStackProps));
     }
 }

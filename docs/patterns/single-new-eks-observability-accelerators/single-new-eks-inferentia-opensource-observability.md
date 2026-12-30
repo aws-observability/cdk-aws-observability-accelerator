@@ -1,4 +1,6 @@
-# Single Cluster Open Source Observability - Inferentia-based cluster
+# AWS Inferentia telemetry
+
+<a id="single-cluster-open-source-observability-inferentia-based-cluster"></a>
 
 [AWS Inferentia](https://aws.amazon.com/machine-learning/inferentia/) is an accelerated Machine Learning (ML) chip, designed by AWS.
 
@@ -8,11 +10,17 @@ Amazon Elastic Compute Cloud (Amazon EC2) [Inf1](https://aws.amazon.com/ec2/inst
 
 This pattern shows you how to monitor the performance of ML chips, used in an Amazon EKS cluster running on Amazon EC2 Inf1 and Inf2 instances.
 
-Amazon Managed Service for Prometheus and Amazon Managed Grafana are open source tools used in this pattern to collect and visualise metrics respectively.
+The collector writes metrics to Amazon Managed Service for Prometheus. Amazon Managed Grafana queries that workspace to visualize them.
 
 Amazon Managed Service for Prometheus is a Prometheus-compatible service that monitors and provides alerts on containerized applications and infrastructure at scale.
 
 Amazon Managed Grafana is a managed service for Grafana, a popular open-source analytics platform that enables you to query, visualize, and alert on your metrics, logs, and traces.
+
+## Architecture
+
+![AWS Inferentia telemetry](../../images/architecture/single-new-eks-inferentia-opensource-observability.svg)
+
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/neuron/inferentia-index.ts).
 
 ## Objective
 
@@ -40,23 +48,24 @@ The rest of the setup to collect and visualise metrics with Amazon Managed Servi
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
 3. Amazon Managed Grafana workspace: To visualize metrics collected, you need an Amazon Managed Grafana workspace. If you have an existing workspace, create an environment variable as described below. To create a new workspace, visit [our supporting example for Amazon Managed Grafana](https://aws-observability.github.io/terraform-aws-observability-accelerator/helpers/managed-grafana/)
@@ -65,7 +74,7 @@ npm install -g aws-cdk
     For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
@@ -73,9 +82,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
     Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -89,14 +98,14 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
     # creates a new token
     export AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
@@ -117,11 +126,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
     --region $AWS_REGION
 ```
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository. 
+6. Verify the project-local CLI with `npx cdk --version`.
 
 7. The actual settings for dashboard urls and EKS managed node group are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory.
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
   "context": {
@@ -174,7 +183,7 @@ aws ec2 describe-instance-type-offerings \
     --region $AWS_REGION
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -183,10 +192,10 @@ make pattern single-new-eks-inferentia-opensource-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-inferentia-opensource... --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-inferentia-opensource-singleneweksgpuopensourc...
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 Let’s verify the resources created by steps above:

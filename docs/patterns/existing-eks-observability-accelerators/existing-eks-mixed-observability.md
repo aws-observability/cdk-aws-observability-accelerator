@@ -1,12 +1,12 @@
-# Single Cluster AWS Mixed Observability
+# Add CloudWatch with OpenTelemetry
+
+<a id="single-cluster-aws-mixed-observability"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster AWS Mixed
-Observability pattern, using AWS native tools such as CloudWatch and X-Ray and Open Source tools such as AWS Distro for
-OpenTelemetry (ADOT) and Prometheus Node Exporter.
+![CloudWatch and X-Ray on an existing cluster](../../images/architecture/existing-eks-mixed-observability.svg)
 
-![Architecture](../images/mixed-diagram.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-mixed-observability-pattern/index.ts).
 
 This example makes use of CloudWatch, as a metric and log aggregation layer, while X-Ray is used as a trace-aggregation
 layer. In order to collect the metrics and traces, we use the Open Source ADOT collector. Fluent Bit is used to export
@@ -30,26 +30,20 @@ managed AWS services.
 
 Ensure that you have installed the following tools on your machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 You will also need:
 
-1. Either an existing EKS cluster, or you can setup a new one with  [Single New EKS Cluster Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
+1. Either an existing EKS cluster, or you can setup a new one with  [EKS cluster starter](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
 
-!!! note If control plane logging is not enabled in the existing cluster, edit `lib/existing-eks-mixed-observability-pattern/index.ts` to include `.enableControlPlaneLogging()` as shown below:
-```typescript
-    ObservabilityBuilder.builder()
-        // some properties
-        .enableControlPlaneLogging()
-        // other properties
-        .build(scope, stackId);
-```
+!!! note "Control plane logs"
+    This pattern imports your cluster. [Check which control plane log types its owner enabled](../../logs.md#inspect-the-control-plane) before looking for events in CloudWatch.
 
 
 1. Edit `~/.cdk.json` by setting the name of your existing cluster:
@@ -62,7 +56,7 @@ You will also need:
     }
 ```
 
-2. Edit `~/.cdk.json` by setting the kubectl role name; if you used Single New EKS Cluster Observability Accelerator to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
+2. Edit `~/.cdk.json` by setting the kubectl role name; if you used EKS cluster starter to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
 
 ```json
     "context": {
@@ -72,7 +66,7 @@ You will also need:
     }
 ```
 
-3. Run the following command from the root of this repository to deploy the pipeline stack:
+3. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -81,7 +75,7 @@ make pattern existing-eks-mixed-observability deploy
 
 ## Verify the resources
 
-Please see [Single New EKS Cluster AWS Mixed Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md).
+Please see [CloudWatch with OpenTelemetry](../single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md).
 
 ## Teardown
 
@@ -91,7 +85,7 @@ You can teardown the whole CDK stack with the following command:
 make pattern existing-eks-mixed-observability destroy
 ```
 
-If you setup your cluster with Single New EKS Cluster Observability Accelerator, you also need to run:
+If you setup your cluster with EKS cluster starter, you also need to run:
 
 ```bash
 make pattern single-new-eks-cluster destroy

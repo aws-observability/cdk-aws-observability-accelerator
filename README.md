@@ -1,52 +1,52 @@
-# AWS Observability Accelerator for CDK
+# AWS Observability Accelerators
+
+<a id="aws-cdk-observability-accelerator"></a>
+
+<a id="aws-observability-accelerator-for-cdk"></a>
 
 ![GitHub](https://img.shields.io/github/license/aws-observability/cdk-aws-observability-accelerator)
 [![Tests](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml/badge.svg)](https://github.com/aws-observability/cdk-aws-observability-accelerator/actions/workflows/e2e.yaml)
 [![go-github release (latest SemVer)](https://img.shields.io/github/v/release/aws-observability/cdk-aws-observability-accelerator?sort=semver)](https://github.com/aws-observability/cdk-aws-observability-accelerator/releases)
 
-Welcome to the `AWS Observability Accelerator for CDK`!
+Where did the time go in an AI request? For a model you run on EKS, an investigation might start with GPU utilization or a serving queue. For a managed agent, it might start with a model invocation or a slow tool call. **AWS Observability Accelerators** brings those questions together in one collection of AWS Native and Open-source AWS CDK patterns, dashboards and investigation guides. [Open the interactive explorer][pattern-explorer].
 
-The AWS Observability Accelerator for CDK is a set of opinionated modules
-to help you set up observability for your AWS environments with AWS Native services and AWS-managed observability services such as Amazon Managed Service for Prometheus,Amazon Managed Grafana, AWS Distro for OpenTelemetry (ADOT) and Amazon CloudWatch.
+[![AWS Observability Accelerators landing page showing one request through metrics, logs and traces][explorer-preview]][pattern-explorer]
 
-One of the fallacies of distributed computing is that observability is optional. It's a prevalent but wrong assumption. To have a reliable and changeable system, you need to have proper observability in place. And this project aims to help you.
+**Try the explorer.** Select **Find a pattern** on the home page. Enter “I already have an EKS cluster and want CloudWatch” to preview its dashboard, architecture and verification steps. Enter “Trace my agent on AgentCore” to open the managed-agent roadmap. To explore the same catalog in Claude Code, Codex, Kiro or Kiro Crew, [connect the local pattern advisor][advisor-guide].
 
-AWS Observability Accelerator for CDK provides patterns with:
+## Choose your starting point
 
-- [x] ADOT Collector monitoring
-- [x] Amazon Cloudwatch dashboards
-- [x] Amazon Managed Grafana Dashboards
-- [x] Amazon Managed Service for Prometheus - Alerting rules
-- [x] Amazon Managed Service for Prometheus - Recording rules
-- [x] Cost monitoring
-- [x] Curated metrics with CloudWatch Container Insights
-- [x] Curated metrics with ADOT and Amazon Service for Prometheus Exporter
-- [x] GPU Infrastructure and Workload monitoring
-- [x] Inferentia Infrastructure and Workload monitoring
-- [x] Istio Service Mesh monitoring
-- [x] NGINX monitoring
-- [x] Java/JMX Workload monitoring
-- [x] Logs using FluentBit and ADOT Exporter
-- [x] Traces collection with ADOT XRAY Exporter
-- [x] Traces collection with XRAY Daemon
+| Track | What you can do | Availability |
+| --- | --- | --- |
+| [Self-managed AI][self-managed] | Deploy NVIDIA GPU or AWS Inferentia telemetry on EKS. Explore planned diagnosis for stalled training, inference queues and time to first token. | Device telemetry available · workload patterns planned |
+| [Managed AI][managed] | Follow a Bedrock model invocation, an AgentCore session in CloudWatch Omni, or a Greenlight tool policy decision. Standalone AgentCore has its own [delivery track][agentcore-track]. | Planned |
+| [AIOps investigations][aiops-guide] | Explore alert intake, read-only EKS investigation and an incident handoff from CloudWatch Omni to AWS Ops Agent. | Planned · [AIOps backlog][aiops-track] |
 
-## Single EKS Cluster AWS Native Observability Accelerator
+**Running an application on EKS?** Choose from 16 deployable CDK stacks and nine additional workload walkthroughs, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 EKS guides][eks-guides].
 
-![AWSNative-Architecture](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/docs/images/cloud-native-arch.png?raw=true)
+## Explore EKS architectures
 
-## Single EKS Cluster Open Source Observability Accelerator
+Compare the collection path for a new cluster with CloudWatch or Prometheus and Grafana. Each [EKS walkthrough][eks-guides] identifies the resources it creates, what you supply and how to verify your telemetry.
 
-![OpenSource-Architecture](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/docs/images/oss-architecture.png?raw=true)
+### CloudWatch on EKS
 
-## Patterns
+<a id="single-eks-cluster-aws-native-observability-accelerator"></a>
 
-The individual patterns can be found in the [`lib`](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib) directory.  Most of the patterns are self-explanatory, for some more complex examples please use this guide and docs/patterns directory for more information.
+![CloudWatch on a new EKS cluster][native-architecture]
+
+### Prometheus and Grafana on EKS
+
+<a id="single-eks-cluster-open-source-observability-accelerator"></a>
+
+![Prometheus and Grafana on a new EKS cluster][oss-architecture]
+
+<a id="patterns"></a>
+
+<!-- --8<-- [start:cdk-setup] -->
 
 ## Usage
 
-Before proceeding, make sure [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) is installed on your machine.
-
-To use this solution, you must have [Node.js](https://nodejs.org/en/) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed. You will also use `make` and `brew` to simplify build and other common actions.
+Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
 
 ### Upgrading from v1.9
 
@@ -64,76 +64,22 @@ Automatically versioned EKS managed add-ons use the EKS-recommended default buil
 
 ### DevContainer Setup
 
-Users can choose this option, if you dont want to run this solution on a mac or ubuntu machine. Please use the dev container configuration in the `.devcontainer` folder with [DevPod](https://devpod.sh/) or any other dev container environment to create a development environment with dependencies such as Node, NPM, aws-cli, aws-cdk, kubectl, helm dependencies for your local development with `cdk-aws-observability-accelerator` solution. 
+Open the checkout in [DevPod](https://devpod.sh/) or a compatible dev container client using `.devcontainer/devcontainer.json`. The configuration selects Node.js 24, the AWS CLI and the CDK CLI. Run the npm and Make commands in [Repo setup](#repo-setup) from the checkout root inside the container.
 
 ### Ubuntu Setup
 
-Follow the below steps to setup and leverage cdk-aws-observability-accelerator in your Ubuntu Linux machine.
-
-1. **Update the package list**
-
-Update the package list to ensure you're installing the latest versions.
+Install Git and GNU Make. Install Node.js 24 using the [Node.js download instructions](https://nodejs.org/en/download/), then verify your tools.
 
 ```bash
 sudo apt update
+sudo apt install git make
+node --version
+npm --version
 ```
 
-2. **Install make**
+Continue with [Repo setup](#repo-setup).
 
-```bash
-sudo apt install make
-```
-
-3. **Install Node.js and npm**
-
-Install Node.js and npm using the NodeSource binary distributions.
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - &&\
-sudo apt-get install -y nodejs
-```
-
-Note: The Node.js package from NodeSource includes npm
-
-4. **Verify Node.js and npm Installation**
-
-Check the installed version of Node.js:
-
-```bash
-node -v
-```
-
-The output should be `v24.x.x`.
-
-Check the installed version of npm:
-
-```bash
-npm -v
-```
-
-Use the npm version bundled with Node.js 24.
-
-5. Install brew on ubuntu by following instructions as detailed in [docs.brew.sh](https://docs.brew.sh/Homebrew-on-Linux)
-
-```bash
- /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-Add Homebrew to your PATH
-
-```sh
-test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
-test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linux  brew/bin/brew shellenv)"
-test -r ~/.bash_profile && echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.bash_profile
-echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.profile
-
-```
-
-Post completing the above, continue from Step: [Repo setup](#repo-setup)
-
-### Mac Setup:
-
-Follow the below steps to setup and leverage `cdk-aws-observability-accelerator` in your local Mac laptop.
+### Mac Setup
 
 Install GNU Make and Node.js 24 with Homebrew. Node.js includes npm.
 
@@ -146,80 +92,32 @@ npm --version
 
 ## Repo setup
 
-1. Clone the `cdk-aws-observability-accelerator` repository
+Clone the repository, enter the checkout and install its locked dependencies. If you use nvm, run `nvm install` in the checkout first to select the version in `.nvmrc`.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
-```
-
-PS: If you are contributing to this repo, please make sure to fork the repo, add your changes and create a PR against it.
-
-2. Once you have cloned the repo, you can open it using your favourite IDE and run the below commands to install the dependencies and build the existing patterns.
-
-- Install project dependencies.
-
-```text
-make deps
-```
-
-- To view patterns that are available to be deployed, execute the following:
-
-```sh
-make build
-```
-
-- To list the existing CDK AWS Observability Accelerator Patterns
-
-```text
+cd cdk-aws-observability-accelerator
+npm ci
+npm run build
 make list
 ```
 
-Note: Some patterns have a hard dependency on AWS Secrets (for example GitHub access tokens). Initially you will see errors complaining about lack of the required secrets. It is normal. At the bottom, it will show the list of patterns which can be deployed, in case the pattern you are looking for is not available, it is due to the hard dependency which can be fixed by following the docs specific to those patterns.
+`make list` prints the available CDK entry points from `bin/`. To choose a pattern with your assistant, install the [pattern advisor][advisor-guide] and use the prompt in the selected guide. The advisor has its own npm dependencies.
 
-```ps1
-To work with patterns use:
-	$ make pattern <pattern-name> <list | deploy | synth | destroy>
-Example:
-	$ make pattern single-new-eks-opensource-observability deploy
-
-Patterns: 
-
-        existing-eks-awsnative-observability
-        existing-eks-mixed-observability
-        existing-eks-opensource-observability
-        multi-acc-new-eks-mixed-observability
-        single-new-eks-automode-awsnative-observability
-        single-new-eks-automode-opensource-observability
-        single-new-eks-awsnative-fargate-observability
-        single-new-eks-awsnative-observability
-        single-new-eks-cluster
-        single-new-eks-cost-monitoring
-        single-new-eks-fargate-opensource-observability
-        single-new-eks-gpu-opensource-observability
-        single-new-eks-graviton-opensource-observability
-        single-new-eks-inferentia-opensource-observability
-        single-new-eks-mixed-observability
-        single-new-eks-opensource-observability
-
-```
-
-- Bootstrap your CDK environment.
+For deployment, configure the AWS CLI for the target account and Region. Follow the chosen pattern's prerequisites, bootstrap the environment if needed and review the diff. These commands use the open-source EKS pattern as an example.
 
 ```sh
+aws sts get-caller-identity
 npx cdk bootstrap
-```
-
-- You can then deploy a specific pattern with the following:
-
-```sh
+make pattern single-new-eks-opensource-observability diff
 make pattern single-new-eks-opensource-observability deploy
 ```
 
-- To access instructions for individual patterns check documentation in `docs/patterns` directory.
+The pattern guide includes verification and teardown. Contributors can fork the repository and open a pull request from their fork.
 
-# Developer Flow
+## Developer Flow
 
-## Modifications
+### Modifications
 
 All files are compiled to the dist folder including `lib` and `bin` directories. For iterative development (e.g. if you make a change to any of the patterns) make sure to run compile:
 
@@ -229,7 +127,7 @@ make compile
 
 The `compile` command is optimized to build only modified files and is fast.
 
-## New Patterns
+### New Patterns
 
 To create a new pattern, please follow these steps:
 
@@ -251,10 +149,47 @@ new SingleNewEksOpenSourceobservabilityPattern(app, 'single-new-eks-opensource')
 
 ## Security
 
-See [CONTRIBUTING](./CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
 
+<!-- --8<-- [end:cdk-setup] -->
+
+## Pattern directory
+
+<details>
+<summary>See all 25 EKS walkthroughs</summary>
+
+**Build an EKS cluster**
+
+[AWS Inferentia telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md) · [CloudWatch on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md) · [CloudWatch on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md) · [CloudWatch on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md) · [CloudWatch with OpenTelemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md) · [Cost allocation with Kubecost](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md) · [EKS cluster starter](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md) · [Grafana on AWS Graviton](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md) · [Grafana on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md) · [Grafana on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md) · [NVIDIA GPU telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md) · [Prometheus and Grafana on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md)
+
+**Use an existing cluster**
+
+[Add CloudWatch to EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md) · [Add CloudWatch with OpenTelemetry](docs/patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability.md) · [Add Prometheus and Grafana to EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability.md)
+
+**Operate across accounts**
+
+[Cross-account EKS observability](docs/patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability.md)
+
+**Extend a stack**
+
+[ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md)
+
+</details>
+
 [v1.10.0-notes]: docs/releases/v1.10.0.md
+[explorer-preview]: docs/images/pattern-explorer.webp
+[pattern-explorer]: https://aws-observability.github.io/cdk-aws-observability-accelerator/
+[advisor-guide]: https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/
+
+[native-architecture]: docs/images/architecture/single-new-eks-awsnative-observability.svg
+[oss-architecture]: docs/images/architecture/single-new-eks-opensource-observability.svg
+[eks-guides]: #pattern-directory
+[self-managed]: docs/self-managed-ai.md
+[managed]: docs/managed-ai.md
+[aiops-guide]: docs/aiops.md
+[agentcore-track]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/250
+[aiops-track]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues?q=is%3Aissue%20is%3Aopen%20label%3Aaiops
