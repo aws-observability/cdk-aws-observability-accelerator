@@ -95,7 +95,7 @@ centralization is out of scope.
 | Add-on | `amazon-cloudwatch-observability` **v8.0.0 or later** (the OTLP endpoint is on by default from 8.0.0). Default pin: `v8.0.1-eksbuild.1`, the EKS default build for Kubernetes 1.35 on 2026-12-25. List builds with `aws eks describe-addon-versions --addon-name amazon-cloudwatch-observability --kubernetes-version <version> --query 'addons[0].addonVersions[].addonVersion'`. |
 | Kubernetes | The pattern default (1.35). The add-on supports 1.23 and later. |
 | Sample images | `public.ecr.aws/docker/library/python:3.15.3-slim` and `ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.67b1`. Nodes need egress to both registries. |
-| Tools | AWS CLI v2, kubectl, Node.js 22.13+, and the accelerator checkout with `npm ci`. |
+| Tools | AWS CLI v2, kubectl, Node.js 24, and the accelerator checkout with `npm ci`. |
 
 ## Configure
 
