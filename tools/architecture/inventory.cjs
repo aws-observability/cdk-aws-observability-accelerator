@@ -133,7 +133,9 @@ function installations() {
                 assert(flux, "Cannot read documented Flux repository in " + file);
                 overrides.fluxRepository = JSON.parse(flux[2]);
             }
-            entries.push({ guide, pattern, overrides });
+            // A guide that deploys a catalog pattern is recorded under its catalog ID.
+            // Workload guides share a pattern, so each keeps its own guide name.
+            entries.push({ guide, key: base ? guide : pattern, pattern, overrides });
         }
     }
     return entries.sort((a, b) => a.guide.localeCompare(b.guide, "en"));
@@ -304,7 +306,7 @@ async function main() {
         const entries = installations();
         const patterns = {};
         for (const entry of entries) {
-            patterns[entry.guide] = await describe(entry, path.join(temp, entry.guide));
+            patterns[entry.key] = await describe(entry, path.join(temp, entry.guide));
             process.stdout.write(entry.guide + "\n");
         }
         const result =
