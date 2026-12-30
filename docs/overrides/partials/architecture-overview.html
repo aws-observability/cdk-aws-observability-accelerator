@@ -1,0 +1,22 @@
+<section class="architecture-section" id="architecture" aria-labelledby="architecture-title">
+  <div class="explorer-wrap">
+    <div class="architecture-heading">
+      <div><p class="eyebrow">Reference architectures</p><h2 id="architecture-title">Inside an EKS stack</h2></div>
+      <p>Compare what runs inside your cluster, which AWS services receive telemetry and which resources you supply.</p>
+    </div>
+    <fieldset class="map-picker">
+      <legend>Choose an architecture</legend>
+      {% for value, label in [('native','CloudWatch'), ('open','Prometheus + Grafana'), ('both','Compare both')] %}
+        <input type="radio" name="map-choice" id="map-choice-{{ value }}" value="{{ value }}"{% if loop.first %} checked{% endif %}><label for="map-choice-{{ value }}">{{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <div class="map-comparison">
+      {% for name, id, diagram in [('native','single-new-eks-awsnative-observability',overview_maps.native), ('open','single-new-eks-opensource-observability',overview_maps.open)] %}
+        {% set pattern = patterns | selectattr('id','equalto',id) | first %}
+        <div class="map-example map-example-{{ name }}">{{ diagram }}
+          <a class="map-guide" href="{{ pattern.guide | url }}#architecture">Open {{ 'CloudWatch' if name == 'native' else 'Prometheus and Grafana' }} walkthrough <span aria-hidden="true">→</span></a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

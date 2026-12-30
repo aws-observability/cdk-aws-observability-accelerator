@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
@@ -67,6 +68,6 @@ export default class SingleNewEksAWSNativeFargateobservabilityConstruct {
             .enableFargatePatternAddOns()
             .clusterProvider(fargateClusterProvider)
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('CloudWatch on EKS Fargate', collectorStackProps));
     }
 }

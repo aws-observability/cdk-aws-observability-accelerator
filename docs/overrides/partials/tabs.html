@@ -1,0 +1,29 @@
+{% macro tab(item, section) %}
+  {% if item.children %}
+    {{ tab(item.children | first, section) }}
+  {% else %}
+    {% set icon, compact = {
+      'Explore': ('compass-outline', 'Explore'),
+      'Amazon EKS': ('layers-triple-outline', 'EKS'),
+      'Managed AI': ('vector-polyline', 'Managed'),
+      'AIOps': ('pulse', 'AIOps'),
+      'Signals': ('chart-timeline-variant', 'Signals'),
+      'Resources': ('book-open-page-variant-outline', 'Guides')
+    }.get(section.title, ('bookmark-outline', section.title)) %}
+    <li data-section="{{ section.title | lower | replace(' ', '-') }}" class="md-tabs__item{% if section.active %} md-tabs__item--active{% endif %}">
+      <a href="{{ item.url | url }}" class="md-tabs__link"{% if section.active %} aria-current="{{ 'page' if page and page.url == item.url else 'location' }}"{% endif %}>
+        <span class="tab-glyph" aria-hidden="true">{% include '.icons/material/' ~ icon ~ '.svg' %}</span>
+        <span class="tab-title">{{ section.title }}</span><span class="tab-compact">{{ compact }}</span>
+      </a>
+    </li>
+  {% endif %}
+{% endmacro %}
+<nav class="md-tabs project-tabs" aria-label="Site sections" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      {% for section in nav.items %}
+        {{ tab(section, section) }}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>

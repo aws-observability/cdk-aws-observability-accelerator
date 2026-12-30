@@ -1,0 +1,27 @@
+name: Publish documentation site
+
+on:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Documentation site
+    uses: ./.github/workflows/docbuild.yml
+
+  deploy:
+    name: Publish documentation
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --prefer-binary -r docs-requirements.txt
+      - run: mkdocs gh-deploy --force

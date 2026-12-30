@@ -1,10 +1,12 @@
-# Single Cluster Opensource Observability - Fargate
+# Grafana on EKS Fargate
+
+<a id="single-cluster-opensource-observability-fargate"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Fargate Open Source Observability pattern using open source tooling such as AWS Distro for Open Telemetry (ADOT), FluentBit (Logs), Amazon Managed Service for Prometheus and Amazon Managed Grafana:
+![Fargate metrics and pod logs](../../images/architecture/single-new-eks-fargate-opensource-observability.svg)
 
-![Architecture](../images/OSSFargate_Arch.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-fargate-opensource-observability-pattern/index.ts).
 
 ### Metrics and Traces
 AWS Distro for OpenTelemetry (ADOT) is a secure, AWS-supported distribution of the OpenTelemetry project. With ADOT, users can instrument their applications just once to send correlated metrics and traces to multiple monitoring solutions. 
@@ -14,7 +16,7 @@ The ADOT Collector has the concept of a pipeline which comprises three key types
 In the above architecture, the kubelet on a worker node in a Kubernetes cluster exposes resource metrics such as CPU, memory, disk, and network usage at the /metrics/cadvisor endpoint. However, in EKS Fargate networking architecture, a pod is not allowed to directly reach the kubelet on that worker node. Hence, the ADOT Collector calls the Kubernetes API Server to proxy the connection to the kubelet on a worker node, and collect kubelet's cAdvisor metrics for workloads on that node. These metrics are made available in Prometheus format. Therefore, the collector uses an instance of Prometheus Receiver as a drop-in replacement for a Prometheus server and scrapes these metrics from the Kubernetes API server endpoint. Using Kubernetes service discovery, the receiver can discover all the worker nodes in an EKS cluster. Hence, more than one instances of ADOT Collector will suffice to collect resource metrics from all the nodes in a cluster. Having a single instance of ADOT collector can be overwhelming during higher loads so always recommend to deploy more than one collector.
 
 ### Logs
-With Amazon EKS on Fargate, you can deploy pods without allocating or managing your Kubernetes nodes. This removes the need to capture system-level logs for your Kubernetes nodes. To capture the logs from your Fargate pods, we use Fluent Bit to forward the logs directly to CloudWatch. This enables you to automatically route logs to CloudWatch without further configuration or a sidecar container for your Amazon EKS pods on Fargate. For more information about this, see [Fargate logging](https://docs.aws.amazon.com/eks/latest/userguide/fargate-logging.html) in the Amazon EKS documentation and [Fluent Bit for Amazon EKS](http://aws.amazon.com/blogs/containers/fluent-bit-for-amazon-eks-on-aws-fargate-is-here/) on the AWS Blog. This solution captures the STDOUT and STDERR input/output (I/O) streams from your container and sends them to CloudWatch through Fluent Bit, based on the Fluent Bit configuration established for the Amazon EKS cluster on Fargate
+Fargate's built-in Fluent Bit router reads container stdout and stderr. This stack configures its CloudWatch Logs output with the `aws-observability/aws-logging` ConfigMap. Delivery depends on the execution role of the Fargate profile that matches the pod. [EKS Fargate logging](https://docs.aws.amazon.com/eks/latest/userguide/fargate-logging.html)
 
 ## Objective
 
@@ -31,15 +33,15 @@ With Amazon EKS on Fargate, you can deploy pods without allocating or managing y
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern till step 7.
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern till step 7.
 At step 8, execute the following
 
 ```bash
@@ -50,10 +52,10 @@ make pattern single-new-eks-fargate-opensource-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-fargate-opensource-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-fargate-op-singleneweksfargateopens-xxxxxxxx
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 
@@ -62,27 +64,8 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-```
-Output:
-NAME                                   STATUS   ROLES    AGE   VERSION               INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION                  CONTAINER-RUNTIME
-fargate-ip-10-0-100-154.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.100.154   <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-102-67.ec2.internal    Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.102.67    <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-121-124.ec2.internal   Ready    <none>   7d11h   v1.27.1-eks-2f008fe   10.0.121.124   <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-135-174.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.135.174   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-135-90.ec2.internal    Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.135.90    <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-136-121.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.136.121   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-138-15.ec2.internal    Ready    <none>   2d8h    v1.27.6-eks-f8587cb   10.0.138.15    <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-139-227.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.139.227   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-148-152.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.148.152   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-151-22.ec2.internal    Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.151.22    <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-158-82.ec2.internal    Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.158.82    <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-161-151.ec2.internal   Ready    <none>   2d8h    v1.27.6-eks-f8587cb   10.0.161.151   <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-164-251.ec2.internal   Ready    <none>   87m     v1.27.6-eks-f8587cb   10.0.164.251   <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-165-99.ec2.internal    Ready    <none>   2d9h    v1.27.1-eks-2f008fe   10.0.165.99    <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-167-115.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.167.115   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-178-170.ec2.internal   Ready    <none>   12d     v1.27.1-eks-2f008fe   10.0.178.170   <none>        Amazon Linux 2   5.10.192-182.736.amzn2.x86_64   containerd://1.6.6
-fargate-ip-10-0-186-44.ec2.internal    Ready    <none>   87m     v1.27.6-eks-f8587cb   10.0.186.44    <none>        Amazon Linux 2   5.10.192-183.736.amzn2.x86_64   containerd://1.6.6
-```
+
+After a workload is scheduled on Fargate, check that its node reports `Ready` and that the pod is running. Fargate creates compute for scheduled pods.
 
 ```bash
 kubectl get pods -o wide -A
@@ -147,7 +130,7 @@ You can also visualize cluster metrics for specific namespaces by clicking on a 
 
 ### Deploy Sample Java Workload
 
-We'll deploy a sample java workload in our newly created EKS cluster running on AWS Fargate. To do that, follow the instructions in [New EKS Cluster Java Open Source Observability Accelerator](./single-new-eks-java-opensource-observability.md) pattern till step number 4.
+We'll deploy a sample java workload in our newly created EKS cluster running on AWS Fargate. To do that, follow the instructions in [JVM metrics with JMX](./single-new-eks-java-opensource-observability.md) pattern till step number 4.
 
 Since we're deploying the sample workload on AWS Fargate compute, we need to create a Fargate profile for running the java application.
 
@@ -174,7 +157,7 @@ singleneweksfargateopensourceo-8faabc1806d44e4bb0f656aa6785e276 grafana-operator
 singleneweksfargateopensourceo-8faabc1806d44e4bb0f656aa6785e276 opentelemetry-operator-system   <none>          arn:aws:iam::200202725330:role/single-new-eks-fargate-op-singleneweksfargateopens-FDF881YCTAAT  subnet-0d9ae01b957d93732,subnet-07e7079de2ee19ee1,subnet-0d1f688becf9864ff        <none>  ACTIVE
 ```
 
-Now run step 5 of the instructions at [New EKS Cluster Java Open Source Observability Accelerator](./single-new-eks-java-opensource-observability.md) pattern.
+Now run step 5 of the instructions at [JVM metrics with JMX](./single-new-eks-java-opensource-observability.md) pattern.
 
 Check whether the Sample Java Workload got deployed successfully
 
@@ -194,8 +177,7 @@ You should now see a new dashboard named `Java/JMX`, under `Observability Accele
 
 ## Viewing Logs
 
-Amazon EKS on Fargate offers a built-in log router based on Fluent Bit. This means that you don't explicitly run a Fluent Bit container as a sidecar, but Amazon runs it for you. All that you have to do is configure the log router. The configuration happens through a dedicated [`ConfigMap`](../../../lib/common/resources/fluent-bit/fluent-bit-fargate-config.ytpl). Logs are collected and exported to Amazon CloudWatch Logs, which enables you to centralize the logs from all of your systems, applications,
-and AWS services that you use, in a single, highly scalable service. By default, the logs are exported to us-east-1 region but you can modify the `ConfigMap` for your region of choice. At least one supported `OUTPUT` plugin has to be provided in the `ConfigMap` to enable logging. You can also modify the destination from cloudwatch to Cloudwatch (default), Amazon OpenSearch Service or Kinesis Data Firehose. Read more about [EKS Fargate logging](https://docs.aws.amazon.com/eks/latest/userguide/fargate-logging.html).
+The router writes to the `fargate-observability` log group. The stack grants log delivery on the custom profile for the observability namespaces. The default profile for `default` and `kube-system` only has the EKS pod execution policy. Grant CloudWatch Logs write permissions on the matching profile's execution role before expecting those workloads' logs. [Default profile tracking issue](https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/226)
 
 ![fargate-fluentbit](../images/logs-fargate-fluentbit.png)
 

@@ -1,4 +1,4 @@
-name: "E2E Pipeline for CDK Observability Accelerator"
+name: "E2E Pipeline for AWS CDK Observability Accelerator"
 on:
   issue_comment:
     types: [created]
