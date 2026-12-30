@@ -297,7 +297,7 @@
       "prerequisites": "A bootstrapped account with available EKS Fargate capacity.",
       "cost": "EKS control plane, Fargate pods and CloudWatch telemetry.",
       "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
-      "verifyCommand": "kubectl get pods -A",
+      "verifyCommand": "kubectl get pods -n default -o wide",
       "preview": {
         "image": "patterns/images/holly-fargate-metrics.png",
         "title": "CloudWatch · Fargate workload metrics"
@@ -317,7 +317,7 @@
       "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.",
       "cost": "Fargate pods, AMP ingestion and storage, and Grafana.",
       "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.",
-      "verifyCommand": "kubectl get pods -A",
+      "verifyCommand": "kubectl get pods -n default -o wide",
       "preview": {
         "image": "patterns/images/cluster-dashboard-fargate-oss.png",
         "title": "Grafana · Fargate resources"
@@ -397,7 +397,7 @@
       "prerequisites": "A Route 53 hosted zone for the secured Kubecost endpoint and the guide’s CDK context.",
       "cost": "EKS compute, AMP, load balancer, DNS and associated telemetry.",
       "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.",
-      "verifyCommand": "kubectl get pods -A",
+      "verifyCommand": "kubectl get pods -n kubecost",
       "preview": {
         "image": "patterns/images/kubecost-dashboard.png",
         "title": "Kubecost · Cost allocation"
