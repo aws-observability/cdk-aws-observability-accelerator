@@ -1,0 +1,15 @@
+Product icons identify the assistant setup instructions. Each mark belongs to its respective owner.
+
+Claude Code — Anthropic's published extension icon
+https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code
+
+Codex — OpenAI's Codex app artwork
+https://openai.com/codex/
+https://images.ctfassets.net/kftzwdyauwt9/YgXvGzKvVcDvpJGOFyroe/777616dd860276400c9c955688dce373/codex-app.png.png
+
+Kiro — Kiro's published app icon
+https://kiro.dev/
+https://kiro.dev/apple-icon.png
+
+Kiro Crew — Kiro Crew's public app icon
+https://github.com/kirodotdev/KiroCrew/blob/45b90150946d8977599cc5dce2f1a7ca8dcf242e/site/public/kirocrew-logo.png
