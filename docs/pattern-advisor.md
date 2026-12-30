@@ -26,7 +26,7 @@ cd cdk-aws-observability-accelerator
 
 <!-- advisor-preview-checkout -->
 
-If you use nvm, these commands install and select the Node.js version in `.nvmrc`. You can also install Node.js 24 using the official installer. [Node.js downloads](https://nodejs.org/en/download/)
+If you use nvm, these commands install and select the Node.js version in `.nvmrc`. You can also install Node.js 24 using the official installer. This project tests the advisor on Node.js 24, and its package accepts 22.13 or later. [Node.js downloads](https://nodejs.org/en/download/)
 
 ```bash
 nvm install
