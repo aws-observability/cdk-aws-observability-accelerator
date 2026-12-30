@@ -13,7 +13,7 @@ const vocabulary = {
     EC2: /\b(ec2|managed node groups?|worker nodes?)\b/i,
   },
   destination: {
-    CloudWatch: /\b(cloud\s?watch|aws[- ]native|container insights)\b/i,
+    CloudWatch: /\b(cloud[-\s]?watch|aws[- ]native|container insights)\b/i,
     "AMP + Grafana": /\b(amp|prometheus|grafana|open[- ]source|oss)\b/i,
     "ADOT + CloudWatch": /\b(mixed|hybrid telemetry|adot (?:to|with) cloudwatch|opentelemetry (?:to|with) cloudwatch)\b/i,
     "Kubecost + AMP": /\b(kube[- ]?cost|cost[- ](?:monitoring|allocations?)|(?:monitor|allocat(?:e|ing)|track(?:ing)?) (?:my |our |the )?(?:eks |kubernetes |k8s |cluster |namespace )?(?:costs?|spend(?:ing)?))\b/i,
@@ -29,7 +29,7 @@ const vocabulary = {
 // "Low-cost monitoring" describes a budget, not a request for a cost dashboard.
 const budget = /\b(?:low(?:er|est)?|minimal|zero|no-)[- ]?costs?\b/gi;
 
-const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
+const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks[- ]?anywhere|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new[- ]?relic|azure|honeycomb)\b/i;
 // A collection or roadmap can answer a request without inventing a deployable stack.
 const agentCoreRoadmap = {
   title: "AgentCore observability", guide: "agentcore/",
@@ -194,7 +194,7 @@ export function recommend(patterns, request = "", filters = {}) {
   const text = request.trim();
   const exact = patterns.find(pattern => pattern.id === text);
   const features = exact ? { ids: [], rest: "" } : findFeatures(patterns, text);
-  const { include, exclude } = parse(exact ? "" : features.rest);
+  const { include, exclude } = parse(exact ? "" : features.rest.replace(new RegExp(unsupported, "gi"), " "));
   if (!exact && /^(?:single-new-eks-|existing-eks-|multi-acc-new-eks-)\S+$/.test(text)) {
     return { status: "unsupported", message: "That pattern ID is not in the released catalog.", matches: [] };
   }
@@ -206,8 +206,8 @@ export function recommend(patterns, request = "", filters = {}) {
     const message = resource.overview || resource.title + " is on the roadmap.";
     return { status, message, resource, matches: [] };
   }
-  const unsupportedTerm = unsupported.exec(text);
-  if (!exact && unsupportedTerm && !isNegated(text, unsupportedTerm)) {
+  const unsupportedTerm = [...text.matchAll(new RegExp(unsupported, "gi"))].find(match => !isNegated(text, match));
+  if (!exact && unsupportedTerm) {
     return { status: "unsupported", message: "The released catalog has no qualified pattern for “" + unsupportedTerm[0] + "”.", matches: [] };
   }
   const understood = features.ids.length > 0 || Object.values(include).some(v => v.length) || Object.values(exclude).some(v => v.length);
