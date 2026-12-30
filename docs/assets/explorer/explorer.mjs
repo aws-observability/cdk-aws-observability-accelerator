@@ -76,7 +76,7 @@ function update() {
   const count = result.matches.length;
   get("result-count").textContent = active
     ? (count ? count + " matching pattern" + (count === 1 ? "" : "s") : result.message)
-    : patterns.length + " EKS patterns";
+    : patterns.length + " deployable EKS patterns";
   const roadmapResult = get("roadmap-result");
   roadmapResult.hidden = !result.resource;
   if (result.resource) {
