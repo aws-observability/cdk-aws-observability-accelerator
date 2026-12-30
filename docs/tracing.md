@@ -89,7 +89,7 @@ Stop port forwarding with Ctrl+C. If you deployed the demo, remove it with `kube
 
 ## Resources
 
-- [ADOT tracing with AWS X-Ray](https://aws-otel.github.io/docs/getting-started/x-ray)
+- [ADOT tracing with AWS X-Ray](https://aws-otel.github.io/docs/getting-started/x-ray/)
 - [EKS Auto Mode pattern implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/automode.ts)
 - [One Observability Workshop](https://catalog.workshops.aws/observability/en-US/)
 
