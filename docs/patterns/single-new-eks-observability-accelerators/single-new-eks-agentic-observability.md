@@ -246,6 +246,8 @@ Open the project **EKS agents**, then **Tracing**. Each request is one trace:
 
 ![Langfuse trace in fixture mode](../images/agentic-observability/langfuse-trace-fixture.png)
 
+*Fixture mode in Langfuse v4.98.0, 25 December 2026.*
+
 In Bedrock mode the same request gives the same trace shape. The generations show the Claude Haiku 4.5 inference profile, its token usage and the cost Langfuse calculates from it. One request made two Bedrock calls, 1,557 tokens in total, about $0.002:
 
 ```console
@@ -261,6 +263,8 @@ PASS: agent root, tool span, 2 gateway generations, 1557 tokens counted once, co
 ```
 
 ![Langfuse trace in Bedrock mode](../images/agentic-observability/langfuse-trace-bedrock.png)
+
+*Bedrock mode in Langfuse v4.98.0, 25 December 2026.*
 
 Token usage is reported once. Bifrost reports it on the model generation, and the agent removes its own copy from the `chat` span so the trace total is not doubled. The fixture model reports deterministic token counts and has no price, so its costs show `$0.00`.
 
