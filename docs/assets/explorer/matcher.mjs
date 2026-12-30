@@ -99,8 +99,25 @@ export function choices(patterns, key) {
   return [...new Set(patterns.map(pattern => pattern[key]))].sort();
 }
 
+const negator = "\\b(?:not|no|never|without|avoid(?:ing)?|exclud(?:e|ing)|skip(?:ping)?|except(?: for)?|other than|(?:anything|everything|all) but|" +
+  "instead of|rather than|cannot|(?:do|does|did|is|are|ca|could|wo|would)n['’]?t)\\s+";
+const filler = "(?:(?:want|need|wish|like|plan|planning|going|to|use|using|have|having|require|include|including|create|creating|deploy|" +
+  "deploying|run|running|install|add|send|sending|really|currently|yet|be|interested|looking|in|for|on|into|with|" +
+  "metrics|logs|traces|data|telemetry|anything|a|an|any|the|my|our|another|amazon|aws|managed)\\s+)*";
+// Up to four words of a listed item, stopping where the request turns to something it does want.
+const item = "(?:(?!(?:or|nor|and|but|with|want|need|use|using|on|for|to)\\b)[\\w+-]+\\s*){1,4}";
+const negated = new RegExp(negator + filler + "$", "i");
+const negatedList = new RegExp(negator + filler + "(?:" + item + "(?:,\\s*|,?\\s*\\bn?or\\s+))+" + filler + "$", "i");
+const listContinues = new RegExp("^(?:\\s*,\\s*" + item + ")*,?\\s*\\bn?or\\b", "i");
+const declined = /^\s+(?:(?:is|are)\s+not|(?:is|are)n['’]?t|not)\s+(?:needed|required|wanted|necessary|allowed|an option)\b/i;
+
 function isNegated(text, match) {
-  return /\b(?:not|without|avoid(?:ing)?|exclude|no|don't (?:want|need|use))\s+(?:(?:a|an|any|using|the)\s+)?$/i.test(text.slice(0, match.index));
+  const before = text.slice(0, match.index);
+  const after = text.slice(match.index + match[0].length);
+  if (/\bwhy (?:not|don['’]?t (?:we|i))\s+(?:use\s+)?$/i.test(before)) return false;
+  if (negated.test(before) || /\bnon-$/i.test(before) || declined.test(after)) return true;
+  // "without Grafana, Prometheus or CloudWatch" rules out every item. "not Grafana, CloudWatch" asks for the second.
+  return negatedList.test(before) && (/\bn?or\s+(?:an?\s+|the\s+)?$/i.test(before) || listContinues.test(after));
 }
 
 function accepts(pattern, key, value) {
@@ -136,8 +153,11 @@ function parse(request) {
     include[key] = [];
     exclude[key] = [];
     for (const [value, phrase] of Object.entries(options)) {
-      const match = phrase.exec(text);
-      if (match) (isNegated(text, match) ? exclude : include)[key].push(value);
+      const mentions = [...text.matchAll(new RegExp(phrase, "gi"))];
+      const wanted = mentions.filter(match => !isNegated(text, match)).map(match => match[0].toLowerCase());
+      const unwanted = mentions.map(match => match[0].toLowerCase()).filter(word => !wanted.includes(word));
+      if (wanted.length) include[key].push(value);
+      if (unwanted.length) exclude[key].push(value);
     }
   }
   const destinations = include.destination;
