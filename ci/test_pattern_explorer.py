@@ -380,8 +380,21 @@ def check(browser, url, screenshots):
     offline.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
     page = offline.new_page()
     page.goto(url)
-    expect(page.locator(".pattern-card:visible")).to_have_count(17)
-    expect(page.get_by_text("Browse the 17 EKS patterns")).to_be_visible()
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    deployable = len(json.loads((docs / "patterns.json").read_text())["patterns"])
+    workload = len(list((docs / "patterns").glob("*/*.md"))) - deployable
+    expect(page.locator(".pattern-card:visible")).to_have_count(deployable)
+    expect(page.get_by_text(f"Browse the {deployable} deployable EKS patterns")).to_be_visible()
+    expect(page.locator(".catalog-counts")).to_have_text(
+        f"{deployable} patterns each deploy a stack. "
+        f"{workload} workload guides add a signal or feature to one of them."
+    )
+    expect(page.locator(".md-copyright")).to_contain_text(
+        re.compile(r"Built from commit [0-9a-f]{7}( with local changes)? on \d{4}-\d{2}-\d{2}\.")
+    )
+    expect(page.locator(".signal-request")).to_contain_text("Illustrative values")
+    for description in page.locator(".signal-description").all():
+        expect(description).to_contain_text("Illustrative example.")
     direct_map = page.locator("#preview-map")
     expect(direct_map).to_have_attribute("href", re.compile(r"patterns/.+/#architecture$"))
     page.get_by_role("link", name="Find a pattern", exact=True).press("Enter")
