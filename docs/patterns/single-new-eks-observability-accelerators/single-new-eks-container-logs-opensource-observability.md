@@ -1,21 +1,37 @@
-# Single Cluster Open Source Observability - Container Logs Collection
+---
+title: "Container logs with ADOT"
+description: "Send EKS workload logs to CloudWatch Logs and look up events from a running container."
+advisor_base: "single-new-eks-opensource-observability"
+---
+
+# Container logs with ADOT
+
+<a id="single-cluster-open-source-observability-container-logs-collection"></a>
+
+## Architecture
+
+![Container logs through ADOT](../../images/architecture/single-new-eks-container-logs-opensource-observability.svg)
+
+[View the collector configuration](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/common/resources/otel-collector-config.yml).
 
 ## Objective
 
-Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _New EKS Cluster Open Source Observability Accelerator_ to forward container logs to cloud watch using ADOT containers log collector.
+The filelog receiver tails pod log files on the node that hosts the collector. This pattern runs the collector as a Deployment. Pods on other nodes need a log collector on their own node for complete coverage.
+
+Following the [announcement](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) of logs support in AWS Distro for OpenTelemetry, this pattern demonstrates how to use the _Prometheus and Grafana on EKS_ to forward container logs to cloud watch using ADOT containers log collector.
 
 ## Prerequisites
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern, except for step 7, where you need to replace "context" in `~/.cdk.json` with the following:
 
 ```typescript
   "context": {

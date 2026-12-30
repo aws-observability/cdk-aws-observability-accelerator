@@ -21,5 +21,7 @@ jobs:
       - run: make build
       - name: Test synthesized pattern templates
         run: npm test -- --runInBand --silent
+      - name: Compare architecture inventories with CDK synthesis
+        run: node tools/architecture/inventory.cjs --check
       - name: Load all CDK pattern entry points
         run: make test-all

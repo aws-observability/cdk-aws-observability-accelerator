@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { kubernetesVersion } from '../common/cluster-config';
 import { Construct } from 'constructs';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -22,6 +23,6 @@ export default class SingleNewEksAutoModeAWSNativeObservabilityPattern {
             .clusterProvider(cluster)
             .enableNativePatternAddOns()
             .enableControlPlaneLogging()
-            .build(scope, stackId);
+            .build(scope, stackId, patternStackProps('CloudWatch on EKS Auto Mode'));
     }
 }

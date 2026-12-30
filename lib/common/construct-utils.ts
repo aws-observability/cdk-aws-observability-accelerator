@@ -9,6 +9,10 @@ export function errorHandler(app: cdk.App, ...message: string[]) {
     new EmptyStack(app);
 }
 
+export function patternStackProps(title: string, props: cdk.StackProps = {}): cdk.StackProps {
+    return { ...props, description: `AWS CDK Observability Accelerator - ${title}` };
+}
+
 export function configureApp(logLevel? : number): cdk.App {
     logger.settings.minLevel = logLevel ?? 2; // debug., 3 info
     logger.settings.hideLogPositionForProduction = true;

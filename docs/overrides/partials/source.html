@@ -1,0 +1,17 @@
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon" aria-hidden="true">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    <span class="repo-name">{{ config.repo_name }}</span>
+    <ul class="md-source__facts md-source__facts--snapshot">
+      {% for key, value in config.extra.github_facts.items() %}
+        {% set label = {"version": "Version", "stars": "Stars", "forks": "Forks"}[key] %}
+        <li class="md-source__fact md-source__fact--{{ key }}" title="{{ label }} at build time">
+          <span class="repo-stat-label">{{ label }} </span>{% if value is not none %}{{ value | e }}{% else %}<span aria-hidden="true">–</span><span class="repo-stat-label">unavailable</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</a>

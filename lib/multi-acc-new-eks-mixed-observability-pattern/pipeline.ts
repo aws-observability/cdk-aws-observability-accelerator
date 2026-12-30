@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
 import { kubernetesVersion } from '../common/cluster-config';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
@@ -35,6 +36,16 @@ export interface PipelineMultiEnvMonitoringProps {
     prodEnv2: cdk.Environment;
     pipelineEnv: cdk.Environment;
     monitoringEnv: cdk.Environment;
+}
+
+const patternTitle = 'Cross-account EKS observability';
+
+function describeStage(builder: blueprints.AsyncStackBuilder, role: string): blueprints.AsyncStackBuilder {
+    const title = `${patternTitle} - ${role}`;
+    return {
+        build: (scope, id, props) => builder.build(scope, id, patternStackProps(title, props)),
+        buildAsync: (scope, id, props) => builder.buildAsync(scope, id, patternStackProps(title, props)),
+    };
 }
 
 /*
@@ -115,7 +126,7 @@ export class PipelineMultiEnvMonitoring {
 
         const ampStage: blueprints.StackStage = {
             id: PROD1_ENV_ID,
-            stackBuilder: blueprintAmp
+            stackBuilder: describeStage(blueprintAmp
                 .name(PROD1_ENV_ID)
                 .clone(context.prodEnv1.region, context.prodEnv1.account)
                 .version(kubernetesVersion(scope))
@@ -123,7 +134,7 @@ export class PipelineMultiEnvMonitoring {
                     builder: CreateIAMRoleNestedStack.builder(AMPAccessRoleStackProps),
                     id: "amp-ds-trustrole-nested-stack"
                 }))
-                .addOns(prodArgoCDAddOnConfig)
+                .addOns(prodArgoCDAddOnConfig), 'Prometheus workload account')
         };
 
         // Props for cross-account trust role in PROD2 account to trust AMG from MON account, inorder to access PROD2's CloudWatch data
@@ -136,14 +147,14 @@ export class PipelineMultiEnvMonitoring {
 
         const cwStage: blueprints.StackStage = {
             id: PROD2_ENV_ID,
-            stackBuilder: blueprintCloudWatch
+            stackBuilder: describeStage(blueprintCloudWatch
                 .name(PROD2_ENV_ID)
                 .clone(context.prodEnv2.region, context.prodEnv2.account)
                 .addOns(new blueprints.NestedStackAddOn({
                     builder: CreateIAMRoleNestedStack.builder(CWAccessRoleStackProps),
                     id: "cloudwatch-iam-nested-stack"
                 }))
-                .addOns(prodArgoCDAddOnConfig)
+                .addOns(prodArgoCDAddOnConfig), 'CloudWatch workload account')
         };
 
         pipeline.wave({
@@ -181,23 +192,23 @@ export class PipelineMultiEnvMonitoring {
 
         const monStage: blueprints.StackStage = {
             id: MON_ENV_ID,
-            stackBuilder: blueprintAmg
+            stackBuilder: describeStage(blueprintAmg
                 .name(MON_ENV_ID)
                 .clone(context.monitoringEnv.region, context.monitoringEnv.account)
                 .addOns(new blueprints.NestedStackAddOn({
                     builder: AmgIamSetupStack.builder(AmgIamSetupStackProps),
                     id: "amg-iam-nested-stack"
                 }))
-                .addOns(goArgoCDAddOnConfig)
+                .addOns(goArgoCDAddOnConfig), 'Grafana monitoring account')
         };
 
         // adding monitoring env setup as separate stage
         pipeline.stage(monStage);
 
-        pipeline.build(scope, "multi-account-COA-pipeline", {
+        pipeline.build(scope, "multi-account-COA-pipeline", patternStackProps(patternTitle, {
             ...collectorStackProps,
             env: context.pipelineEnv
-        });
+        }));
 
     }
 }
