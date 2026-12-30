@@ -80,6 +80,8 @@ nav:
       - Container logs with ADOT: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
       - Cost allocation with Kubecost: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
       - AWS Inferentia telemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+      - AI agent traces in Langfuse: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+      - AI agent sessions in CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
     - EKS cluster starter: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
   - Managed AI:
     - Bedrock and AgentCore roadmap: managed-ai.md

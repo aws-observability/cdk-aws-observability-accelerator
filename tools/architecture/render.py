@@ -680,6 +680,59 @@ def assistant():
     return d
 
 
+def agentic():
+    d = Diagram(
+        "AI agent tracing with Langfuse",
+        "CDK provisions an EKS Auto Mode cluster. The agent and the Bifrost gateway export OTLP traces straight to Langfuse, with no shared collector. Model requests go through Bifrost to the fixture model by default, or to Amazon Bedrock.",
+        585,
+    )
+    d.zone("region", (16, 18, 1048, 547), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 358), "EKS Auto Mode cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("agents", (58, 130, 260, 205), "agents namespace", "compute", "eks")
+    d.zone("gateway", (400, 130, 240, 205), "llm-gateway namespace", "compute", "eks")
+    d.zone("tracing", (722, 130, 300, 205), "langfuse namespace", "compute", "eks")
+    d.node("agent", "agents", (74, 178, 228, 62), "eks-sample-agent", "Strands agent and runbook tool", "agent")
+    d.node("fixture", "agents", (74, 262, 228, 62), "fixture-model", "Default deterministic model")
+    d.node("bifrost", "gateway", (416, 178, 208, 62), "Bifrost", "LLM gateway", "operator")
+    d.node("langfuse", "tracing", (738, 178, 268, 62), "Langfuse", "Self-hosted or your project", "stack")
+    d.node("eso", "eks", (738, 352, 268, 58), "External Secrets", "Syncs the Langfuse keys", "operator")
+    d.node("bedrock", "region", (416, 480, 208, 62), "Amazon Bedrock", "Configured model only", "model")
+    d.node("secrets", "region", (738, 480, 268, 62), "AWS Secrets Manager", "Langfuse API keys", "key")
+    d.wire("agent", "bifrost", "model request", start="e", end="w", at=(359, 183))
+    d.wire("bifrost", "fixture", "fixture mode", start="s", end="e", via=[(520, 293)], at=(460, 286))
+    d.wire("bifrost", "bedrock", "Bifrost mode", start="s", end="n", sf=0.75, tf=0.75, at=(572, 455))
+    d.wire("agent", "langfuse", "agent and tool spans", start="n", end="n", via=[(188, 114), (872, 114)], at=(545, 108))
+    d.wire("bifrost", "langfuse", "OTLP spans", start="e", end="w", at=(681, 201))
+    d.wire("secrets", "eso", "read keys", start="n", end="s", at=(930, 450), control=True)
+    d.wire("eso", "langfuse", "Kubernetes Secrets", start="n", end="s", at=(938, 300), control=True)
+    return d
+
+
+def agent_sessions():
+    d = Diagram(
+        "Agent sessions in CloudWatch Omni",
+        "Two agent replicas export OTLP spans tagged with session.id to the X-Ray OTLP endpoint through EKS Pod Identity. The spans land in a custom log group that the supplied Omni space groups into Agent sessions. Model requests still go through Bifrost, as in the base pattern.",
+        600,
+    )
+    d.zone("region", (16, 18, 1048, 560), "Workload account", note="AWS Region")
+    d.zone("eks", (37, 67, 1006, 250), "EKS Auto Mode cluster", "cluster", "region", icon="eks", note="Amazon EKS")
+    d.zone("agents", (58, 121, 964, 175), "agents namespace", "compute", "eks")
+    d.node("svc", "agents", (77, 178, 220, 64), "Agent Service", "POST /invoke with session_id")
+    d.node("pod1", "agents", (380, 150, 262, 60), "Agent pod 1", "ADOT Python", "agent")
+    d.node("pod2", "agents", (380, 222, 262, 60), "Agent pod 2", "ADOT Python", "agent")
+    d.wire("svc", "pod1", "turn 1", start="e", end="w", via=[(338, 210), (338, 180)], at=(359, 172))
+    d.wire("svc", "pod2", "turn 2", start="e", end="w", via=[(338, 210), (338, 252)], at=(359, 274))
+    d.node("xray", "region", (380, 370, 262, 64), "AWS X-Ray", "OTLP traces endpoint", "xray")
+    d.node("spans", "region", (380, 480, 262, 64), "CloudWatch Logs", "Spans log group", "cw")
+    d.wire("pod2", "xray", "spans with session.id", start="s", end="n", at=(590, 345))
+    d.wire("pod1", "xray", "spans with session.id", start="e", end="e", via=[(680, 180), (680, 402)])
+    d.wire("xray", "spans", "write spans", start="s", end="n", at=(570, 463))
+    d.zone("space", (690, 430, 350, 135), "Omni space", "external", supplied=True, note="Space owner")
+    d.node("sessions", "space", (710, 480, 310, 64), "Agent sessions", "Traces grouped by session.id", "cw")
+    d.wire("spans", "sessions", "read", start="e", end="w", at=(676, 514))
+    return d
+
+
 def catalogue():
     single_prefix = "single-new-eks-"
     models = {
@@ -779,6 +832,8 @@ def catalogue():
                     control_logs=False,
                 ),
                 "cost-monitoring-ingress-observability": cost(),
+                "agentic-observability": agentic(),
+                "agentic-omni-sessions": agent_sessions(),
             }.items()
         }
     )
