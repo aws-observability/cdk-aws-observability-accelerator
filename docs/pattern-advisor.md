@@ -79,7 +79,7 @@ codex mcp add eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
 codex mcp get eks-observability
 ```
 
-Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores this registration in your user configuration. Keep the checkout at that path while using the server. [Codex MCP guide](https://developers.openai.com/codex/mcp/)
+Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores this registration in your user configuration. Keep the checkout at that path while using the server. [Codex MCP guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ### Kiro
 
