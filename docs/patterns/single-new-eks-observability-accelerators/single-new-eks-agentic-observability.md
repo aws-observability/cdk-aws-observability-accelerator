@@ -64,10 +64,10 @@ What the pattern sets up:
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html#getting-started-install)
+4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install/)
 5. Docker, to build the agent image during deployment
 6. Python 3.10 or later, to run the trace checker
 
