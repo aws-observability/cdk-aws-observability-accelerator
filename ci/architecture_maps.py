@@ -17,13 +17,21 @@ FIGURE = re.compile(r'<p>\s*<img\b[^>]*\bsrc="[^"]*images/architecture/([a-z0-9-
 SVG = "{http://www.w3.org/2000/svg}"
 
 
+def inventory_keys(docs):
+    """Map each guide to its inventory record: the catalog ID, or the workload guide's own name."""
+    catalog = json.loads((docs / "patterns.json").read_text())["patterns"]
+    keys = {p.stem: p.stem for p in (docs / "patterns").glob("*/*.md")}
+    return keys | {Path(p["guide"]).name: p["id"] for p in catalog}
+
+
 def on_config(config):
     docs = Path(config.docs_dir)
     snapshot = json.loads((docs / "assets/architecture/stack-inventory.json").read_text())
-    guides = {p.stem for p in (docs / "patterns").glob("*/*.md")}
-    if set(snapshot["patterns"]) != guides:
+    keys = inventory_keys(docs)
+    if set(snapshot["patterns"]) != set(keys.values()):
         raise PluginError("The deployment inventory must cover every pattern walkthrough")
     config.extra["stack_inventory"] = snapshot
+    config.extra["inventory_keys"] = keys
     diagrams = {}
     for path in (Path(config.docs_dir) / "images/architecture").glob("*.svg"):
         svg = ET.parse(path).getroot()
@@ -63,7 +71,7 @@ def renderer(config, page):
         html = template.render(**diagram, url=url, key=key)
         if page.file.src_uri.startswith("patterns/") and key == Path(page.file.src_uri).stem:
             data = config.extra["stack_inventory"]
-            groups = data["patterns"][key]
+            groups = data["patterns"][config.extra["inventory_keys"][key]]
             related_key = None
             if key == "single-new-eks-cost-monitoring-ingress-observability":
                 related_key = "kubecost-telemetry"
