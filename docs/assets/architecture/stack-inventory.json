@@ -1708,6 +1708,70 @@
         ]
       }
     ],
+    "single-new-eks-awsnative-network-flow-monitor": [
+      {
+        "scope": "Workload",
+        "profiles": [],
+        "types": {
+          "AWS::CloudFormation::Stack": 2,
+          "AWS::EC2::EIP": 3,
+          "AWS::EC2::InternetGateway": 1,
+          "AWS::EC2::NatGateway": 3,
+          "AWS::EC2::Route": 6,
+          "AWS::EC2::RouteTable": 6,
+          "AWS::EC2::SecurityGroup": 1,
+          "AWS::EC2::Subnet": 6,
+          "AWS::EC2::SubnetRouteTableAssociation": 6,
+          "AWS::EC2::VPC": 1,
+          "AWS::EC2::VPCGatewayAttachment": 1,
+          "AWS::EKS::Addon": 5,
+          "AWS::EKS::Nodegroup": 1,
+          "AWS::EKS::PodIdentityAssociation": 1,
+          "AWS::IAM::Policy": 8,
+          "AWS::IAM::Role": 17,
+          "AWS::KMS::Key": 1,
+          "AWS::Lambda::Function": 9,
+          "AWS::Lambda::LayerVersion": 3,
+          "AWS::NetworkFlowMonitor::Monitor": 1,
+          "AWS::NetworkFlowMonitor::Scope": 1,
+          "AWS::SSM::Parameter": 1,
+          "AWS::StepFunctions::StateMachine": 1,
+          "Custom::AWSCDK-EKS-Cluster": 1,
+          "Custom::AWSCDK-EKS-HelmChart": 5,
+          "Custom::AWSCDK-EKS-KubernetesResource": 9,
+          "Custom::AWSCDKCfnJson": 2,
+          "Custom::AWSCDKOpenIdConnectProvider": 1
+        },
+        "addons": [
+          "amazon-cloudwatch-observability",
+          "aws-network-flow-monitoring-agent",
+          "coredns",
+          "eks-pod-identity-agent",
+          "kube-proxy"
+        ],
+        "charts": [
+          "aws-load-balancer-controller · kube-system",
+          "cert-manager · cert-manager",
+          "kube-state-metrics · kube-system",
+          "metrics-server · kube-system",
+          "prometheus-node-exporter · prometheus-node-exporter"
+        ],
+        "objects": [
+          "ConfigMap · kube-system/aws-auth",
+          "DaemonSet · amazon-cloudwatch/xray-daemon",
+          "Namespace · amazon-cloudwatch",
+          "Namespace · amazon-network-flow-monitor",
+          "Namespace · cert-manager",
+          "Namespace · prometheus-node-exporter",
+          "ServiceAccount · amazon-cloudwatch/cloudwatch-agent",
+          "ServiceAccount · amazon-network-flow-monitor/aws-network-flow-monitor-agent-service-account",
+          "ServiceAccount · kube-system/aws-load-balancer-controller"
+        ],
+        "vendor": [],
+        "kustomizations": [],
+        "pipelines": []
+      }
+    ],
     "single-new-eks-awsnative-observability": [
       {
         "scope": "Workload",
