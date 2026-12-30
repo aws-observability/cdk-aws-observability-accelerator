@@ -2229,7 +2229,7 @@
         ]
       }
     ],
-    "single-new-eks-cost-monitoring-ingress-observability": [
+    "single-new-eks-cost-monitoring": [
       {
         "scope": "Workload",
         "profiles": [],
