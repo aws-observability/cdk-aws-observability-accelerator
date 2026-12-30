@@ -1,10 +1,12 @@
-# Single Cluster Open Source Observability - EKS Auto Mode
+# Grafana on EKS Auto Mode
+
+<a id="single-cluster-open-source-observability-eks-auto-mode"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Cluster Open Source Observability on an EKS Auto Mode Cluster using open source tooling such as AWS Distro for Open Telemetry (ADOT), Amazon Managed Service for Prometheus and Amazon Managed Grafana:
+![Observability on EKS Auto Mode](../../images/architecture/single-new-eks-automode-opensource-observability.svg)
 
-![Architecture](../images/CDK_Architecture_diagram.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-opensource-observability-pattern/automode.ts).
 
 Monitoring Amazon Elastic Kubernetes Service (Amazon EKS) for metrics has two categories:
 the control plane and the Amazon EKS nodes (with Kubernetes objects).
@@ -22,7 +24,7 @@ EKS Auto Mode extends AWS management of Kubernetes clusters beyond the cluster i
 - Deploys one production grade Amazon EKS Auto Mode cluster.
 - Enables Control Plane logging.
 - AWS Distro For OpenTelemetry Operator and Collector for Metrics and Traces
-- Logs with [AWS for FluentBit](https://github.com/aws/aws-for-fluent-bit)
+- EKS sends enabled control-plane logs to CloudWatch Logs. Enable the ADOT container log extension separately to collect workload logs.
 - Installs Grafana Operator to add AWS data sources and create Grafana Dashboards to Amazon Managed Grafana.
 - Installs FluxCD to perform GitOps sync of a Git Repo to EKS Cluster. We will use this later for creating Grafana Dashboards and AWS datasources to Amazon Managed Grafana. You can also use your own GitRepo  to sync your own Grafana resources such as Dashboards, Datasources etc. Please check our One observability module - [GitOps with Amazon Managed Grafana](https://catalog.workshops.aws/observability/en-US/aws-managed-oss/gitops-with-amg) to learn more about this.
 - Installs External Secrets Operator to retrieve and Sync the Grafana API keys.
@@ -33,23 +35,24 @@ EKS Auto Mode extends AWS management of Kubernetes clusters beyond the cluster i
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
 3. Amazon Managed Grafana workspace: To visualize metrics collected, you need an Amazon Managed Grafana workspace. If you have an existing workspace, create an environment variable as described below. To create a new workspace, visit [our supporting example for Grafana](https://aws-observability.github.io/terraform-aws-observability-accelerator/helpers/managed-grafana/)
@@ -58,7 +61,7 @@ npm install -g aws-cdk
     For the URL `https://g-xyz.grafana-workspace.us-east-1.amazonaws.com`, the workspace ID would be `g-xyz`
 
 ```bash
-export AWS_REGION=<YOUR AWS REGION>
+export AWS_REGION="us-east-1"  # Set this to your cluster and workspace Region
 export COA_AMG_WORKSPACE_ID=g-xxx
 export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.com
 ```
@@ -66,9 +69,9 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
 !!! warning
     Setting up environment variables `COA_AMG_ENDPOINT_URL` and `AWS_REGION` is mandatory for successful execution of this pattern.
 
-4. GRAFANA API KEY: Amazon Managed Grafana provides a control plane API for generating Grafana API keys or Service Account Tokens.
+4. Create a service account token for Grafana 9 or later. The Grafana 8.4 example uses a legacy workspace API key. [Amazon Managed Grafana service accounts](https://docs.aws.amazon.com/grafana/latest/APIReference/API_CreateWorkspaceServiceAccount.html)
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -89,7 +92,7 @@ export COA_AMG_ENDPOINT_URL=https://g-xyz.grafana-workspace.us-east-1.amazonaws.
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export AMG_API_KEY=$(aws grafana create-workspace-api-key \
@@ -113,11 +116,11 @@ aws ssm put-parameter --name "/cdk-accelerator/grafana-api-key" \
 
 For an isolated workspace, store its token in a separate SecureString and set the CDK context key `grafana.apiKeyParameter` to that parameter's full path. The default is `/cdk-accelerator/grafana-api-key`.
 
-6. Install project dependencies by running `npm install` in the main folder of this cloned repository. 
+6. Verify the project-local CLI with `npx cdk --version`.
 
 7. The actual settings for dashboard urls are expected to be specified in the CDK context. Generically it is inside the cdk.json file of the current directory or in `~/.cdk.json` in your home directory. 
 
-Example settings: Update the context in `cdk.json` file located in `cdk-eks-blueprints-patterns` directory
+Example settings: Update the context in `cdk.json` file located in `cdk-aws-observability-accelerator` checkout
 
 ```typescript
   "context": {
@@ -149,7 +152,7 @@ Example settings: Update the context in `cdk.json` file located in `cdk-eks-blue
   }
 ```
 
-8. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+8. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -160,10 +163,10 @@ Note: This will take 20+ minutes to deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-automode-opensource-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-automode-o-singleneweksautomodeopens-82N8N3BMJYYI
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 Let’s verify the resources created by steps above.
@@ -171,14 +174,10 @@ Let’s verify the resources created by steps above.
 ```bash
 kubectl get nodes -o wide
 ```
-Output:
 
-```console
-NAME                  STATUS   ROLES    AGE    VERSION               INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                                                              KERNEL-VERSION   CONTAINER-RUNTIME
-i-05d9409ef2d7a31e5   Ready    <none>   129m   v1.33.4-eks-e386d34   10.0.2.98     3.147.48.44   Bottlerocket (EKS Auto, Standard) 2025.11.1 (aws-k8s-1.33-standard)   6.12.53          containerd://1.7.28+bottlerocket
-```
+Schedule the workload and check that the nodes provisioned by EKS Auto Mode report `Ready`. Node names and counts depend on the pending pods.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace
@@ -332,7 +331,7 @@ If you observe, the the above `grafana-api-key error` in the logs, your grafana 
 
 - First, lets create a new Grafana API key.
 
-=== "v10.4 & v9.4 workspaces"
+=== "Grafana 9 and later"
 
     ```bash
     # IMPORTANT NOTE: skip this command if you already have a service token
@@ -346,14 +345,14 @@ If you observe, the the above `grafana-api-key error` in the logs, your grafana 
     # creates a new token
     export GO_AMG_API_KEY=$(aws grafana create-workspace-service-account-token \
       --workspace-id $COA_AMG_WORKSPACE_ID \
-      -name "grafana-operator-key" \
+      --name "grafana-operator-key" \
       --seconds-to-live 432000 \
       --service-account-id $GRAFANA_SA_ID \
       --query 'serviceAccountToken.key' \
       --output text)
     ```
 
-=== "v8.4 workspaces"
+=== "Grafana 8.4"
 
     ```bash
     export GO_AMG_API_KEY=$(aws grafana create-workspace-api-key \

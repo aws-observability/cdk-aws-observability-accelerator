@@ -1,15 +1,18 @@
-# Single Cluster AWS Native Observability
+# Add CloudWatch to EKS
+
+<a id="single-cluster-aws-native-observability"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Existing EKS Cluster AWS Native Observability pattern, using AWS native tools such as CloudWatch and Logs and Open Source tools such as AWS Distro for OpenTelemetry (ADOT).
+!!! note "Trace export"
 
-> [!NOTE]
-> The ADOT collector exports traces to AWS X-Ray using its Kubernetes service account and the existing cluster's OIDC provider.
+    The ADOT collector exports traces to AWS X-Ray using its Kubernetes service account and the existing cluster's OIDC provider.
 
-![Architecture](../images/existing-eks-awsnative.png)
+![CloudWatch on an imported EKS cluster](../../images/architecture/existing-eks-awsnative-observability.svg)
 
-This example makes use of CloudWatch, as a metric and log aggregation layer. In order to collect the metrics and traces, we use the Open Source ADOT collector. Fluent Bit is used to export the logs to CloudWatch Logs.
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/existing-eks-awsnative-observability-pattern/index.ts).
+
+This example makes use of CloudWatch, as a metric and log aggregation layer. The CloudWatch agent collects infrastructure metrics. The stack also configures an ADOT collector for traces. Fluent Bit is used to export the logs to CloudWatch Logs.
 
 
 ## Objective
@@ -20,26 +23,20 @@ This pattern aims to add Observability on top of an existing EKS cluster, with A
 
 Ensure that you have installed the following tools on your machine:
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 You will also need:
 
-1. Either an existing EKS cluster, or you can setup a new one with  [Single New EKS Cluster Observability Accelerator](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
+1. Either an existing EKS cluster, or you can setup a new one with  [EKS cluster starter](../single-new-eks-observability-accelerators/single-new-eks-cluster.md)
 2. An OpenID Connect (OIDC) provider, associated to the above EKS cluster (Note: Single EKS Cluster Pattern takes care of that for you)
 
 ## Deploying
-!!! note If control plane logging is not enabled in the existing cluster, edit 
-`lib/existing-eks-awsnative-observability-pattern/index.ts` to include `.enableControlPlaneLogging()` as shown below:
-```typescript
-    ObservabilityBuilder.builder()
-        // some properties
-        .enableControlPlaneLogging()
-        // other properties
-        .build(scope, stackId);
-```
+
+!!! note "Control plane logs"
+    This pattern imports your cluster. [Check which control plane log types its owner enabled](../../logs.md#inspect-the-control-plane) before looking for events in CloudWatch.
 
 
 1. Edit `~/.cdk.json` by setting the name of your existing cluster:
@@ -52,7 +49,7 @@ You will also need:
     }
 ```
 
-2. Edit `~/.cdk.json` by setting the kubectl role name; if you used Single New EKS Cluster Observability Accelerator to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
+2. Edit `~/.cdk.json` by setting the kubectl role name; if you used EKS cluster starter to setup your cluster, the kubectl role name would be provided by the output of the deployment, on your command-line interface (CLI):
 
 ```json
     "context": {
@@ -62,7 +59,7 @@ You will also need:
     }
 ```
 
-3. Run the following command from the root of this repository to deploy the pipeline stack:
+3. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -71,9 +68,9 @@ make pattern existing-eks-awsnative-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 ```
-aws eks update-kubeconfig --name single-new-eks-observability-accelerator --region <your-region> --role-arn arn:aws:iam::**************:role/single-new-eks-observabil-singleneweksobservabilit-CPAN247ASDF
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 Let’s verify the resources created by steps above.
 
@@ -81,13 +78,9 @@ Let’s verify the resources created by steps above.
 kubectl get nodes -o wide
 ```
 
-Output:
-```
-NAME                           STATUS   ROLES    AGE   VERSION
-ip-10-0-145-216.ec2.internal   Ready    <none>   14m   v1.25.11-eks-a5565ad
-```
+Check that your expected nodes report `Ready`. The `VERSION` and `OS-IMAGE` columns show the kubelet and operating system actually running on each node.
 
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 ```
 kubectl get ns # Output shows all namespace
 ```
@@ -121,7 +114,7 @@ You can teardown the whole CDK stack with the following command:
 make pattern existing-eks-awsnative-observability destroy
 ```
 
-If you setup your cluster with Single New EKS Cluster Observability Accelerator, you also need to run:
+If you setup your cluster with EKS cluster starter, you also need to run:
 
 ```bash
 make pattern single-new-eks-cluster destroy

@@ -1,0 +1,10 @@
+{% set stack = guide_pattern or advisor_base %}
+{% set task = page.meta.assistant_task or ("Explain what this walkthrough adds to the base stack and how I can verify its telemetry." if advisor_base else "Summarize its prerequisites and cost drivers, then show the verification and teardown steps for review.") %}
+<details class="guide-handoff">
+  <summary><span class="md-icon" aria-hidden="true">{% include ".icons/material/chat-outline.svg" %}</span>Use this guide with an AI assistant</summary>
+  <div class="handoff-body" id="assistant-workflow">
+    <p>Copy this prompt into your configured client.{% if advisor_base %} This walkthrough uses the <a href="{{ advisor_base.guide | url }}">{{ advisor_base.title }}</a> CDK pattern.{% endif %}</p>
+    <div class="highlight"><pre><code>{% if stack %}Call get_pattern with the ID {{ stack.id }}. {% endif %}Read docs/{{ page.file.src_uri }} in this checkout. {{ task | e }}</code></pre></div>
+    <a class="assistant-guide-link" href="{{ 'pattern-advisor/' | url }}#install-the-pattern-advisor">Connect your assistant <span aria-hidden="true">↗</span></a>
+  </div>
+</details>

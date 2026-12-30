@@ -1,6 +1,8 @@
-# Single Cluster Observability - Kubecost Cost Monitoring with Secure Ingress using Cognito
+# Cost allocation with Kubecost
 
-Implementing Kubecost for monitoring EKS clusters provides invaluable insights into resource utilization and cost management. Kubecost offers granular visibility into the cost breakdown of Kubernetes workloads, enabling efficient allocation of resources and optimization of infrastructure spending. By integrating with Amazon Managed Prometheus (AMP) and AWS services such as Application Load Balancer, Amazon Cognito, and Amazon Route 53, Kubecost ensures a comprehensive monitoring solution with secure access control mechanisms. With alerts and recording rules provided by Amazon Managed Service for Prometheus, teams can proactively identify and address potential issues, ensuring optimal performance and cost-effectiveness of EKS deployments. Kubecost's user-friendly dashboard and reporting capabilities empower organizations to make informed decisions, maximize resource efficiency, and maintain cost predictability in their EKS environments, ultimately enhancing operational excellence and driving business growth.
+<a id="single-cluster-observability-kubecost-cost-monitoring-with-secure-ingress-using-cognito"></a>
+
+Kubecost attributes EKS spending to workloads and namespaces. This stack stores cost metrics in Amazon Managed Service for Prometheus (AMP). The chart provides the cost dashboard and the stack requests HTTPS access through an Application Load Balancer and Amazon Cognito.
 
 Release 1.10 uses the Kubecost cost-analyzer chart 2.8.7 for standalone monitoring with AMP. Kubecost reserves the 2.9 series for migrating agents to v3. Before updating an existing 1.x installation, follow the vendor's upgrade procedure for its storage and aggregation configuration. The pattern retains the Helm release name and cluster ID. [Kubecost v2 upgrade guide](https://github.com/kubecost/docs/blob/final/install-and-configure/install/kubecostv2.md)
 
@@ -10,9 +12,19 @@ The Prometheus server now runs as `kubecost-prometheus-server-amp` for signed AM
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS cost monitoring (Kubecost) pattern with Application Load Balancer, Amazon Cognito, and a Transport Layer Security (TLS) Certificate on AWS Certificate Manager (ACM) with Amazon Route 53 hosted zone to authenticate users to Kubecost
+![Kubecost metrics and authenticated ingress](../../images/architecture/single-new-eks-cost-monitoring-ingress-observability.svg)
 
-![Architecture](../images/costmonitoring-ingress.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-cost-monitoring-pattern/index.ts).
+
+!!! warning "Dashboard ingress in release 1.10"
+
+    The upstream Ingress selects `kubecost-cost-analyzer-cost-analyzer:9090`. Chart 2.8.7 creates `kubecost-cost-analyzer:9090`. Until those names agree, the load balancer cannot resolve the configured backend. For a cluster where Kubecost is running, forward the chart Service and open <http://127.0.0.1:9090/>. [Ingress tracking issue](https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/225)
+
+    The chart’s Prometheus server scrapes the internal Kubecost Service on port 9003. The separate ADOT job targets the ingress hostname on port 9003, where the configured Ingress has no listener. Other ADOT jobs still have their own scrape targets.
+
+    ```sh
+    kubectl -n kubecost port-forward service/kubecost-cost-analyzer 9090:9090
+    ```
 
 ## Objective
 
@@ -28,10 +40,10 @@ An existing hosted zone in Route53 with the ability to add records.
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Configuring domain
 
@@ -62,7 +74,7 @@ EOF
 
 ## Deploying
 
-Please follow the _Deploying_ instructions of the [New EKS Cluster Open Source Observability Accelerator](./single-new-eks-opensource-observability.md) pattern till step 7.
+Please follow the _Deploying_ instructions of the [Prometheus and Grafana on EKS](./single-new-eks-opensource-observability.md) pattern till step 7.
 At step 8, execute the following
 
 ```bash
@@ -77,10 +89,10 @@ Verify the entry of a record matching the DEV_SUBZONE_NAME we used.
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-fargate-opensource-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-fargate-op-singleneweksfargateopens-xxxxxxxx
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 
@@ -138,7 +150,7 @@ prometheus-node-exporter        prometheus-node-exporter-czsx8                  
 prometheus-node-exporter        prometheus-node-exporter-jg9tw                                    1/1     Running   0          3h40m   10.0.153.58    ip-10-0-153-58.us-west-2.compute.internal    <none>           <none>
 ```
 
-Now, lets navigate to the URL described as our dev.subzone.name in the cdk.json file and signup with a new cognito user profile.
+With the cost analyzer pods running, use the [Service port-forward in Architecture](#architecture) to open the dashboard. After the Ingress backend is corrected and the load balancer is healthy, the hostname configured in `dev.subzone.name` provides the Cognito sign-in path.
 
 - **Kubecost Dashboards**
   
