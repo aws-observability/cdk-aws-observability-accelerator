@@ -2,6 +2,7 @@ import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import { Construct } from 'constructs';
 import { kubernetesVersion } from '../common/cluster-config';
+import { patternStackProps } from '../common/construct-utils';
 import { AgentWorkloadAddOn, FIXTURE_URL } from './agent-workload-addon';
 import { BifrostAddOn } from './bifrost-addon';
 import {
@@ -99,6 +100,6 @@ export default class SingleNewEksAgenticObservabilityPattern {
 
         agenticBaseBuilder(scope, account, region)
             .addOns(...langfuseAddOns(options, account, region), ...agentLayerAddOns(options))
-            .build(scope, stackId);
+            .build(scope, stackId, patternStackProps('AI agent traces in Langfuse'));
     }
 }
