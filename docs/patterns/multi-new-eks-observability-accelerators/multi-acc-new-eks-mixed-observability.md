@@ -29,12 +29,12 @@
 
 Ensure following tools are installed in host machine:
 
-1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
 3. [Node.js 24 with npm](https://nodejs.org/en/download/)
 4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 5. [argocd](https://argo-cd.readthedocs.io/en/stable/cli_installation/)
-6. [jq](https://jqlang.github.io/jq/download/)
+6. [jq](https://jqlang.org/download/)
 
 ### AWS Accounts
 
@@ -73,9 +73,9 @@ cd cdk-aws-observability-accelerator
 
 ### SSO Profile Setup
 
-1. You will be accessing multiple accounts during deployment of this pattern. It is recommended to configure the AWS CLI to authenticate access with AWS IAM Identity Center (successor to AWS Single Sign-On). Let's configure Token provider with automatic authentication refresh for AWS IAM Identity Center. Ensure [Prerequisites mentioned here](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html) are complete before proceeding to next steps.
+1. You will be accessing multiple accounts during deployment of this pattern. It is recommended to configure the AWS CLI to authenticate access with AWS IAM Identity Center (successor to AWS Single Sign-On). Let's configure Token provider with automatic authentication refresh for AWS IAM Identity Center. Ensure [Prerequisites mentioned here](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html#cli-configure-sso-prereqs) are complete before proceeding to next steps.
 2. Create and use AWS IAM Identity Center login with `AWSAdministratorAccess` Permission set assigned to all AWS accounts required for this pattern (prodEnv1, prodEnv2, pipelineEnv and monitoringEnv).
-3. Configure [AWS profile with sso](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html#sso-configure-profile-token-auto-sso) for `pipelineEnv` account:
+3. Configure [AWS profile with sso](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html#cli-configure-sso-configure) for `pipelineEnv` account:
 
 ``` bash
 aws configure sso --profile pipeline-account
