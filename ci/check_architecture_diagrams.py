@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from architecture_maps import inventory_keys
+
 NS = "{http://www.w3.org/2000/svg}"
 
 
@@ -56,7 +58,7 @@ def check_connections(root, path):
     return groups, edges
 
 
-def check_inventory(path, svg, groups, edges, patterns):
+def check_inventory(path, svg, groups, edges, patterns, keys):
     key = path.stem
     cost = "single-new-eks-cost-monitoring-ingress-observability"
     if key == "assistant-workflow":
@@ -72,7 +74,7 @@ def check_inventory(path, svg, groups, edges, patterns):
             ("operator", "amg"),
         } <= edges, key
         return
-    records = patterns[cost if key == "kubecost-telemetry" else key]
+    records = patterns[keys[cost if key == "kubecost-telemetry" else key]]
     pipelines = [p for g in records for p in g["pipelines"]]
     charts = {c for g in records for c in g["charts"]}
     objects = {o for g in records for o in g["objects"]}
@@ -153,14 +155,15 @@ def check_diagrams(browser, site, url):
         "kubecost-telemetry",
     }
     inventory = json.loads((site / "assets/architecture/stack-inventory.json").read_text())["patterns"]
-    assert set(inventory) == {p.stem for p in (root / "docs/patterns").glob("*/*.md")}
+    keys = inventory_keys(root / "docs")
+    assert set(inventory) == set(keys.values())
     files = sorted((site / "images/architecture").glob("*.svg"))
     assert {p.stem for p in files} == expected
     page = browser.new_page()
     for path in files:
         svg = ET.parse(path).getroot()
         groups, edges = check_connections(svg, path)
-        check_inventory(path, svg, groups, edges, inventory)
+        check_inventory(path, svg, groups, edges, inventory, keys)
         if "apiserver" in path.stem:
             assert groups["source"].get("data-parent") == "control"
         if path.stem == "single-new-eks-automode-opensource-observability":
