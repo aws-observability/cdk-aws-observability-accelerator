@@ -76,7 +76,7 @@ The [pattern explorer][pattern-explorer] links each stack to its walkthrough. Ea
 
 ## Usage
 
-Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
+Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. CI and `.nvmrc` use Node.js 24, and the packages accept 22.13 or later. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
 
 ### Upgrading from v1.9
 
