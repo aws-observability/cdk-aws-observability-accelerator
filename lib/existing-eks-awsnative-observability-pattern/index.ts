@@ -1,11 +1,13 @@
 import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
+import { cloudWatchInsightsProps } from '../common/cloudwatch-insights-mode';
 // import { Construct } from 'constructs';
 import { ImportClusterProvider, utils } from '@aws-quickstart/eks-blueprints';
 import * as blueprints from '@aws-quickstart/eks-blueprints';
 import { ObservabilityBuilder } from '@aws-quickstart/eks-blueprints';
 import * as cdk from "aws-cdk-lib";
 import * as eks from 'aws-cdk-lib/aws-eks';
+import { omniOnboardingAddOns } from '../common/omni-sample-app-addon';
 
 export default class ExistingEksAwsNativeObservabilityPattern {
     async buildAsync(scope: cdk.App, id: string) {
@@ -41,7 +43,13 @@ export default class ExistingEksAwsNativeObservabilityPattern {
             new blueprints.addons.XrayAdotAddOn()
         ];
 
-        ObservabilityBuilder.builder()
+        // The Container Insights mode is applied first so opt-in Omni onboarding can layer its settings on top.
+        const insights = cloudWatchInsightsProps(scope);
+        const builder = ObservabilityBuilder.builder().withCloudWatchInsightsProps(insights);
+        // Opt-in Omni onboarding configures the CloudWatch add-on before the native add-ons are created.
+        addOns.push(...omniOnboardingAddOns(scope, builder, account, region, insights));
+
+        builder
             .account(account)
             .region(region)
             .version(version)

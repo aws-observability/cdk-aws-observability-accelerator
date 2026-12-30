@@ -18,7 +18,7 @@ please read the [service documentation](https://docs.aws.amazon.com/eks/latest/u
 
 [AWS Graviton](https://aws.amazon.com/ec2/graviton/) Processors are designed by AWS to deliver the best price to performance for your cloud workloads running in Amazon EC2.  These processors are ARM chips running on aarch64 architecture. These processors feature key capabilities, such as the [AWS Nitro System](https://aws.amazon.com/ec2/nitro/), that allow you to securely run cloud native applications at scale.
 
-Visit our [EKS Blueprints docs](https://github.com/aws-quickstart/cdk-eks-blueprints/blob/main/docs/addons/index.md) for a list of supported addons on Graviton.
+Visit our [EKS Blueprints docs](https://github.com/awslabs/cdk-eks-blueprints/blob/blueprints-1.19.0/docs/addons/index.md) for a list of supported addons on Graviton.
 
 ## Objective
 
@@ -36,7 +36,7 @@ Visit our [EKS Blueprints docs](https://github.com/aws-quickstart/cdk-eks-bluepr
 
 Ensure that you have installed the following tools on your machine.
 
-1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
 3. [Node.js 24 with npm](https://nodejs.org/en/download/)
 4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)

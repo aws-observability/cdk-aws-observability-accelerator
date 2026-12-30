@@ -26,7 +26,7 @@ cd cdk-aws-observability-accelerator
 
 <!-- advisor-preview-checkout -->
 
-If you use nvm, these commands install and select the Node.js version in `.nvmrc`. You can also install Node.js 24 using the official installer. [Node.js downloads](https://nodejs.org/en/download/)
+If you use nvm, these commands install and select the Node.js version in `.nvmrc`. You can also install Node.js 24 using the official installer. This project tests the advisor on Node.js 24, and its package accepts 22.13 or later. [Node.js downloads](https://nodejs.org/en/download/)
 
 ```bash
 nvm install
@@ -79,7 +79,7 @@ codex mcp add eks-observability -- node "$PWD/tools/pattern-advisor/server.mjs"
 codex mcp get eks-observability
 ```
 
-Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores this registration in your user configuration. Keep the checkout at that path while using the server. [Codex MCP guide](https://developers.openai.com/codex/mcp/)
+Start `codex` and use `/mcp` to verify the server and tool list. The CLI stores this registration in your user configuration. Keep the checkout at that path while using the server. [Codex MCP guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ### Kiro
 

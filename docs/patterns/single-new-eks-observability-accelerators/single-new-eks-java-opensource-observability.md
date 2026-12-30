@@ -24,7 +24,7 @@ It also enables control plane logging for comprehensive monitoring on the EKS cl
 
 Ensure that you have installed the following tools on your machine.
 
-1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
 3. [Node.js 24 with npm](https://nodejs.org/en/download/)
 4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
@@ -72,7 +72,7 @@ Once completed the rest of the _Deploying_ steps, you can move on with the deplo
 
 ## Deploy an example Java application
 
-In this section we will reuse an example from the AWS OpenTelemetry collector [repository](https://github.com/aws-observability/aws-otel-collector/blob/main/docs/developers/container-insights-eks-jmx.md). For convenience, the steps can be found below.
+In this section we will reuse an example from the AWS OpenTelemetry collector [repository](https://github.com/aws-observability/aws-otel-collector/blob/v0.52.0/docs/developers/container-insights-eks-jmx.md). For convenience, the steps can be found below.
 
 1. Clone [this repository](https://github.com/aws-observability/aws-otel-test-framework) and navigate to the `sample-apps/jmx/` directory.
 

@@ -22,6 +22,7 @@
           </div>
           <div class="example-intents" aria-label="Example requests">
             <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+            <button type="button" data-request="Trace my AI agents on EKS">AI agents</button>
             <button type="button" data-request="Monitor my Amazon Bedrock model invocations">Bedrock models</button>
             <button type="button" data-request="Trace my agent on AgentCore">AgentCore traces</button>
             <button type="button" data-request="Investigate an alarm with AWS Ops Agent">AIOps incidents</button>
@@ -31,7 +32,7 @@
         <div class="finder-handoff">
           <a id="preview-assistant" class="assistant-guide-link" href="{{ first.guide | url }}#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
         </div>
-        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} EKS patterns ↓</a>
+        <a id="static-browse" class="static-browse" href="#catalog">Browse the {{ patterns | length }} deployable EKS patterns ↓</a>
       </div>
       <div class="preview-stage">
         <figure class="dashboard-frame" id="dashboard-frame" data-example="{{ first.id }}">
@@ -47,15 +48,17 @@
           </div>
           <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">{{ first.preview.title }}</strong></div><div class="frame-actions"><a id="preview-map" href="{{ first.guide | url }}#architecture">Architecture</a> <a id="preview-guide" href="{{ first.guide | url }}">Guide <span aria-hidden="true">↗</span></a></div></div>
           <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
+          <div class="preview-feature" id="preview-feature" aria-live="polite" hidden><span>Opt-in feature</span><p><a id="preview-feature-link" href="{{ first.guide | url }}">Feature guide <span aria-hidden="true">↗</span></a><small id="preview-feature-summary"></small></p></div>
         </figure>
       </div>
     </div>
   </section>
 
+  {% include "partials/agentic.html" %}
   {% include "partials/launch-areas.html" %}
 
   <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
-    <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
+    <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2><p class="catalog-counts">{{ patterns | length }} patterns each deploy a stack. {{ config.extra.workload_guides | length }} <a href="{{ 'patterns/' | url }}#workload-guides">workload guides</a> add a signal or feature to one of them.</p></div><a class="agent-link" href="{{ 'patterns/' | url }}">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
     <form id="catalog-filters" class="catalog-filters" hidden>
       {% for key, label, any in [('cluster','Cluster','All clusters'),('compute','Compute','All compute'),('destination','Telemetry','All destinations'),('accounts','Accounts','All accounts')] %}
       <div class="filter-field"><label for="filter-{{ key }}">{{ label }}</label><select id="filter-{{ key }}" name="{{ key }}"><option value="">{{ any }}</option>
@@ -64,7 +67,7 @@
       {% endfor %}
       <button type="reset" class="clear-button">Clear filters</button>
     </form>
-    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} EKS patterns</p><p id="roadmap-result" hidden><a>Explore the roadmap →</a></p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
+    <div class="results-status"><p id="result-count" role="status">{{ patterns | length }} deployable EKS patterns</p><p id="roadmap-result" hidden><a>Explore the roadmap →</a></p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
     <div class="pattern-grid" id="pattern-grid">
       {% for pattern in patterns %}
       <article class="pattern-card" data-id="{{ pattern.id }}">
@@ -105,6 +108,7 @@
   {% endfor %}
   <script type="application/json" id="pattern-data">{{ patterns | tojson }}</script>
   <script type="module" src="{{ 'assets/explorer/signals.mjs' | url }}"></script>
+  <script type="module" src="{{ 'assets/explorer/agentic.mjs' | url }}"></script>
   <script type="module" src="{{ 'assets/explorer/explorer.mjs' | url }}"></script>
 </div>
 {% endblock %}

@@ -115,7 +115,11 @@ function installations() {
             const pattern = base ? base[1] : primary.get(guide);
             assert(pattern, "No CDK entry point for " + file);
             const overrides = {};
-            if (base) {
+            // Option guides name the CDK context they document, for example
+            // advisor_context: '{"networkFlowMonitor":{"enabled":true}}'.
+            const documented = body.match(/^advisor_context:\s*'(\{.*\})'\s*$/m);
+            if (documented) Object.assign(overrides, JSON.parse(documented[1]));
+            else if (base) {
                 const flags = new Set(
                     [...body.matchAll(/"([a-z]+\.pattern\.enabled)"\s*:\s*true/g)].map((m) => m[1]),
                 );
@@ -129,7 +133,9 @@ function installations() {
                 assert(flux, "Cannot read documented Flux repository in " + file);
                 overrides.fluxRepository = JSON.parse(flux[2]);
             }
-            entries.push({ guide, pattern, overrides });
+            // A guide that deploys a catalog pattern is recorded under its catalog ID.
+            // Workload guides share a pattern, so each keeps its own guide name.
+            entries.push({ guide, key: base ? guide : pattern, pattern, overrides });
         }
     }
     return entries.sort((a, b) => a.guide.localeCompare(b.guide, "en"));
@@ -300,7 +306,7 @@ async function main() {
         const entries = installations();
         const patterns = {};
         for (const entry of entries) {
-            patterns[entry.guide] = await describe(entry, path.join(temp, entry.guide));
+            patterns[entry.key] = await describe(entry, path.join(temp, entry.guide));
             process.stdout.write(entry.guide + "\n");
         }
         const result =

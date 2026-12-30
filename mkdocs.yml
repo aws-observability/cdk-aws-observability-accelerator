@@ -62,6 +62,8 @@ nav:
       - ADOT Collector health on existing EKS: patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md
     - New EKS cluster:
       - CloudWatch on EKS: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md
+      - Pod-to-pod flows with Network Flow Monitor: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md
+      - EKS service onboarding to CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md
       - CloudWatch on EKS Auto Mode: patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md
       - Grafana on AWS Graviton: patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md
       - EKS Fargate:
@@ -80,6 +82,8 @@ nav:
       - Container logs with ADOT: patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md
       - Cost allocation with Kubecost: patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md
       - AWS Inferentia telemetry: patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md
+      - AI agent traces in Langfuse: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+      - AI agent sessions in CloudWatch Omni: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
     - EKS cluster starter: patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md
   - Managed AI:
     - Bedrock and AgentCore roadmap: managed-ai.md
@@ -92,7 +96,9 @@ nav:
   - Resources:
     - Get started: getting-started.md
     - AI assistants: pattern-advisor.md
-    - Release notes: releases/v1.10.0.md
+    - Release notes:
+      - v1.11.0 (draft): releases/v1.11.0.md
+      - v1.10.0: releases/v1.10.0.md
     - Support & feedback: support.md
     - Contributors: contributors.md
 
@@ -122,6 +128,7 @@ extra_css:
   - assets/explorer/guides.css
   - assets/explorer/signals.css
   - assets/explorer/architecture.css
+  - assets/explorer/agentic.css
   - assets/explorer/navigation.css
 
 hooks:

@@ -15,13 +15,15 @@ When your team runs the model server or training job, you can inspect the device
 | --- | --- | --- |
 | NVIDIA GPUs on EKS | [NVIDIA GPU telemetry][gpu] | Use the DCGM Exporter dashboard in Grafana to see which devices are busy during the time window. |
 | Inference on AWS Inferentia | [AWS Inferentia telemetry][inferentia] | Inspect the Neuron monitor's Prometheus metrics for your inference workload. |
+| A Strands agent calling a model through Bifrost | [AI agent traces in Langfuse][langfuse] | Follow a request through its model calls and tool span. |
+| A conversation served by multiple EKS pods | [AI agent sessions in CloudWatch Omni][sessions] | Correlate turns using the same `session.id` on each pod. |
 | Application services around a model | [All Amazon EKS patterns](patterns/index.md) | Compare service and cluster behavior with CloudWatch or Prometheus and Grafana. |
 
 ## Training, serving and agents on the roadmap
 
 - **Inference latency.** Compare time to first token and GPU utilization for vLLM, or queue depth and scaling events for Ray Serve on Inferentia. [vLLM serving][vllm] · [Ray Serve][ray]
 - **Training progress.** Correlate a stalled training step with Slurm scheduling, pod placement and device metrics. Trainium instrumentation has its own qualification work. [Distributed training][training] · [Trainium][trainium]
-- **Agent behavior.** Follow requests across model and tool spans for an agent your team runs in a pod. The proposals cover OpenTelemetry, open-source backends and CloudWatch Omni. [Open-source LLM tracing][tracing] · [Agent sessions on EKS][agents] · [Strands Box on EKS][box]
+- **Agent behavior.** The roadmap extends tracing to additional open-source backends and captures tool policy decisions for Strands Box on EKS. [Open-source LLM tracing][tracing] · [Strands Box on EKS][box]
 
 If your workload calls a model hosted by Amazon Bedrock or runs an agent on AgentCore Runtime, start at [Managed AI](managed-ai.md). To investigate an alert across the model and the application, see [AIOps investigations](aiops.md).
 
@@ -32,5 +34,6 @@ If your workload calls a model hosted by Amazon Bedrock or runs an agent on Agen
 [training]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/237
 [trainium]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/212
 [tracing]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/234
-[agents]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/223
+[langfuse]: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+[sessions]: patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
 [box]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/246

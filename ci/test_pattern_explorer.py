@@ -141,8 +141,8 @@ def check_landing(page, url, screenshots):
         page.goto(url)
         page.evaluate("document.fonts.ready")
         expect(page.get_by_role("heading", level=1, name="AWS Observability Accelerators")).to_be_in_viewport()
-        assert sections.evaluate_all("xs => xs.slice(0, 3).map(x => x.id)") == [
-            "eks-observability-pattern-explorer", "pattern-finder", "start"
+        assert sections.evaluate_all("xs => xs.slice(0, 4).map(x => x.id)") == [
+            "eks-observability-pattern-explorer", "pattern-finder", "agents", "start"
         ]
         primary = page.get_by_role("link", name="Find a pattern", exact=True)
         expect(primary).to_be_in_viewport()
@@ -255,7 +255,19 @@ def check(browser, url, screenshots):
     page.keyboard.press("Escape")
     expect(card.get_by_text("View plan")).to_be_focused()
 
+    for request, stack, feature in (
+        ("trace my AI agents on EKS", "single-new-eks-agentic-observability", "AI agent traces in Langfuse"),
+        ("pod-to-pod network traffic", "single-new-eks-awsnative-observability", "Pod-to-pod flows with Network Flow Monitor"),
+    ):
+        prompt.fill(request)
+        expect(page.locator("#result-count")).to_have_text("1 matching pattern")
+        expect(page.locator(".pattern-card:visible")).to_have_attribute("data-id", stack)
+        expect(page.locator("#preview-feature")).to_be_visible()
+        expect(page.locator("#preview-feature-link")).to_contain_text(feature)
+    page.get_by_role("button", name="AI agents").click()
+    expect(page.locator("#preview-name")).to_contain_text("Langfuse")
     page.get_by_role("button", name="GPU monitoring").click()
+    expect(page.locator("#preview-feature")).to_be_hidden()
     expect(page.locator("#preview-name")).to_contain_text("NVIDIA")
     expect(page.locator("#preview-assistant")).to_have_attribute("href", re.compile("single-new-eks-gpu-opensource-observability/#assistant-workflow$"))
     page.get_by_role("button", name="Expand dashboard preview").click()
@@ -288,8 +300,8 @@ def check(browser, url, screenshots):
     expect(page.locator("#preview-map")).to_be_hidden()
     expect(page.locator(".pattern-card:visible")).to_have_count(0)
     page.get_by_role("button", name="Clear filters").click()
-    page.get_by_role("button", name="Show all 16 patterns").click()
-    expect(page.locator(".pattern-card:visible")).to_have_count(16)
+    page.get_by_role("button", name="Show all 17 patterns").click()
+    expect(page.locator(".pattern-card:visible")).to_have_count(17)
     for pattern in json.loads(page.locator("#pattern-data").text_content()):
         prompt.fill(pattern["id"])
         expect(page.locator(".pattern-card:visible")).to_have_count(1)
@@ -321,8 +333,8 @@ def check(browser, url, screenshots):
     expect(page).to_have_url(url + "self-managed-ai/")
     page.locator(".guide-body").get_by_role("link", name="All Amazon EKS patterns").click()
     expect(page).to_have_url(url + "patterns/")
-    expect(page.locator("article table tbody a")).to_have_count(16)
-    for kind, count in (("existing", 3), ("new", 13)):
+    expect(page.locator("article table tbody a")).to_have_count(17)
+    for kind, count in (("existing", 3), ("new", 14)):
         shortcut = page.locator(f".cluster-paths a[href='#{kind}-clusters']")
         expect(shortcut).to_contain_text(f"{count} CDK patterns")
         shortcut.click()
@@ -368,8 +380,21 @@ def check(browser, url, screenshots):
     offline.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
     page = offline.new_page()
     page.goto(url)
-    expect(page.locator(".pattern-card:visible")).to_have_count(16)
-    expect(page.get_by_text("Browse the 16 EKS patterns")).to_be_visible()
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    deployable = len(json.loads((docs / "patterns.json").read_text())["patterns"])
+    workload = len(list((docs / "patterns").glob("*/*.md"))) - deployable
+    expect(page.locator(".pattern-card:visible")).to_have_count(deployable)
+    expect(page.get_by_text(f"Browse the {deployable} deployable EKS patterns")).to_be_visible()
+    expect(page.locator(".catalog-counts")).to_have_text(
+        f"{deployable} patterns each deploy a stack. "
+        f"{workload} workload guides add a signal or feature to one of them."
+    )
+    expect(page.locator(".md-copyright")).to_contain_text(
+        re.compile(r"Built from commit [0-9a-f]{7}( with local changes)? on \d{4}-\d{2}-\d{2}\.")
+    )
+    expect(page.locator(".signal-request")).to_contain_text("Illustrative values")
+    for description in page.locator(".signal-description").all():
+        expect(description).to_contain_text("Illustrative example.")
     direct_map = page.locator("#preview-map")
     expect(direct_map).to_have_attribute("href", re.compile(r"patterns/.+/#architecture$"))
     page.get_by_role("link", name="Find a pattern", exact=True).press("Enter")
@@ -401,6 +426,10 @@ def check(browser, url, screenshots):
         page.screenshot(path=screenshots / "architecture-comparison.png")
     expect(page.locator(".signal-lane")).to_have_count(3)
     expect(page.get_by_role("button", name="Pause animation")).to_have_count(0)
+    expect(page.get_by_role("button", name="Pause trace animation")).to_have_count(0)
+    expect(page.locator("#agents .span-row")).to_have_count(8)
+    expect(page.locator("#agents .session-card")).to_have_count(2)
+    expect(page.locator("#agents [role=tablist]")).to_be_hidden()
     page.locator(".log-lane").click()
     expect(page.locator(".signal-figure a")).to_have_attribute("href", re.compile(r"mixed-log-results\.png$"))
     offline.close()
@@ -434,6 +463,32 @@ def check_guides(browser, url, screenshots):
     expect(marker).to_have_css("animation-play-state", "paused")
     page.get_by_role("button", name="Play animation").press("Enter")
     expect(marker).to_have_css("animation-play-state", "running")
+    agents = page.locator("#agents")
+    agents.scroll_into_view_if_needed()
+    trace_bar = agents.locator(".span-bar i").first
+    expect(trace_bar).to_have_css("animation-play-state", "running")
+    agents.get_by_role("button", name="Pause trace animation").click()
+    expect(trace_bar).to_have_css("animation-play-state", "paused")
+    agents.get_by_role("button", name="Play trace animation").press("Enter")
+    expect(trace_bar).to_have_css("animation-play-state", "running")
+    agents.locator(".agentic-shot img").evaluate("img => img.decode()")
+    langfuse = agents.get_by_role("tab", name=re.compile("Without Omni"))
+    omni = agents.get_by_role("tab", name=re.compile("With CloudWatch Omni"))
+    expect(langfuse).to_have_attribute("aria-selected", "true")
+    expect(agents.get_by_role("link", name=re.compile("Trace agents with Langfuse"))).to_have_attribute("href", re.compile(r"single-new-eks-agentic-observability/$"))
+    expect(agents.locator("#agentic-panel-omni")).to_be_hidden()
+    langfuse.focus()
+    page.keyboard.press("ArrowRight")
+    expect(omni).to_be_focused()
+    expect(omni).to_have_attribute("aria-selected", "true")
+    expect(agents.locator("#agentic-panel-langfuse")).to_be_hidden()
+    expect(agents.locator(".session-card")).to_have_count(2)
+    expect(agents.get_by_role("link", name=re.compile("Follow agent sessions"))).to_have_attribute("href", re.compile(r"single-new-eks-agentic-omni-sessions/$"))
+    if screenshots:
+        page.screenshot(path=screenshots / "agentic-showcase.png")
+    page.keyboard.press("Home")
+    expect(langfuse).to_have_attribute("aria-selected", "true")
+    page.locator("#signals").scroll_into_view_if_needed()
     page.evaluate("document.fonts.ready")
     assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('DM Sans') && f.status === 'loaded')")
     assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('IBM Plex Mono') && f.status === 'loaded')")

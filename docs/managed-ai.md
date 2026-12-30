@@ -25,7 +25,7 @@ For an unexpected tool decision, identify where the policy ran. The proposed Gre
 
 To carry a managed-service symptom into an investigation, see [AIOps investigations](aiops.md).
 
-[metrics]: https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-cw.html
+[metrics]: https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html
 [invocations]: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/model-invocations.html
 [dashboard]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/258
 [caller]: https://github.com/aws-observability/cdk-aws-observability-accelerator/issues/233

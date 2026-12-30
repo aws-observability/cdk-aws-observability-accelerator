@@ -14,6 +14,35 @@ Where did the time go in an AI request? For a model you run on EKS, an investiga
 
 **Try the explorer.** Select **Find a pattern** on the home page. Enter “I already have an EKS cluster and want CloudWatch” to preview its dashboard, architecture and verification steps. Enter “Trace my agent on AgentCore” to open the managed-agent roadmap. To explore the same catalog in Claude Code, Codex, Kiro or Kiro Crew, [connect the local pattern advisor][advisor-guide].
 
+## New in 2027: agentic observability
+
+Agent observability on EKS, with and without CloudWatch Omni. Follow one request from a [Strands Agents](https://strandsagents.com/) agent through its tool and the Bifrost LLM gateway to the model in Langfuse, or follow a whole conversation as one CloudWatch Omni Agent session.
+
+<a href="https://aws-observability.github.io/cdk-aws-observability-accelerator/#agents"><picture><source srcset="docs/images/agentic-observability.webp" type="image/webp"><img src="docs/images/agentic-observability.gif" width="960" alt="Animated homepage showcase. The open-source path shows a model request travelling from the Strands agent through Bifrost to Amazon Bedrock, with spans going to Langfuse. The CloudWatch Omni path shows eight turns from two pods grouping into two Agent sessions by session.id."></picture></a>
+
+- **Without Omni: [AI agent traces in Langfuse][agentic-guide].** A new Auto Mode pattern. The agent and Bifrost send OpenTelemetry traces straight to Langfuse, joined by W3C `traceparent`. Fixture model by default, Amazon Bedrock on request, bodies redacted by default.
+- **With CloudWatch Omni: [AI agent sessions in CloudWatch Omni][sessions-guide].** ADOT Python exports spans with an opaque `session.id` to the X-Ray OTLP endpoint, and Omni groups every turn, even across pods.
+- **[EKS service onboarding to CloudWatch Omni][omni-guide]**, **[Pod-to-pod flows with Network Flow Monitor][nfm-guide]** and **[OTel Container Insights][otel-guide]**: opt-in features of the AWS-native patterns.
+- Ask the [pattern explorer][pattern-explorer] "trace my AI agents on EKS" or "pod-to-pod network traffic" to get the pattern and the feature guide. Draft notes: [v1.11.0][v1.11.0-notes].
+
+[![Langfuse trace of one agent request: invoke_agent with two chat spans through Bifrost to Claude Haiku 4.5 on Amazon Bedrock, and the lookup_eks_runbook tool span][langfuse-trace]][agentic-guide]
+
+```mermaid
+flowchart LR
+%% accelerator-map
+accTitle: Agentic observability on Amazon EKS
+accDescr: The sample agent calls the model through Bifrost, and its spans go either to Langfuse or, with session.id, through the X-Ray OTLP endpoint to CloudWatch Omni Agent sessions.
+  subgraph route_a["Inference"]
+    eks_a0["Amazon EKS Strands agent"] -->|model request with traceparent| eks_a1["Amazon EKS Bifrost gateway"] -->|fixture mode or Bedrock mode| bedrock_a2["Fixture model or Amazon Bedrock"]
+  end
+  subgraph route_b["Path 1: Langfuse"]
+    eks_b0["Amazon EKS agent and Bifrost"] -->|OTLP/HTTP spans| eks_b1["Amazon EKS Langfuse"]
+  end
+  subgraph route_c["Path 2: CloudWatch Omni"]
+    eks_c0["Amazon EKS agent pods"] -->|spans with session.id| xray_c1["AWS X-Ray OTLP endpoint"] -->|spans log group| cw_c2["Amazon CloudWatch Omni Agent sessions"]
+  end
+```
+
 ## Choose your starting point
 
 | Track | What you can do | Availability |
@@ -22,7 +51,7 @@ Where did the time go in an AI request? For a model you run on EKS, an investiga
 | [Managed AI][managed] | Follow a Bedrock model invocation, an AgentCore session in CloudWatch Omni, or a Greenlight tool policy decision. Standalone AgentCore has its own [delivery track][agentcore-track]. | Planned |
 | [AIOps investigations][aiops-guide] | Explore alert intake, read-only EKS investigation and an incident handoff from CloudWatch Omni to AWS Ops Agent. | Planned · [AIOps backlog][aiops-track] |
 
-**Running an application on EKS?** Choose from 16 deployable CDK stacks and nine additional workload walkthroughs, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 25 EKS guides][eks-guides].
+**Running an application on EKS?** Choose from 17 deployable CDK stacks and twelve additional workload walkthroughs, including NGINX traffic, JVM metrics and ADOT Collector health. [Browse all 29 EKS guides][eks-guides].
 
 ## Explore EKS architectures
 
@@ -42,15 +71,18 @@ Compare the collection path for a new cluster with CloudWatch or Prometheus and 
 
 <a id="patterns"></a>
 
+The [pattern explorer][pattern-explorer] links each stack to its walkthrough. Each of the 17 CDK stacks uses its guide title in the CloudFormation description. Workload guides use the stack named in their walkthrough. CDK entry points live in `bin/`, and the underlying constructs are in the [lib directory](https://github.com/aws-observability/cdk-aws-observability-accelerator/tree/main/lib).
 <!-- --8<-- [start:cdk-setup] -->
 
 ## Usage
 
-Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
+Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Node.js 24 with npm](https://nodejs.org/en/download/), Git and GNU Make. CI and `.nvmrc` use Node.js 24, and the packages accept 22.13 or later. The lockfile selects the CDK CLI and library versions. You can browse the site and use the local pattern advisor without AWS credentials. For your first deployment, start with [Repo setup](#repo-setup).
 
 ### Upgrading from v1.9
 
-New clusters default to Kubernetes 1.35 with EKS Blueprints 1.19.0. For a cluster previously **created** by the accelerator, pin the deployed minor before the first v1.10 deployment. Patterns that **import** a cluster read its version from EKS and leave control-plane upgrades to its owner.
+New clusters default to Kubernetes 1.35 with EKS Blueprints 1.19.0. As of 30 December 2026, 1.35 is the oldest version in EKS standard support, which ends for it on 27 March 2027. [Amazon EKS Kubernetes versions](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)
+
+For a cluster previously **created** by the accelerator, pin the deployed minor before the first v1.10 deployment. Patterns that **import** a cluster read its version from EKS and leave control-plane upgrades to its owner.
 
 1. Read the current version with `aws eks describe-cluster --name "$CLUSTER_NAME" --query cluster.version --output text` in the target account and Region. The v1.9 templates typically selected 1.33, or 1.29 on Fargate. EKS may already have upgraded the cluster.
 2. Set `"eks.version": "1.33"` under `context` in `cdk.json`, substituting the version you just read. Use quoted strings to preserve minors such as `1.30`. Run `make pattern <pattern-name> diff`. Review node group replacements and chart migrations in the release notes, then deploy the pinned version with `make pattern <pattern-name> deploy`. For a one-off diff you can also pass the pin on the command line, for example `npx cdk --app 'npx ts-node bin/single-new-eks-cluster.ts' diff -c eks.version=1.33`. [v1.10.0 upgrade notes][v1.10.0-notes]
@@ -160,11 +192,11 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 ## Pattern directory
 
 <details>
-<summary>See all 25 EKS walkthroughs</summary>
+<summary>See all 29 EKS walkthroughs</summary>
 
 **Build an EKS cluster**
 
-[AWS Inferentia telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md) · [CloudWatch on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md) · [CloudWatch on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md) · [CloudWatch on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md) · [CloudWatch with OpenTelemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md) · [Cost allocation with Kubecost](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md) · [EKS cluster starter](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md) · [Grafana on AWS Graviton](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md) · [Grafana on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md) · [Grafana on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md) · [NVIDIA GPU telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md) · [Prometheus and Grafana on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md)
+[AI agent traces in Langfuse](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md) · [AWS Inferentia telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability.md) · [CloudWatch on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md) · [CloudWatch on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md) · [CloudWatch on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability.md) · [CloudWatch with OpenTelemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability.md) · [Cost allocation with Kubecost](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability.md) · [EKS cluster starter](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-cluster.md) · [Grafana on AWS Graviton](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability.md) · [Grafana on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability.md) · [Grafana on EKS Fargate](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability.md) · [NVIDIA GPU telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability.md) · [Prometheus and Grafana on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability.md)
 
 **Use an existing cluster**
 
@@ -176,11 +208,22 @@ This library is licensed under the MIT-0 License. See the LICENSE file.
 
 **Extend a stack**
 
-[ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md)
+[ADOT Collector health](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability.md) · [ADOT Collector health on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability.md) · [AI agent sessions in CloudWatch Omni](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md) · [API server metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability.md) · [Container logs with ADOT](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability.md) · [EKS service onboarding to CloudWatch Omni](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md) · [Istio mesh telemetry](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability.md) · [JVM metrics with JMX](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability.md) · [Kubernetes API server metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability.md) · [NGINX metrics on existing EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability.md) · [NGINX traffic metrics](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability.md) · [Pod-to-pod flows with Network Flow Monitor](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md)
+
+**Turn on an opt-in feature**
+
+OTel Container Insights on [CloudWatch on EKS](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md#opentelemetry-container-insights-opt-in), [CloudWatch on EKS Auto Mode](docs/patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability.md#opentelemetry-container-insights-opt-in) and [Add CloudWatch to EKS](docs/patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability.md#opentelemetry-container-insights-opt-in)
 
 </details>
 
 [v1.10.0-notes]: docs/releases/v1.10.0.md
+[v1.11.0-notes]: docs/releases/v1.11.0.md
+[agentic-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-observability.md
+[sessions-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-agentic-omni-sessions.md
+[omni-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-omni-onboarding.md
+[nfm-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-network-flow-monitor.md
+[otel-guide]: docs/patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability.md#opentelemetry-container-insights-opt-in
+[langfuse-trace]: docs/patterns/images/agentic-observability/langfuse-trace-bedrock.png
 [explorer-preview]: docs/images/pattern-explorer.webp
 [pattern-explorer]: https://aws-observability.github.io/cdk-aws-observability-accelerator/
 [advisor-guide]: https://aws-observability.github.io/cdk-aws-observability-accelerator/pattern-advisor/

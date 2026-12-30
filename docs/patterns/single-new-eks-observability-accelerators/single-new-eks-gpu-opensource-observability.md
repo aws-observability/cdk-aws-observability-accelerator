@@ -24,12 +24,12 @@ This pattern deploys an Amazon EKS cluster and a node group that includes instan
 
 The node group uses the EKS-optimized AL2023 NVIDIA AMI (`AL2023_x86_64_NVIDIA`). It includes the NVIDIA driver and container toolkit. The GPU Operator supplies the Kubernetes device plugin and monitoring components. [EKS accelerated AMIs](https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html)
 
-The [NVIDIA Data Center GPU Manager](https://docs.nvidia.com/data-center-gpu-manager-dcgm/index.html) (DCGM) is a suite of tools for managing and monitoring NVIDIA datacenter GPUs in cluster environments. It includes health monitoring, diagnostics, system alerts and governance policies.
+The [NVIDIA Data Center GPU Manager](https://docs.nvidia.com/datacenter/dcgm/latest/index.html) (DCGM) is a suite of tools for managing and monitoring NVIDIA datacenter GPUs in cluster environments. It includes health monitoring, diagnostics, system alerts and governance policies.
 The [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter) exposes GPU telemetry at `/metrics`. The in-cluster collector scrapes the endpoint and remote writes the samples to Amazon Managed Service for Prometheus.
 
 The pattern deploys the [NVIDIA GPU Operator add-on](https://aws-quickstart.github.io/cdk-eks-blueprints/addons/gpu-operator/). The [GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/overview.html) uses the NVIDIA DCGM Exporter to expose GPU telemetry to Amazon Managed Service for Prometheus.
 
-Data is visualised in Amazon Managed Grafana by the [NVIDIA DCGM Exporter Dashboard](https://grafana.com/grafana/dashboards/12239-nvidia-dcgm-exporter-dashboard).
+Data is visualised in Amazon Managed Grafana by the [NVIDIA DCGM Exporter Dashboard](https://grafana.com/grafana/dashboards/12239-nvidia-dcgm-exporter-dashboard/).
 
 The rest of the setup to collect and visualise metrics with Amazon Managed Service for Prometheus and Amazon Managed Grafana, is similar to that used in other open-source based patterns included in this repository.
 
@@ -39,7 +39,7 @@ It also enables control plane logging on the EKS cluster for a comprehensive ove
 
 Ensure that you have installed the following tools on your machine.
 
-1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
 3. [Node.js 24 with npm](https://nodejs.org/en/download/)
 4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)

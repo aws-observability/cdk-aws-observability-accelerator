@@ -23,6 +23,12 @@ test("every CDK entry point is discoverable by its exact ID", async () => {
   }
 });
 
+test("every catalog ID has a deployment inventory record", async () => {
+  const file = new URL("../../docs/assets/architecture/stack-inventory.json", import.meta.url);
+  const inventory = JSON.parse(await readFile(file, "utf8")).patterns;
+  assert.deepEqual(patterns.map(p => p.id).filter(id => !Object.hasOwn(inventory, id)), []);
+});
+
 test("plan links are confined to the project guides and their published sections", () => {
   const pattern = patterns[0];
   const plan = patternPlan(pattern, site);
@@ -49,6 +55,26 @@ test("plain language finds the right cluster, compute, and dashboard", () => {
   }
 });
 
+test("opt-in features select the pattern that ships them and link their guide", () => {
+  for (const [request, id, feature] of [
+    ["trace my AI agents on EKS", "single-new-eks-agentic-observability", "agent-tracing-langfuse"],
+    ["agent sessions in CloudWatch Omni", "single-new-eks-agentic-observability", "agent-sessions-omni"],
+    ["pod-to-pod network traffic", "single-new-eks-awsnative-observability", "network-flow-monitor"],
+    ["onboard my existing cluster's service into CloudWatch Omni", "existing-eks-awsnative-observability", "omni-onboarding"],
+    ["OTel Container Insights on Auto Mode", "single-new-eks-automode-awsnative-observability", "otel-container-insights"],
+  ]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, "match", request);
+    assert.deepEqual(answer.matches.map(match => match.id), [id], request);
+    assert.deepEqual(answer.features.map(item => item.id), [feature], request);
+    assert.ok(answer.features[0].guide.startsWith("patterns/"), request);
+  }
+  const otel = recommend(patterns, "OTel Container Insights");
+  assert.equal(otel.status, "clarify");
+  assert.equal(otel.matches.length, 3);
+  assert.equal(recommend(patterns, "existing cluster with Langfuse").status, "unsupported");
+});
+
 test("clarifies broad requests and honors answers and explicit exclusions", () => {
   const ask = recommend(patterns, "I need EKS monitoring");
   assert.equal(ask.dimension, "cluster");
@@ -56,6 +82,49 @@ test("clarifies broad requests and honors answers and explicit exclusions", () =
   assert.equal(recommend(patterns, "EKS monitoring", { cluster: "Existing", destination: "CloudWatch" }).matches[0].id, "existing-eks-awsnative-observability");
   assert.equal(recommend(patterns, prompt, { cluster: "Existing" }).status, "unsupported");
   assert.equal(recommend(patterns, "new cluster without observability").matches[0].preview, undefined);
+});
+
+test("cost wording, negation and unsupported platforms return the right destinations", () => {
+  const cost = "Kubecost + AMP";
+  const grafana = "AMP + Grafana";
+  const adot = "ADOT + CloudWatch";
+  // Each row lists every destination the answer may offer, so an extra one fails too.
+  for (const [request, status, ...destinations] of [
+    // "Cost" alone describes a budget. Only cost monitoring or allocation asks for Kubecost.
+    ["low cost cloudwatch setup", "clarify", "CloudWatch"],
+    ["lowest cost monitoring for a new cluster with CloudWatch", "clarify", "CloudWatch"],
+    ["reduce my costs with CloudWatch on a new cluster", "clarify", "CloudWatch"],
+    ["Show Kubernetes cost allocation", "match", cost],
+    ["cost-allocation dashboard", "match", cost],
+    ["cost monitoring", "match", cost],
+    ["track Kubernetes spend", "match", cost],
+    ["kube-cost", "match", cost],
+    ["cost monitoring with CloudWatch", "clarify", "CloudWatch", cost],
+    // Ruling out a service also rules out the destinations that include it.
+    ["I do not want grafana", "clarify", "CloudWatch", "Langfuse", adot, cost, "Cluster only"],
+    ["I don't want Grafana on a new cluster", "clarify", "CloudWatch", "Langfuse", adot, cost, "Cluster only"],
+    ["new cluster with anything but Grafana", "clarify", "CloudWatch", "Langfuse", adot, cost, "Cluster only"],
+    ["new cluster, do not use CloudWatch", "clarify", grafana, "Langfuse", cost, "Cluster only"],
+    ["not Grafana or CloudWatch on a new cluster", "clarify", "Langfuse", cost, "Cluster only"],
+    ["existing cluster not cloudwatch", "match", grafana],
+    ["existing cluster without CloudWatch", "match", grafana],
+    ["existing clusters, no cloud-watch", "match", grafana],
+    ["new cluster without Prometheus", "clarify", "CloudWatch", "Langfuse", adot, "Cluster only"],
+    ["cost monitoring without Prometheus", "unsupported"],
+    // A "why not" question asks about the service rather than ruling it out.
+    ["why not CloudWatch on my existing cluster", "match", "CloudWatch"],
+    ["why not use Grafana on Fargate", "match", grafana],
+    ["eks-anywhere", "unsupported"],
+    ["eks-anywhere with Grafana", "unsupported"],
+    ["EKS Anywhere with Grafana", "unsupported"],
+    ["eksanywhere with Grafana", "unsupported"],
+    ["new-relic with Grafana", "unsupported"],
+    ["not EKS-Anywhere, a new cluster with CloudWatch", "clarify", "CloudWatch"],
+  ]) {
+    const answer = recommend(patterns, request);
+    assert.equal(answer.status, status, request);
+    assert.deepEqual([...new Set(answer.matches.map(p => p.destination))].sort(), destinations.sort(), request);
+  }
 });
 
 test("unreleased features and unsupported combinations have no recommendation", () => {
