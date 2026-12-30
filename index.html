@@ -1,0 +1,2971 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="AWS Native and Open-source AWS CDK patterns for observability on Amazon EKS. Explore the Bedrock, AgentCore and AIOps roadmaps.">
+      
+      
+        <meta name="author" content="AWS">
+      
+      
+        <link rel="canonical" href="https://aws-observability.github.io/cdk-aws-observability-accelerator/">
+      
+      
+      
+        <link rel="next" href="patterns/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="images/aws-favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Explore accelerators - AWS Observability Accelerators</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="assets/explorer/site.css">
+    
+      <link rel="stylesheet" href="assets/explorer/guides.css">
+    
+      <link rel="stylesheet" href="assets/explorer/signals.css">
+    
+      <link rel="stylesheet" href="assets/explorer/architecture.css">
+    
+      <link rel="stylesheet" href="assets/explorer/navigation.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+<meta property="og:site_name" content="AWS Observability Accelerators">
+<meta property="og:title" content="AWS Observability Accelerators">
+<meta property="og:description" content="AWS Native and Open-source AWS CDK patterns for observability on Amazon EKS. Explore the Bedrock, AgentCore and AIOps roadmaps.">
+<meta property="og:type" content="website">
+
+<meta property="og:image" content="https://aws-observability.github.io/cdk-aws-observability-accelerator/images/accelerators-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AWS Observability Accelerators with an illustrated metric surface, log events and trace spans">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta property="og:url" content="https://aws-observability.github.io/cdk-aws-observability-accelerator/">
+
+<script>
+  (() => {
+    const published = new URL("https://aws-observability.github.io/cdk-aws-observability-accelerator/");
+    if (location.origin !== published.origin || !location.pathname.startsWith(published.pathname)) {
+      document.documentElement.dataset.sitePreview = "";
+      return;
+    }
+    (function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})(
+      'cwr',
+      '1244d427-de32-4423-b7fe-3d6903e95178',
+      '1.0.0',
+      'us-east-2',
+      'https://client.rum.us-east-1.amazonaws.com/1.12.0/cwr.js',
+      {
+        sessionSampleRate: 1,
+        guestRoleArn: "arn:aws:iam::147084596884:role/RUM-Monitor-us-east-2-147084596884-2189797490761-Unauth",
+        identityPoolId: "us-east-2:4aa2665a-6b7f-4202-856c-333e1f4bdec6",
+        endpoint: "https://dataplane.rum.us-east-2.amazonaws.com",
+        telemetries: ["performance","errors","http"],
+        allowCookies: true,
+        enableXRay: false
+      }
+    );
+  })();
+</script>
+
+
+<link rel="stylesheet" href="assets/explorer/home.css">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#aws-observability-accelerators" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="." title="AWS Observability Accelerators" class="md-header__button md-logo" aria-label="AWS Observability Accelerators" data-md-component="logo">
+      
+  <img src="images/aws-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AWS Observability Accelerators
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Explore accelerators
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Following system theme. Switch to light"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Following system theme. Switch to light" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16H3V4h18m0-2H3c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme. Switch to dark"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light theme. Switch to dark" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme. Follow system"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Dark theme. Follow system" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/aws-observability/cdk-aws-observability-accelerator" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon" aria-hidden="true">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    <span class="repo-name">GitHub</span>
+    <ul class="md-source__facts md-source__facts--snapshot">
+      
+        
+        <li class="md-source__fact md-source__fact--version" title="Version at build time">
+          <span class="repo-stat-label">Version </span>v1.10.0
+        </li>
+      
+        
+        <li class="md-source__fact md-source__fact--stars" title="Stars at build time">
+          <span class="repo-stat-label">Stars </span>152
+        </li>
+      
+        
+        <li class="md-source__fact md-source__fact--forks" title="Forks at build time">
+          <span class="repo-stat-label">Forks </span>38
+        </li>
+      
+    </ul>
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs project-tabs" aria-label="Site sections" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+    
+    <li data-section="explore" class="md-tabs__item md-tabs__item--active">
+      <a href="." class="md-tabs__link" aria-current="page">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m7 17 3.2-6.8L17 7l-3.2 6.8zm5-5.9a.9.9 0 0 0-.9.9.9.9 0 0 0 .9.9.9.9 0 0 0 .9-.9.9.9 0 0 0-.9-.9M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8 8 8 0 0 0-8-8"/></svg></span>
+        <span class="tab-title">Explore</span><span class="tab-compact">Explore</span>
+      </a>
+    </li>
+  
+
+      
+        
+  
+    
+  
+    
+    <li data-section="amazon-eks" class="md-tabs__item">
+      <a href="patterns/" class="md-tabs__link">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 16.54 7.37-5.74L21 12.07l-9 7-9-7 1.62-1.26zM12 14 3 7l9-7 9 7zm0-11.47L6.26 7 12 11.47 17.74 7zm0 18.94 7.37-5.74L21 17l-9 7-9-7 1.62-1.26z"/></svg></span>
+        <span class="tab-title">Amazon EKS</span><span class="tab-compact">EKS</span>
+      </a>
+    </li>
+  
+
+  
+
+      
+        
+  
+    
+  
+    
+    <li data-section="managed-ai" class="md-tabs__item">
+      <a href="managed-ai/" class="md-tabs__link">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg></span>
+        <span class="tab-title">Managed AI</span><span class="tab-compact">Managed</span>
+      </a>
+    </li>
+  
+
+  
+
+      
+        
+  
+    
+    <li data-section="aiops" class="md-tabs__item">
+      <a href="aiops/" class="md-tabs__link">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 13h2.79l4.31-8.21 1.18 8.96 3.22-4.09L17.83 13H21v2h-4l-2.33-2.33-4.75 6.06-.98-7.42L7 15H3z"/></svg></span>
+        <span class="tab-title">AIOps</span><span class="tab-compact">AIOps</span>
+      </a>
+    </li>
+  
+
+      
+        
+  
+    
+  
+    
+    <li data-section="signals" class="md-tabs__item">
+      <a href="metrics/" class="md-tabs__link">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3 14 .5.07L8.07 9.5a1.95 1.95 0 0 1 .52-1.91c.78-.79 2.04-.79 2.82 0 .53.52.7 1.26.52 1.91l2.57 2.57.5-.07c.18 0 .35 0 .5.07l3.57-3.57C19 8.35 19 8.18 19 8a2 2 0 0 1 2-2 2 2 0 0 1 2 2 2 2 0 0 1-2 2c-.18 0-.35 0-.5-.07l-3.57 3.57c.07.15.07.32.07.5a2 2 0 0 1-2 2 2 2 0 0 1-2-2l.07-.5-2.57-2.57c-.32.07-.68.07-1 0L4.93 15.5 5 16a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2"/></svg></span>
+        <span class="tab-title">Signals</span><span class="tab-compact">Signals</span>
+      </a>
+    </li>
+  
+
+  
+
+      
+        
+  
+    
+  
+    
+    <li data-section="resources" class="md-tabs__item">
+      <a href="getting-started/" class="md-tabs__link">
+        <span class="tab-glyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 1-5 5v11l5-4.5zm2 4v13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6c-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1M10 18.41C8.75 18.09 7.5 18 6.5 18c-1.06 0-2.32.19-3.5.5V7.13c.91-.4 2.14-.63 3.5-.63s2.59.23 3.5.63z"/></svg></span>
+        <span class="tab-title">Resources</span><span class="tab-compact">Guides</span>
+      </a>
+    </li>
+  
+
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="." title="AWS Observability Accelerators" class="md-nav__button md-logo" aria-label="AWS Observability Accelerators" data-md-component="logo">
+      
+  <img src="images/aws-logo.png" alt="logo">
+
+    </a>
+    AWS Observability Accelerators
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/aws-observability/cdk-aws-observability-accelerator" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon" aria-hidden="true">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    <span class="repo-name">GitHub</span>
+    <ul class="md-source__facts md-source__facts--snapshot">
+      
+        
+        <li class="md-source__fact md-source__fact--version" title="Version at build time">
+          <span class="repo-stat-label">Version </span>v1.10.0
+        </li>
+      
+        
+        <li class="md-source__fact md-source__fact--stars" title="Stars at build time">
+          <span class="repo-stat-label">Stars </span>152
+        </li>
+      
+        
+        <li class="md-source__fact md-source__fact--forks" title="Forks at build time">
+          <span class="repo-stat-label">Forks </span>38
+        </li>
+      
+    </ul>
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explore
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="." class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pattern-finder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pattern finder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-by-workload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore by workload
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Amazon EKS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Amazon EKS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Applications on EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="self-managed-ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-managed AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Existing EKS cluster
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Existing EKS cluster
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add CloudWatch to EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add CloudWatch with OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add Prometheus and Grafana to EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-apiserver-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API server metrics on existing EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-nginx-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NGINX metrics on existing EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/existing-eks-observability-accelerators/existing-eks-adotmetrics-collection-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADOT Collector health on existing EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    New EKS cluster
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    New EKS cluster
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CloudWatch on EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CloudWatch on EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grafana on AWS Graviton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_4" id="__nav_2_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Fargate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    EKS Fargate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CloudWatch on EKS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grafana on EKS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CloudWatch with OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-account EKS observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prometheus and Grafana on EKS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grafana on EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-apiserver-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes API server metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA GPU telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-java-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JVM metrics with JMX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-nginx-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NGINX traffic metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-adotmetrics-collection-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADOT Collector health
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-istio-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Istio mesh telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-container-logs-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Container logs with ADOT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost allocation with Kubecost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS Inferentia telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="patterns/single-new-eks-observability-accelerators/single-new-eks-cluster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS cluster starter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managed AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Managed AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="managed-ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bedrock and AgentCore roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="agentcore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standalone AgentCore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="aiops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AIOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signals
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Signals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tracing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pattern-advisor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="releases/v1.10.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support & feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pattern-finder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pattern finder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-by-workload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore by workload
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+<div id="pattern-explorer" class="explorer" data-md-component="content" data-base=".">
+  <section class="brand-intro" id="eks-observability-pattern-explorer" aria-labelledby="aws-observability-accelerators">
+  <div class="explorer-wrap intro-layout">
+    <div class="intro-copy">
+      <p class="eyebrow intro-kicker"><span class="signal-mark" aria-hidden="true"></span> AWS Native and Open-source AWS CDK patterns</p>
+      <h1 id="aws-observability-accelerators" tabindex="-1"><span id="from-gpus-to-agent-traces">AWS Observability</span> <em>Accelerators</em></h1>
+      <p class="intro-description">See where a request slows down or a GPU sits idle. Deploy observability patterns and dashboards on Amazon EKS, and explore what’s planned for Amazon Bedrock, AgentCore and AIOps.</p>
+      <div class="intro-actions">
+        <a class="intro-primary" href="#pattern-finder">Find a pattern <span aria-hidden="true">↓</span></a>
+        <a class="intro-secondary" href="#start">Workload paths <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="intro-assistants">
+        <a href="pattern-advisor/">Use your AI assistant</a>
+        <nav class="assistant-icons" aria-label="Assistant shortcuts">
+  
+    <a href="pattern-advisor/#claude-code" aria-label="Claude Code" title="Claude Code">
+      <img src="assets/assistants/claude-code.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#codex" aria-label="Codex" title="Codex">
+      <img src="assets/assistants/codex.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#kiro" aria-label="Kiro" title="Kiro">
+      <img src="assets/assistants/kiro.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#kiro-crew" aria-label="Kiro Crew" title="Kiro Crew">
+      <img src="assets/assistants/kiro-crew.webp" width="34" height="34" alt="">
+    </a>
+  
+</nav>
+      </div>
+    </div>
+    <figure class="signal-study">
+      <div class="study-stage">
+        <div class="study-planes" aria-hidden="true">
+          
+            <img class="study-plane plane-traces" src="images/request-traces.webp" width="1152" height="888" alt="">
+          
+            <img class="study-plane plane-logs" src="images/request-logs.webp" width="1152" height="888" alt="">
+          
+            <img class="study-plane plane-metrics" src="images/request-metrics.webp" width="1152" height="888" alt="">
+          
+        </div>
+        
+          <a class="study-key key-metrics" href="metrics/">
+            <span class="study-hit" aria-hidden="true"></span><span class="study-label">Metrics</span>
+          </a>
+        
+          <a class="study-key key-logs" href="logs/">
+            <span class="study-hit" aria-hidden="true"></span><span class="study-label">Logs</span>
+          </a>
+        
+          <a class="study-key key-traces" href="tracing/">
+            <span class="study-hit" aria-hidden="true"></span><span class="study-label">Traces</span>
+          </a>
+        
+      </div>
+      <figcaption>
+        <span class="study-caption">
+          <span class="caption-default">One request, three signals</span>
+          <span class="caption-metrics">Did request latency rise?</span>
+          <span class="caption-logs">Which events were logged?</span>
+          <span class="caption-traces">Where did the request wait?</span>
+        </span>
+        <a href="#signals">Follow the example <span aria-hidden="true">↘</span></a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+  <section class="finder-section" id="pattern-finder" tabindex="-1" aria-labelledby="finder-title">
+    <div class="explorer-wrap finder-layout">
+      <div class="finder-copy">
+        <h2 id="finder-title" tabindex="-1">Find an observability pattern</h2>
+        <p class="finder-description">Describe your workload to preview its dashboard, architecture and CDK commands. Requests for a planned accelerator open its roadmap.</p>
+        <form class="intent-form" id="intent-form" hidden>
+          <label for="pattern-intent">What do you want to observe?</label>
+          <div class="intent-box">
+            <textarea id="pattern-intent" rows="2" maxlength="1200" placeholder="Show me NVIDIA GPU utilization in Grafana…"></textarea>
+            <button class="find-button" type="submit">Find a match <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="example-intents" aria-label="Example requests">
+            <button type="button" data-request="Monitor NVIDIA GPU workloads with Grafana">GPU monitoring</button>
+            <button type="button" data-request="Monitor my Amazon Bedrock model invocations">Bedrock models</button>
+            <button type="button" data-request="Trace my agent on AgentCore">AgentCore traces</button>
+            <button type="button" data-request="Investigate an alarm with AWS Ops Agent">AIOps incidents</button>
+          </div>
+          <p class="matching-note">Matched in your browser.</p>
+        </form>
+        <div class="finder-handoff">
+          <a id="preview-assistant" class="assistant-guide-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/#assistant-workflow"><span>Ask about this pattern</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <a id="static-browse" class="static-browse" href="#catalog">Browse the 16 EKS patterns ↓</a>
+      </div>
+      <div class="preview-stage">
+        <figure class="dashboard-frame" id="dashboard-frame" data-example="single-new-eks-gpu-opensource-observability">
+          <figcaption class="frame-bar"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="frame-title">Dashboard preview</span><button type="button" id="expand-preview" hidden aria-label="Expand dashboard preview">⤢</button></figcaption>
+          <div class="dashboard-image">
+            <img id="preview-image" src="assets/explorer/previews/gpu_dcgm_1.webp" width="1080" height="610" alt="Grafana · NVIDIA GPU telemetry example dashboard">
+            <div class="preview-empty" id="preview-empty" hidden></div>
+            <div class="roadmap-preview" id="roadmap-preview" hidden>
+              <span class="roadmap-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 15a3 3 0 0 1 3 3 3 3 0 0 1-3 3 2.99 2.99 0 0 1-2.83-2H14v-2h1.17c.41-1.17 1.52-2 2.83-2m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m0-9a1.43 1.43 0 0 0 1.43-1.43 1.43 1.43 0 1 0-2.86 0A1.43 1.43 0 0 0 18 8m0-5.43a4 4 0 0 1 4 4C22 9.56 18 14 18 14s-4-4.44-4-7.43a4 4 0 0 1 4-4M8.83 17H10v2H8.83A2.99 2.99 0 0 1 6 21a3 3 0 0 1-3-3c0-1.31.83-2.42 2-2.83V14h2v1.17c.85.3 1.53.98 1.83 1.83M6 17a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1M6 3a3 3 0 0 1 3 3c0 1.31-.83 2.42-2 2.83V10H5V8.83A2.99 2.99 0 0 1 3 6a3 3 0 0 1 3-3m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m5 14v-2h2v2zm-4-6H5v-2h2z"/></svg></span>
+              <strong id="roadmap-title"></strong><p id="roadmap-description"></p>
+              <a id="roadmap-guide">Explore the roadmap <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="frame-caption"><div aria-live="polite" aria-atomic="true"><small id="preview-context">Example from the catalog</small><strong id="preview-name">Grafana · NVIDIA GPU telemetry</strong></div><div class="frame-actions"><a id="preview-map" href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/#architecture">Architecture</a> <a id="preview-guide" href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/">Guide <span aria-hidden="true">↗</span></a></div></div>
+          <div class="preview-command" id="preview-command" hidden><span>CDK synth</span><code id="preview-synth"></code></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <nav class="launch-section explorer-wrap" id="start" tabindex="-1" aria-labelledby="launch-title">
+  <h2 id="launch-title"><span id="explore-by-workload">Explore by workload</span></h2>
+  <div class="launch-grid">
+    
+      <a class="launch-card tone-mint" href="self-managed-ai/">
+        <span class="launch-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 16.54 7.37-5.74L21 12.07l-9 7-9-7 1.62-1.26zM12 14 3 7l9-7 9 7zm0-11.47L6.26 7 12 11.47 17.74 7zm0 18.94 7.37-5.74L21 17l-9 7-9-7 1.62-1.26z"/></svg></span>
+        <span class="launch-status">Patterns available</span>
+        <span class="launch-copy"><strong>Self-managed AI</strong><span>Inspect NVIDIA GPU or Inferentia utilization on EKS. Follow the roadmap for training progress and inference latency.</span></span>
+        <span class="launch-arrow" aria-hidden="true">→</span>
+      </a>
+    
+      <a class="launch-card tone-iris" href="managed-ai/">
+        <span class="launch-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg></span>
+        <span class="launch-status">Planned</span>
+        <span class="launch-copy"><strong>Managed AI</strong><span>Explore the roadmap for Bedrock model calls, AgentCore sessions and Greenlight policy decisions.</span></span>
+        <span class="launch-arrow" aria-hidden="true">→</span>
+      </a>
+    
+      <a class="launch-card tone-apricot" href="aiops/">
+        <span class="launch-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3 14 .5.07L8.07 9.5a1.95 1.95 0 0 1 .52-1.91c.78-.79 2.04-.79 2.82 0 .53.52.7 1.26.52 1.91l2.57 2.57.5-.07c.18 0 .35 0 .5.07l3.57-3.57C19 8.35 19 8.18 19 8a2 2 0 0 1 2-2 2 2 0 0 1 2 2 2 2 0 0 1-2 2c-.18 0-.35 0-.5-.07l-3.57 3.57c.07.15.07.32.07.5a2 2 0 0 1-2 2 2 2 0 0 1-2-2l.07-.5-2.57-2.57c-.32.07-.68.07-1 0L4.93 15.5 5 16a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2"/></svg></span>
+        <span class="launch-status">Planned</span>
+        <span class="launch-copy"><strong>AIOps investigations</strong><span>See the planned investigation from an alarm to the change that triggered it, using CloudWatch Omni and AWS Ops Agent.</span></span>
+        <span class="launch-arrow" aria-hidden="true">→</span>
+      </a>
+    
+  </div>
+  <div class="launch-tools">
+    <a href="patterns/">Browse application patterns on EKS</a>
+    <a href="#signals">Explore metrics, logs and traces</a>
+    <a href="pattern-advisor/">Connect an AI assistant</a>
+    <a href="getting-started/">Set up AWS CDK</a>
+  </div>
+</nav>
+
+  <section class="catalog explorer-wrap" id="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading"><div><p class="eyebrow">Deployable with AWS CDK</p><h2 id="catalog-title" tabindex="-1">Amazon EKS patterns</h2></div><a class="agent-link" href="patterns/">Browse EKS guides <span aria-hidden="true">↗</span></a></div>
+    <form id="catalog-filters" class="catalog-filters" hidden>
+      
+      <div class="filter-field"><label for="filter-cluster">Cluster</label><select id="filter-cluster" name="cluster"><option value="">All clusters</option>
+        <option>Existing</option><option>New</option>
+      </select></div>
+      
+      <div class="filter-field"><label for="filter-compute">Compute</label><select id="filter-compute" name="compute"><option value="">All compute</option>
+        <option>Auto Mode</option><option>EC2</option><option>Existing nodes</option><option>Fargate</option><option>Graviton</option><option>Inferentia</option><option>NVIDIA GPU</option>
+      </select></div>
+      
+      <div class="filter-field"><label for="filter-destination">Telemetry</label><select id="filter-destination" name="destination"><option value="">All destinations</option>
+        <option>ADOT + CloudWatch</option><option>AMP + CloudWatch</option><option>AMP + Grafana</option><option>CloudWatch</option><option>Cluster only</option><option>Kubecost + AMP</option>
+      </select></div>
+      
+      <div class="filter-field"><label for="filter-accounts">Accounts</label><select id="filter-accounts" name="accounts"><option value="">All accounts</option>
+        <option>Multiple</option><option>Single</option>
+      </select></div>
+      
+      <button type="reset" class="clear-button">Clear filters</button>
+    </form>
+    <div class="results-status"><p id="result-count" role="status">16 EKS patterns</p><p id="roadmap-result" hidden><a>Explore the roadmap →</a></p><div id="clarification" hidden><span id="clarify-question"></span><div id="clarify-options"></div></div></div>
+    <div class="pattern-grid" id="pattern-grid">
+      
+      <article class="pattern-card" data-id="single-new-eks-automode-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/">Grafana on EKS Auto Mode</a></h3>
+        <p>Collect metrics in AMP and explore Kubernetes workloads in Grafana on an EKS-managed fleet.</p>
+        <div class="card-footer"><span>Auto Mode</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/" data-plan="single-new-eks-automode-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-awsnative-observability">
+        <div class="card-meta"><span class="family-dot" data-family="CloudWatch" aria-hidden="true"></span>CloudWatch<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/">CloudWatch on EKS</a></h3>
+        <p>Use Container Insights, CloudWatch Logs and X-Ray with a new managed node group.</p>
+        <div class="card-footer"><span>EC2</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/" data-plan="single-new-eks-awsnative-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="existing-eks-awsnative-observability">
+        <div class="card-meta"><span class="family-dot" data-family="CloudWatch" aria-hidden="true"></span>CloudWatch<span class="account-pill">Existing cluster</span></div>
+        <h3><a href="patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/">Add CloudWatch to EKS</a></h3>
+        <p>Add AWS-native logs, metrics and traces to a cluster you already operate.</p>
+        <div class="card-footer"><span>Existing nodes</span><a class="plan-link" href="patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/" data-plan="existing-eks-awsnative-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-automode-awsnative-observability">
+        <div class="card-meta"><span class="family-dot" data-family="CloudWatch" aria-hidden="true"></span>CloudWatch<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/">CloudWatch on EKS Auto Mode</a></h3>
+        <p>Inspect workloads and control-plane logs on an Auto Mode cluster using CloudWatch.</p>
+        <div class="card-footer"><span>Auto Mode</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/" data-plan="single-new-eks-automode-awsnative-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/">Prometheus and Grafana on EKS</a></h3>
+        <p>Deploy Prometheus rules and Grafana dashboards for a new EC2-backed cluster.</p>
+        <div class="card-footer"><span>EC2</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/" data-plan="single-new-eks-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="existing-eks-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">Existing cluster</span></div>
+        <h3><a href="patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability/">Add Prometheus and Grafana to EKS</a></h3>
+        <p>Install ADOT, Prometheus rules and Grafana dashboards on an existing cluster.</p>
+        <div class="card-footer"><span>Existing nodes</span><a class="plan-link" href="patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability/" data-plan="existing-eks-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-mixed-observability">
+        <div class="card-meta"><span class="family-dot" data-family="ADOT + CloudWatch" aria-hidden="true"></span>ADOT + CloudWatch<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability/">CloudWatch with OpenTelemetry</a></h3>
+        <p>Send selected metrics, logs and traces to AWS destinations through an ADOT pipeline.</p>
+        <div class="card-footer"><span>EC2</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability/" data-plan="single-new-eks-mixed-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="existing-eks-mixed-observability">
+        <div class="card-meta"><span class="family-dot" data-family="ADOT + CloudWatch" aria-hidden="true"></span>ADOT + CloudWatch<span class="account-pill">Existing cluster</span></div>
+        <h3><a href="patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability/">Add CloudWatch with OpenTelemetry</a></h3>
+        <p>Add ADOT collection for CloudWatch metrics and X-Ray traces to your own cluster.</p>
+        <div class="card-footer"><span>Existing nodes</span><a class="plan-link" href="patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability/" data-plan="existing-eks-mixed-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-awsnative-fargate-observability">
+        <div class="card-meta"><span class="family-dot" data-family="CloudWatch" aria-hidden="true"></span>CloudWatch<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability/">CloudWatch on EKS Fargate</a></h3>
+        <p>Collect Fargate metrics in CloudWatch and application traces in X-Ray. Configure the Fargate log router for pod logs.</p>
+        <div class="card-footer"><span>Fargate</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability/" data-plan="single-new-eks-awsnative-fargate-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-fargate-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability/">Grafana on EKS Fargate</a></h3>
+        <p>Collect metrics from Fargate workloads and explore them with Prometheus and Grafana.</p>
+        <div class="card-footer"><span>Fargate</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability/" data-plan="single-new-eks-fargate-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-gpu-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/">NVIDIA GPU telemetry</a></h3>
+        <p>Inspect GPU utilization and Kubernetes workload metrics with DCGM and Grafana.</p>
+        <div class="card-footer"><span>NVIDIA GPU</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/" data-plan="single-new-eks-gpu-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-inferentia-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability/">AWS Inferentia telemetry</a></h3>
+        <p>Use Neuron Monitor to inspect Inferentia device metrics in Prometheus and Grafana.</p>
+        <div class="card-footer"><span>Inferentia</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability/" data-plan="single-new-eks-inferentia-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-graviton-opensource-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + Grafana" aria-hidden="true"></span>AMP + Grafana<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability/">Grafana on AWS Graviton</a></h3>
+        <p>Collect metrics and visualize workloads running on Arm-based Graviton nodes.</p>
+        <div class="card-footer"><span>Graviton</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability/" data-plan="single-new-eks-graviton-opensource-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-cost-monitoring">
+        <div class="card-meta"><span class="family-dot" data-family="Kubecost + AMP" aria-hidden="true"></span>Kubecost + AMP<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability/">Cost allocation with Kubecost</a></h3>
+        <p>Explore namespace and workload spend with Kubecost backed by AMP.</p>
+        <div class="card-footer"><span>EC2</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability/" data-plan="single-new-eks-cost-monitoring">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="multi-acc-new-eks-mixed-observability">
+        <div class="card-meta"><span class="family-dot" data-family="AMP + CloudWatch" aria-hidden="true"></span>AMP + CloudWatch<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/">Cross-account EKS observability</a></h3>
+        <p>Compare AMP and CloudWatch telemetry across EKS clusters using a central Grafana workspace.</p>
+        <div class="card-footer"><span>EC2 · Multi-account</span><a class="plan-link" href="patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/" data-plan="multi-acc-new-eks-mixed-observability">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+      <article class="pattern-card" data-id="single-new-eks-cluster">
+        <div class="card-meta"><span class="family-dot" data-family="Cluster only" aria-hidden="true"></span>Cluster only<span class="account-pill">New cluster</span></div>
+        <h3><a href="patterns/single-new-eks-observability-accelerators/single-new-eks-cluster/">EKS cluster starter</a></h3>
+        <p>Create a base cluster for trying the existing-cluster observability patterns.</p>
+        <div class="card-footer"><span>EC2</span><a class="plan-link" href="patterns/single-new-eks-observability-accelerators/single-new-eks-cluster/" data-plan="single-new-eks-cluster">View guide <span aria-hidden="true">→</span></a></div>
+      </article>
+      
+    </div>
+    <button id="more-patterns" class="more-button" type="button" hidden>Show all patterns ↓</button>
+  </section>
+  <section class="architecture-section" id="architecture" aria-labelledby="architecture-title">
+  <div class="explorer-wrap">
+    <div class="architecture-heading">
+      <div><p class="eyebrow">Reference architectures</p><h2 id="architecture-title">Inside an EKS stack</h2></div>
+      <p>Compare what runs inside your cluster, which AWS services receive telemetry and which resources you supply.</p>
+    </div>
+    <fieldset class="map-picker">
+      <legend>Choose an architecture</legend>
+      
+        <input type="radio" name="map-choice" id="map-choice-native" value="native" checked><label for="map-choice-native">CloudWatch</label>
+      
+        <input type="radio" name="map-choice" id="map-choice-open" value="open"><label for="map-choice-open">Prometheus + Grafana</label>
+      
+        <input type="radio" name="map-choice" id="map-choice-both" value="both"><label for="map-choice-both">Compare both</label>
+      
+    </fieldset>
+    <div class="map-comparison">
+      
+        
+        <div class="map-example map-example-native"><figure class="architecture-map" aria-label="CloudWatch on a new EKS cluster" data-topology="single-new-eks-awsnative-observability">
+  <figcaption class="map-caption">
+    <strong>CloudWatch on a new EKS cluster</strong>
+    <span>CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-awsnative-observability.svg" aria-label="Expand CloudWatch on a new EKS cluster">
+    <img src="images/architecture/single-new-eks-awsnative-observability.svg" width="1080" height="565" alt="CloudWatch on a new EKS cluster. CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Managed worker nodes</li><li>CloudWatch agent · Managed worker nodes</li><li>Fluent Bit · Managed worker nodes</li><li>X-Ray daemon · Managed worker nodes</li><li>Amazon CloudWatch · Workload account</li><li>CloudWatch Logs · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → CloudWatch agent</li><li>Workload pods → pod logs → Fluent Bit</li><li>Workload pods → trace data → X-Ray daemon</li><li>CloudWatch agent → publish metrics → Amazon CloudWatch</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>Kubernetes API → enabled control-plane logs → CloudWatch Logs</li><li>X-Ray daemon → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure>
+          <a class="map-guide" href="patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/#architecture">Open CloudWatch walkthrough <span aria-hidden="true">→</span></a>
+        </div>
+      
+        
+        <div class="map-example map-example-open"><figure class="architecture-map" aria-label="Prometheus and Grafana on a new EKS cluster" data-topology="single-new-eks-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Prometheus and Grafana on a new EKS cluster</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-opensource-observability.svg" aria-label="Expand Prometheus and Grafana on a new EKS cluster">
+    <img src="images/architecture/single-new-eks-opensource-observability.svg" width="1080" height="700" alt="Prometheus and Grafana on a new EKS cluster. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes workloads · Managed node group</li><li>ADOT for AMP · Managed node group</li><li>ADOT for X-Ray · Managed node group</li><li>Flux controllers · Managed node group</li><li>Grafana Operator · Managed node group</li><li>Control-plane logs · Control plane</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Kubernetes workloads → scraped metrics → ADOT for AMP</li><li>Kubernetes workloads → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Control-plane logs → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure>
+          <a class="map-guide" href="patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/#architecture">Open Prometheus and Grafana walkthrough <span aria-hidden="true">→</span></a>
+        </div>
+      
+    </div>
+  </div>
+</section>
+  <section class="signal-section" id="signals" aria-labelledby="signal-title">
+  <div class="explorer-wrap">
+    <div class="signal-heading">
+      <div><p class="eyebrow">Observability on EKS</p>
+        <h2 id="signal-title" tabindex="-1">One request, three signals.</h2>
+        <p>A checkout takes 482 ms. See the latency change, read the event, and find where the request spent its time.</p>
+      </div>
+      <button type="button" class="motion-control" id="signal-motion" hidden>Pause animation</button>
+    </div>
+    <div class="signal-board">
+      <div class="signal-request">
+        <span class="request-symbol" aria-hidden="true">→</span>
+        <strong>GET /checkout</strong><span>Example request</span>
+      </div>
+      <div class="request-rail" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      <div class="signal-lanes">
+        <a class="signal-lane metric-lane" href="metrics/">
+          <div class="lane-heading"><h3>Metrics</h3><span aria-hidden="true">↗</span></div>
+          <p>Did latency rise?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Request duration</span><strong>482 ms</strong></div>
+            <div class="metric-bars">
+              
+                <i style="--level: 15%" ></i>
+              
+                <i style="--level: 21%" ></i>
+              
+                <i style="--level: 19%" ></i>
+              
+                <i style="--level: 16%" ></i>
+              
+                <i style="--level: 27%" ></i>
+              
+                <i style="--level: 23%" ></i>
+              
+                <i style="--level: 33%" ></i>
+              
+                <i style="--level: 20%" ></i>
+              
+                <i style="--level: 29%" ></i>
+              
+                <i style="--level: 26%" ></i>
+              
+                <i style="--level: 35%" ></i>
+              
+                <i style="--level: 25%" ></i>
+              
+                <i style="--level: 32%" ></i>
+              
+                <i style="--level: 39%" ></i>
+              
+                <i style="--level: 29%" ></i>
+              
+                <i style="--level: 23%" ></i>
+              
+                <i style="--level: 34%" ></i>
+              
+                <i style="--level: 36%" ></i>
+              
+                <i style="--level: 52%" ></i>
+              
+                <i style="--level: 68%" ></i>
+              
+                <i style="--level: 94%" class="peak"></i>
+              
+                <i style="--level: 72%" ></i>
+              
+                <i style="--level: 48%" ></i>
+              
+                <i style="--level: 33%" ></i>
+              
+                <i style="--level: 25%" ></i>
+              
+                <i style="--level: 28%" ></i>
+              
+                <i style="--level: 19%" ></i>
+              
+                <i style="--level: 26%" ></i>
+              
+            </div>
+          </div>
+          <span class="signal-description">The highlighted request peaks at 482 milliseconds.</span>
+          <span class="lane-action">Explore metrics <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="signal-lane log-lane" href="logs/">
+          <div class="lane-heading"><h3>Logs</h3><span aria-hidden="true">↗</span></div>
+          <p>What did checkout record?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Application event</span><strong>INFO</strong></div>
+            <div class="log-fields"><code><b>route</b> /checkout</code><code><b>status</b> 200</code><code><b>duration_ms</b> 482</code></div>
+          </div>
+          <span class="signal-description">The checkout log records HTTP status 200 and a duration of 482 milliseconds.</span>
+          <span class="lane-action">Explore logs <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="signal-lane trace-lane" href="tracing/">
+          <div class="lane-heading"><h3>Traces</h3><span aria-hidden="true">↗</span></div>
+          <p>Which operation took the time?</p>
+          <div class="sample-display" aria-hidden="true">
+            <div class="sample-caption"><span>Span waterfall</span><strong>482 ms</strong></div>
+            <div class="trace-spans"><span>checkout<i></i></span><span>inventory<i></i></span><span>payment<i></i></span></div>
+          </div>
+          <span class="signal-description">Inventory and payment are child operations of checkout. Payment is the longer child span.</span>
+          <span class="lane-action">Explore traces <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+  <aside class="assistant-band" aria-labelledby="assistant-title">
+    <div class="explorer-wrap assistant-layout">
+      <div><h2 id="assistant-title">Explore a pattern with your assistant</h2>
+        <p>Copy a prompt from a guide. Your assistant uses the local pattern advisor to find prerequisites, explain dashboard choices and plan verification.</p></div>
+      <nav class="assistant-icons" aria-label="Assistant setup">
+  
+    <a href="pattern-advisor/#claude-code" aria-label="Claude Code" title="Claude Code">
+      <img src="assets/assistants/claude-code.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#codex" aria-label="Codex" title="Codex">
+      <img src="assets/assistants/codex.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#kiro" aria-label="Kiro" title="Kiro">
+      <img src="assets/assistants/kiro.webp" width="34" height="34" alt="">
+    </a>
+  
+    <a href="pattern-advisor/#kiro-crew" aria-label="Kiro Crew" title="Kiro Crew">
+      <img src="assets/assistants/kiro-crew.webp" width="34" height="34" alt="">
+    </a>
+  
+</nav>
+    </div>
+  </aside>
+  <dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
+    <div class="dialog-header"><p class="eyebrow">Pattern details</p><button type="button" data-close aria-label="Close pattern details">×</button></div>
+    <h2 id="plan-title"></h2><p id="plan-description"></p><div class="plan-meta"><p class="plan-traits" id="plan-traits"></p><button type="button" id="plan-preview" hidden>See dashboard ↗</button></div>
+    <dl id="plan-facts"></dl><div id="plan-commands"></div>
+    <div class="dialog-links"><a id="plan-guide">Open guide ↗</a><a id="plan-validation">Validation</a><a id="plan-teardown">Teardown</a><a id="plan-assistant">Ask about this pattern ↗</a></div>
+  </dialog>
+  <dialog id="map-dialog" class="explorer-dialog topology-dialog" aria-labelledby="map-dialog-title">
+    <div class="dialog-header"><h2 id="map-dialog-title">Pattern architecture</h2><button type="button" data-close aria-label="Close architecture preview">×</button></div>
+    <div id="map-dialog-content"></div>
+    <a class="map-guide" id="map-dialog-guide">Open architecture in the guide <span aria-hidden="true">↗</span></a>
+  </dialog>
+  <dialog id="preview-dialog" class="explorer-dialog lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-header"><h2 id="lightbox-title">Dashboard preview</h2><button type="button" data-close aria-label="Close dashboard preview">×</button></div><img id="full-image" alt="">
+  </dialog>
+  
+    <template id="architecture-single-new-eks-automode-opensource-observability"><figure class="architecture-map" aria-label="Observability on EKS Auto Mode" data-topology="single-new-eks-automode-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Observability on EKS Auto Mode</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-automode-opensource-observability.svg" aria-label="Expand Observability on EKS Auto Mode">
+    <img src="images/architecture/single-new-eks-automode-opensource-observability.svg" width="1080" height="700" alt="Observability on EKS Auto Mode. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes workloads · Auto Mode · system and general-purpose node pools</li><li>ADOT for AMP · Auto Mode · system and general-purpose node pools</li><li>ADOT for X-Ray · Auto Mode · system and general-purpose node pools</li><li>Flux controllers · Auto Mode · system and general-purpose node pools</li><li>Grafana Operator · Auto Mode · system and general-purpose node pools</li><li>Control-plane logs · Control plane</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Kubernetes workloads → scraped metrics → ADOT for AMP</li><li>Kubernetes workloads → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Control-plane logs → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-awsnative-observability"><figure class="architecture-map" aria-label="CloudWatch on a new EKS cluster" data-topology="single-new-eks-awsnative-observability">
+  <figcaption class="map-caption">
+    <strong>CloudWatch on a new EKS cluster</strong>
+    <span>CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-awsnative-observability.svg" aria-label="Expand CloudWatch on a new EKS cluster">
+    <img src="images/architecture/single-new-eks-awsnative-observability.svg" width="1080" height="565" alt="CloudWatch on a new EKS cluster. CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Managed worker nodes</li><li>CloudWatch agent · Managed worker nodes</li><li>Fluent Bit · Managed worker nodes</li><li>X-Ray daemon · Managed worker nodes</li><li>Amazon CloudWatch · Workload account</li><li>CloudWatch Logs · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → CloudWatch agent</li><li>Workload pods → pod logs → Fluent Bit</li><li>Workload pods → trace data → X-Ray daemon</li><li>CloudWatch agent → publish metrics → Amazon CloudWatch</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>Kubernetes API → enabled control-plane logs → CloudWatch Logs</li><li>X-Ray daemon → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-existing-eks-awsnative-observability"><figure class="architecture-map" aria-label="CloudWatch on an existing EKS cluster" data-topology="existing-eks-awsnative-observability">
+  <figcaption class="map-caption">
+    <strong>CloudWatch on an existing EKS cluster</strong>
+    <span>The stack imports the cluster and VPC. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/existing-eks-awsnative-observability.svg" aria-label="Expand CloudWatch on an existing EKS cluster">
+    <img src="images/architecture/existing-eks-awsnative-observability.svg" width="1080" height="565" alt="CloudWatch on an existing EKS cluster. The stack imports the cluster and VPC. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Existing worker capacity</li><li>CloudWatch agent · Existing worker capacity</li><li>Fluent Bit · Existing worker capacity</li><li>ADOT X-Ray collector · Existing worker capacity</li><li>Amazon CloudWatch · Workload account</li><li>CloudWatch Logs · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → CloudWatch agent</li><li>Workload pods → pod logs → Fluent Bit</li><li>Workload pods → trace data → ADOT X-Ray collector</li><li>CloudWatch agent → publish metrics → Amazon CloudWatch</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>ADOT X-Ray collector → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-automode-awsnative-observability"><figure class="architecture-map" aria-label="CloudWatch on EKS Auto Mode" data-topology="single-new-eks-automode-awsnative-observability">
+  <figcaption class="map-caption">
+    <strong>CloudWatch on EKS Auto Mode</strong>
+    <span>CDK provisions the cluster. The CloudWatch Observability add-on runs the agent and Fluent Bit. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-automode-awsnative-observability.svg" aria-label="Expand CloudWatch on EKS Auto Mode">
+    <img src="images/architecture/single-new-eks-automode-awsnative-observability.svg" width="1080" height="565" alt="CloudWatch on EKS Auto Mode. CDK provisions the cluster. The CloudWatch Observability add-on runs the agent and Fluent Bit. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Auto Mode node pools</li><li>CloudWatch agent · Auto Mode node pools</li><li>Fluent Bit · Auto Mode node pools</li><li>Amazon CloudWatch · Workload account</li><li>CloudWatch Logs · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → CloudWatch agent</li><li>Workload pods → pod logs → Fluent Bit</li><li>CloudWatch agent → publish metrics → Amazon CloudWatch</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>Kubernetes API → enabled control-plane logs → CloudWatch Logs</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-opensource-observability"><figure class="architecture-map" aria-label="Prometheus and Grafana on a new EKS cluster" data-topology="single-new-eks-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Prometheus and Grafana on a new EKS cluster</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-opensource-observability.svg" aria-label="Expand Prometheus and Grafana on a new EKS cluster">
+    <img src="images/architecture/single-new-eks-opensource-observability.svg" width="1080" height="700" alt="Prometheus and Grafana on a new EKS cluster. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes workloads · Managed node group</li><li>ADOT for AMP · Managed node group</li><li>ADOT for X-Ray · Managed node group</li><li>Flux controllers · Managed node group</li><li>Grafana Operator · Managed node group</li><li>Control-plane logs · Control plane</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Kubernetes workloads → scraped metrics → ADOT for AMP</li><li>Kubernetes workloads → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Control-plane logs → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-existing-eks-opensource-observability"><figure class="architecture-map" aria-label="Prometheus on an existing EKS cluster" data-topology="existing-eks-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Prometheus on an existing EKS cluster</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/existing-eks-opensource-observability.svg" aria-label="Expand Prometheus on an existing EKS cluster">
+    <img src="images/architecture/existing-eks-opensource-observability.svg" width="1080" height="700" alt="Prometheus on an existing EKS cluster. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes workloads · Existing worker capacity</li><li>ADOT for AMP · Existing worker capacity</li><li>ADOT for X-Ray · Existing worker capacity</li><li>Flux controllers · Existing worker capacity</li><li>Grafana Operator · Existing worker capacity</li><li>Fluent Bit · Existing worker capacity</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Kubernetes workloads → pod output → Fluent Bit</li><li>Kubernetes workloads → scraped metrics → ADOT for AMP</li><li>Kubernetes workloads → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-mixed-observability"><figure class="architecture-map" aria-label="ADOT and CloudWatch on a new EKS cluster" data-topology="single-new-eks-mixed-observability">
+  <figcaption class="map-caption">
+    <strong>ADOT and CloudWatch on a new EKS cluster</strong>
+    <span>CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-mixed-observability.svg" aria-label="Expand ADOT and CloudWatch on a new EKS cluster">
+    <img src="images/architecture/single-new-eks-mixed-observability.svg" width="1080" height="650" alt="ADOT and CloudWatch on a new EKS cluster. CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Managed worker nodes</li><li>ADOT Collector · Managed worker nodes</li><li>Fluent Bit · Managed worker nodes</li><li>ADOT X-Ray collector · Managed worker nodes</li><li>CloudWatch Logs · Workload account</li><li>CloudWatch metrics · Workload account</li><li>CloudWatch Logs · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → ADOT Collector</li><li>Workload pods → pod logs → Fluent Bit</li><li>Workload pods → trace data → ADOT X-Ray collector</li><li>ADOT Collector → export EMF → CloudWatch Logs</li><li>CloudWatch Logs → extract metrics → CloudWatch metrics</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>Kubernetes API → enabled control-plane logs → CloudWatch Logs</li><li>ADOT X-Ray collector → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-existing-eks-mixed-observability"><figure class="architecture-map" aria-label="ADOT and CloudWatch on an existing EKS cluster" data-topology="existing-eks-mixed-observability">
+  <figcaption class="map-caption">
+    <strong>ADOT and CloudWatch on an existing EKS cluster</strong>
+    <span>The stack imports the cluster and VPC. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/existing-eks-mixed-observability.svg" aria-label="Expand ADOT and CloudWatch on an existing EKS cluster">
+    <img src="images/architecture/existing-eks-mixed-observability.svg" width="1080" height="650" alt="ADOT and CloudWatch on an existing EKS cluster. The stack imports the cluster and VPC. Collectors run in EKS and export to CloudWatch and X-Ray. Control-plane and pod logs have different producers.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Existing worker capacity</li><li>ADOT Collector · Existing worker capacity</li><li>Fluent Bit · Existing worker capacity</li><li>ADOT X-Ray collector · Existing worker capacity</li><li>CloudWatch Logs · Workload account</li><li>CloudWatch metrics · Workload account</li><li>CloudWatch Logs · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → ADOT Collector</li><li>Workload pods → pod logs → Fluent Bit</li><li>Workload pods → trace data → ADOT X-Ray collector</li><li>ADOT Collector → export EMF → CloudWatch Logs</li><li>CloudWatch Logs → extract metrics → CloudWatch metrics</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>ADOT X-Ray collector → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-awsnative-fargate-observability"><figure class="architecture-map" aria-label="ADOT on EKS Fargate" data-topology="single-new-eks-awsnative-fargate-observability">
+  <figcaption class="map-caption">
+    <strong>ADOT on EKS Fargate</strong>
+    <span>CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-awsnative-fargate-observability.svg" aria-label="Expand ADOT on EKS Fargate">
+    <img src="images/architecture/single-new-eks-awsnative-fargate-observability.svg" width="1080" height="650" alt="ADOT on EKS Fargate. CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Workload pods · Fargate profiles</li><li>ADOT Collector · Fargate profiles</li><li>ADOT X-Ray collector · Fargate profiles</li><li>CloudWatch Logs · Workload account</li><li>CloudWatch metrics · Workload account</li><li>AWS X-Ray · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods → metrics → ADOT Collector</li><li>Workload pods → trace data → ADOT X-Ray collector</li><li>ADOT Collector → export EMF → CloudWatch Logs</li><li>CloudWatch Logs → extract metrics → CloudWatch metrics</li><li>Kubernetes API → kubelet metrics via API proxy → ADOT Collector</li><li>ADOT X-Ray collector → export segments → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-fargate-opensource-observability"><figure class="architecture-map" aria-label="Fargate metrics and pod logs" data-topology="single-new-eks-fargate-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Fargate metrics and pod logs</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources. Only Fargate profiles with log-write permissions deliver pod logs. The default profile needs that grant (#226).</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-fargate-opensource-observability.svg" aria-label="Expand Fargate metrics and pod logs">
+    <img src="images/architecture/single-new-eks-fargate-opensource-observability.svg" width="1080" height="700" alt="Fargate metrics and pod logs. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources. Only Fargate profiles with log-write permissions deliver pod logs. The default profile needs that grant (#226).">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Fargate workload pods · EKS Fargate profiles</li><li>ADOT for AMP · EKS Fargate profiles</li><li>ADOT for X-Ray · EKS Fargate profiles</li><li>Flux controllers · EKS Fargate profiles</li><li>Grafana Operator · EKS Fargate profiles</li><li>Built-in Fluent Bit · EKS Fargate profiles</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Fargate workload pods → pod output → Built-in Fluent Bit</li><li>Fargate workload pods → scraped metrics → ADOT for AMP</li><li>Fargate workload pods → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Built-in Fluent Bit → permitted profiles → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-gpu-opensource-observability"><figure class="architecture-map" aria-label="NVIDIA GPU telemetry" data-topology="single-new-eks-gpu-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>NVIDIA GPU telemetry</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-gpu-opensource-observability.svg" aria-label="Expand NVIDIA GPU telemetry">
+    <img src="images/architecture/single-new-eks-gpu-opensource-observability.svg" width="1080" height="700" alt="NVIDIA GPU telemetry. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>GPU workloads · NVIDIA GPU managed node group</li><li>ADOT for AMP · NVIDIA GPU managed node group</li><li>ADOT for X-Ray · NVIDIA GPU managed node group</li><li>Flux controllers · NVIDIA GPU managed node group</li><li>Grafana Operator · NVIDIA GPU managed node group</li><li>Fluent Bit · NVIDIA GPU managed node group</li><li>Control-plane logs · Control plane</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>GPU workloads → pod output → Fluent Bit</li><li>GPU workloads → scraped metrics → ADOT for AMP</li><li>GPU workloads → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Control-plane logs → log delivery → CloudWatch Logs</li><li>Fluent Bit → container logs → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-inferentia-opensource-observability"><figure class="architecture-map" aria-label="AWS Inferentia telemetry" data-topology="single-new-eks-inferentia-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>AWS Inferentia telemetry</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-inferentia-opensource-observability.svg" aria-label="Expand AWS Inferentia telemetry">
+    <img src="images/architecture/single-new-eks-inferentia-opensource-observability.svg" width="1080" height="700" alt="AWS Inferentia telemetry. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Neuron workloads and exporter · Inferentia managed node group</li><li>ADOT for AMP · Inferentia managed node group</li><li>ADOT for X-Ray · Inferentia managed node group</li><li>Flux controllers · Inferentia managed node group</li><li>Grafana Operator · Inferentia managed node group</li><li>Fluent Bit · Inferentia managed node group</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Neuron workloads and exporter → pod output → Fluent Bit</li><li>Neuron workloads and exporter → scraped metrics → ADOT for AMP</li><li>Neuron workloads and exporter → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Fluent Bit → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-graviton-opensource-observability"><figure class="architecture-map" aria-label="Graviton workload observability" data-topology="single-new-eks-graviton-opensource-observability">
+  <figcaption class="map-caption">
+    <strong>Graviton workload observability</strong>
+    <span>CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-graviton-opensource-observability.svg" aria-label="Expand Graviton workload observability">
+    <img src="images/architecture/single-new-eks-graviton-opensource-observability.svg" width="1080" height="700" alt="Graviton workload observability. CDK creates AMP. In-cluster collectors export telemetry. The supplied Grafana workspace queries the configured AMP, CloudWatch and X-Ray data sources.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Workload pods on Graviton · Graviton managed node group · Arm64</li><li>ADOT for AMP · Graviton managed node group · Arm64</li><li>ADOT for X-Ray · Graviton managed node group · Arm64</li><li>Flux controllers · Graviton managed node group · Arm64</li><li>Grafana Operator · Graviton managed node group · Arm64</li><li>Control-plane logs · Control plane</li><li>CloudWatch Logs · Workload account</li><li>Managed Prometheus · Workload account</li><li>AWS X-Ray · Workload account</li><li>Parameter Store · Workload account</li><li>Amazon Managed Grafana · Existing workspace</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Workload pods on Graviton → scraped metrics → ADOT for AMP</li><li>Workload pods on Graviton → OTLP spans → ADOT for X-Ray</li><li>Flux controllers → dashboard CRs → Grafana Operator</li><li>Control-plane logs → log delivery → CloudWatch Logs</li><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT for X-Ray → export spans → AWS X-Ray</li><li>Parameter Store → via External Secrets → Grafana Operator</li><li>Grafana Operator → publish dashboards → Amazon Managed Grafana</li><li>Amazon Managed Grafana → query workspace → Managed Prometheus</li><li>Amazon Managed Grafana → query logs → CloudWatch Logs</li><li>Amazon Managed Grafana → query traces → AWS X-Ray</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-cost-monitoring"><figure class="architecture-map" aria-label="Kubecost metrics and authenticated ingress" data-topology="single-new-eks-cost-monitoring-ingress-observability">
+  <figcaption class="map-caption">
+    <strong>Kubecost metrics and authenticated ingress</strong>
+    <span>Kubecost writes and queries AMP. The Ingress requests a Cognito-authenticated ALB but names a missing Service. Load balancer and DNS reconciliation depend on resolving that backend (#225).</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-cost-monitoring-ingress-observability.svg" aria-label="Expand Kubecost metrics and authenticated ingress">
+    <img src="images/architecture/single-new-eks-cost-monitoring-ingress-observability.svg" width="1080" height="980" alt="Kubecost metrics and authenticated ingress. Kubecost writes and queries AMP. The Ingress requests a Cognito-authenticated ALB but names a missing Service. Load balancer and DNS reconciliation depend on resolving that backend (#225).">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Prometheus server · kubecost namespace</li><li>Kubecost cost analyzer · Cost analyzer pod</li><li>SigV4 proxy · Cost analyzer pod</li><li>Chart Service · kubecost namespace</li><li>Ingress kirk-ingress · kubecost namespace</li><li>Managed Prometheus · Workload account</li><li>User browser · Dashboard client</li><li>Route 53 · Requested dashboard ingress</li><li>Application LB · Requested dashboard ingress</li><li>Cognito · Requested dashboard ingress</li><li>ACM · Requested dashboard ingress</li></ul></div>
+      <div><strong>Unresolved connection</strong><ul><li>Backend unresolved (#225)</li></ul><strong>Connections</strong><ul><li>Kubecost cost analyzer → query → SigV4 proxy</li><li>Chart Service → selects pods → Kubecost cost analyzer</li><li>Prometheus server → signed remote write → Managed Prometheus</li><li>SigV4 proxy → signed query → Managed Prometheus</li><li>Route 53 → DNS alias → Application LB</li><li>Application LB → sign-in → Cognito</li><li>ACM → listener certificate → Application LB</li><li>User browser → HTTPS if provisioned → Application LB</li><li>Ingress kirk-ingress → requests load balancer → Application LB</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-multi-acc-new-eks-mixed-observability"><figure class="architecture-map" aria-label="Multi-account EKS observability" data-topology="multi-acc-new-eks-mixed-observability">
+  <figcaption class="map-caption">
+    <strong>Multi-account EKS observability</strong>
+    <span>The pipeline deploys the production accounts in parallel and the monitoring account next. The existing Grafana workspace assumes cross-account IAM roles to query telemetry in the production accounts.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/multi-acc-new-eks-mixed-observability.svg" aria-label="Expand Multi-account EKS observability">
+    <img src="images/architecture/multi-acc-new-eks-mixed-observability.svg" width="1080" height="1030" alt="Multi-account EKS observability. The pipeline deploys the production accounts in parallel and the monitoring account next. The existing Grafana workspace assumes cross-account IAM roles to query telemetry in the production accounts.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span><span class="map-key">Supplied resource</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>CDK delivery pipeline · Pipeline account</li><li>ADOT for AMP · AMP workload cluster</li><li>ADOT X-Ray collector · AMP workload cluster</li><li>ADOT + Fluent Bit · CloudWatch workload cluster</li><li>ADOT X-Ray collector · CloudWatch workload cluster</li><li>Managed Prometheus · Production account 1</li><li>AWS X-Ray · Production account 1</li><li>Amazon CloudWatch · Production account 2</li><li>AWS X-Ray · Production account 2</li><li>Argo CD and Grafana Operator · Central EKS cluster</li><li>Amazon Managed Grafana · Existing Grafana workspace</li><li>AMP data source role · Production account 1</li><li>CloudWatch data source role · Production account 2</li></ul></div>
+      <div><strong>Connections</strong><ul><li>ADOT for AMP → remote write → Managed Prometheus</li><li>ADOT X-Ray collector → trace export → AWS X-Ray</li><li>ADOT + Fluent Bit → export → Amazon CloudWatch</li><li>ADOT X-Ray collector → trace export → AWS X-Ray</li><li>CDK delivery pipeline → deploy → Production account 1</li><li>CDK delivery pipeline → deploy → Production account 2</li><li>Argo CD and Grafana Operator → configure → Amazon Managed Grafana</li><li>AMP data source role → query telemetry → Managed Prometheus</li><li>AMP data source role → query traces → AWS X-Ray</li><li>CloudWatch data source role → query telemetry → Amazon CloudWatch</li><li>CloudWatch data source role → query traces → AWS X-Ray</li><li>Amazon Managed Grafana → assume role → AMP data source role</li><li>Amazon Managed Grafana → assume role → CloudWatch data source role</li><li>CDK delivery pipeline → deploy monitoring stage → Monitoring account</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+    <template id="architecture-single-new-eks-cluster"><figure class="architecture-map" aria-label="EKS cluster foundation" data-topology="single-new-eks-cluster">
+  <figcaption class="map-caption">
+    <strong>EKS cluster foundation</strong>
+    <span>The stack creates EKS compute, installs Cluster Autoscaler and enables Kubernetes control-plane logging in CloudWatch Logs.</span>
+  </figcaption>
+  <a class="map-zoom" href="images/architecture/single-new-eks-cluster.svg" aria-label="Expand EKS cluster foundation">
+    <img src="images/architecture/single-new-eks-cluster.svg" width="1080" height="515" alt="EKS cluster foundation. The stack creates EKS compute, installs Cluster Autoscaler and enables Kubernetes control-plane logging in CloudWatch Logs.">
+    <span class="map-tools" aria-hidden="true"><span class="map-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.5 14 5 5-1.5 1.5-5-5v-.79l-.27-.28A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3 6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27zm-6 0C12 14 14 12 14 9.5S12 5 9.5 5 5 7 5 9.5 7 14 9.5 14m2.5-4h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg> Expand diagram</span><span class="map-keys"><span class="map-line-key">Data or traffic</span><span class="map-line-key control-key">Configuration or query</span></span></span>
+  </a>
+  <details class="map-description">
+    <summary>Read components and connections</summary>
+    <div class="map-text">
+      <div><strong>Components</strong><ul><li>Kubernetes API · Control plane</li><li>Pending pods · Worker capacity</li><li>Cluster Autoscaler · Worker capacity</li><li>CloudWatch Logs · Workload account</li><li>EC2 Auto Scaling · Workload account</li></ul></div>
+      <div><strong>Connections</strong><ul><li>Cluster Autoscaler → watches pods → Pending pods</li><li>Kubernetes API → publish logs → CloudWatch Logs</li><li>Cluster Autoscaler → adjust desired capacity → EC2 Auto Scaling</li></ul></div>
+    </div>
+  </details>
+</figure></template>
+  
+  <script type="application/json" id="pattern-data">[{"accounts": "Single", "cluster": "New", "compute": "Auto Mode", "cost": "EKS compute, AMP ingestion and storage, and the Grafana workspace.", "description": "Collect metrics in AMP and explore Kubernetes workloads in Grafana on an EKS-managed fleet.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-opensource-observability/", "id": "single-new-eks-automode-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.", "preview": {"image": "patterns/images/automode-nodes.png", "thumbnail": "assets/explorer/previews/automode-nodes.webp", "title": "Grafana \u00b7 Auto Mode nodes"}, "teardown": "teardown", "title": "Grafana on EKS Auto Mode", "validation": "verify-the-resources", "verifyCommand": "kubectl get grafanadashboards -A"}, {"accounts": "Single", "cluster": "New", "compute": "EC2", "cost": "EKS control plane, EC2 nodes and CloudWatch telemetry.", "description": "Use Container Insights, CloudWatch Logs and X-Ray with a new managed node group.", "destination": "CloudWatch", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-observability/", "id": "single-new-eks-awsnative-observability", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.", "preview": {"image": "patterns/images/perf-mon.png", "thumbnail": "assets/explorer/previews/perf-mon.webp", "title": "CloudWatch \u00b7 EKS performance"}, "teardown": "teardown", "title": "CloudWatch on EKS", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -n amazon-cloudwatch"}, {"accounts": "Single", "cluster": "Existing", "compute": "Existing nodes", "cost": "CloudWatch ingestion and storage, X-Ray traces and the existing cluster.", "description": "Add AWS-native logs, metrics and traces to a cluster you already operate.", "destination": "CloudWatch", "guide": "patterns/existing-eks-observability-accelerators/existing-eks-awsnative-observability/", "id": "existing-eks-awsnative-observability", "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.", "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster.", "preview": {"image": "patterns/images/awsnative-container-insights-1.png", "thumbnail": "assets/explorer/previews/awsnative-container-insights-1.webp", "title": "CloudWatch \u00b7 Kubernetes namespaces"}, "teardown": "teardown", "title": "Add CloudWatch to EKS", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -n amazon-cloudwatch"}, {"accounts": "Single", "cluster": "New", "compute": "Auto Mode", "cost": "Auto Mode compute and management, CloudWatch telemetry and X-Ray.", "description": "Inspect workloads and control-plane logs on an Auto Mode cluster using CloudWatch.", "destination": "CloudWatch", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-automode-awsnative-observability/", "id": "single-new-eks-automode-awsnative-observability", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.", "preview": {"image": "patterns/images/automode-perfmonitoring.png", "thumbnail": "assets/explorer/previews/automode-perfmonitoring.webp", "title": "CloudWatch \u00b7 Auto Mode performance"}, "teardown": "teardown", "title": "CloudWatch on EKS Auto Mode", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -n amazon-cloudwatch"}, {"accounts": "Single", "cluster": "New", "compute": "EC2", "cost": "EKS compute, AMP ingestion and storage, and the Grafana workspace.", "description": "Deploy Prometheus rules and Grafana dashboards for a new EC2-backed cluster.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-opensource-observability/", "id": "single-new-eks-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.", "preview": {"image": "patterns/images/grafana-cluster.png", "thumbnail": "assets/explorer/previews/grafana-cluster.webp", "title": "Grafana \u00b7 Cluster resources"}, "teardown": "teardown", "title": "Prometheus and Grafana on EKS", "validation": "verify-the-resources", "verifyCommand": "kubectl get grafanadashboards -A"}, {"accounts": "Single", "cluster": "Existing", "compute": "Existing nodes", "cost": "AMP ingestion and storage, Grafana, and existing cluster compute.", "description": "Install ADOT, Prometheus rules and Grafana dashboards on an existing cluster.", "destination": "AMP + Grafana", "guide": "patterns/existing-eks-observability-accelerators/existing-eks-opensource-observability/", "id": "existing-eks-opensource-observability", "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.", "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster. An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.", "preview": {"image": "patterns/images/grafana-namespace-workloads.png", "thumbnail": "assets/explorer/previews/grafana-namespace-workloads.webp", "title": "Grafana \u00b7 Namespace workloads"}, "teardown": "teardown", "title": "Add Prometheus and Grafana to EKS", "validation": "verify-the-resources", "verifyCommand": "kubectl get grafanadashboards -A"}, {"accounts": "Single", "cluster": "New", "compute": "EC2", "cost": "EKS control plane, EC2 nodes and CloudWatch telemetry. X-Ray tracing also incurs usage.", "description": "Send selected metrics, logs and traces to AWS destinations through an ADOT pipeline.", "destination": "ADOT + CloudWatch", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-mixed-observability/", "id": "single-new-eks-mixed-observability", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.", "preview": {"image": "patterns/images/mixed-graph.png", "thumbnail": "assets/explorer/previews/mixed-graph.webp", "title": "CloudWatch \u00b7 ADOT metrics"}, "teardown": "teardown", "title": "CloudWatch with OpenTelemetry", "validation": "verify-the-resources", "verifyCommand": "kubectl get opentelemetrycollectors -A"}, {"accounts": "Single", "cluster": "Existing", "compute": "Existing nodes", "cost": "CloudWatch telemetry, X-Ray traces and the existing cluster.", "description": "Add ADOT collection for CloudWatch metrics and X-Ray traces to your own cluster.", "destination": "ADOT + CloudWatch", "guide": "patterns/existing-eks-observability-accelerators/existing-eks-mixed-observability/", "id": "existing-eks-mixed-observability", "ownership": "The accelerator installs resources into your cluster. The cluster and its VPC remain yours.", "prerequisites": "The cluster name, its OIDC provider and a kubectl IAM role registered with the cluster.", "preview": {"image": "patterns/images/mixed-graph.png", "thumbnail": "assets/explorer/previews/mixed-graph.webp", "title": "CloudWatch \u00b7 ADOT metrics"}, "teardown": "teardown", "title": "Add CloudWatch with OpenTelemetry", "validation": "verify-the-resources", "verifyCommand": "kubectl get opentelemetrycollectors -A"}, {"accounts": "Single", "cluster": "New", "compute": "Fargate", "cost": "EKS control plane, Fargate pods and CloudWatch telemetry.", "description": "Collect Fargate metrics in CloudWatch and application traces in X-Ray. Configure the Fargate log router for pod logs.", "destination": "CloudWatch", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-awsnative-fargate-observability/", "id": "single-new-eks-awsnative-fargate-observability", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A bootstrapped account with available EKS Fargate capacity.", "preview": {"image": "patterns/images/holly-fargate-metrics.png", "thumbnail": "assets/explorer/previews/holly-fargate-metrics.webp", "title": "CloudWatch \u00b7 Fargate workload metrics"}, "teardown": "teardown", "title": "CloudWatch on EKS Fargate", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -A"}, {"accounts": "Single", "cluster": "New", "compute": "Fargate", "cost": "Fargate pods, AMP ingestion and storage, and Grafana.", "description": "Collect metrics from Fargate workloads and explore them with Prometheus and Grafana.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-fargate-opensource-observability/", "id": "single-new-eks-fargate-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store.", "preview": {"image": "patterns/images/cluster-dashboard-fargate-oss.png", "thumbnail": "assets/explorer/previews/cluster-dashboard-fargate-oss.webp", "title": "Grafana \u00b7 Fargate resources"}, "teardown": "teardown", "title": "Grafana on EKS Fargate", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -A"}, {"accounts": "Single", "cluster": "New", "compute": "NVIDIA GPU", "cost": "GPU instance hours, AMP ingestion and Grafana.", "description": "Inspect GPU utilization and Kubernetes workload metrics with DCGM and Grafana.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-gpu-opensource-observability/", "id": "single-new-eks-gpu-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. EC2 accelerator quota and capacity are required.", "preview": {"image": "patterns/images/gpu/gpu_dcgm_1.png", "thumbnail": "assets/explorer/previews/gpu_dcgm_1.webp", "title": "Grafana \u00b7 NVIDIA GPU telemetry"}, "teardown": "teardown", "title": "NVIDIA GPU telemetry", "validation": "verify-the-resources", "verifyCommand": "kubectl get nodes \"-o=custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\\.com/gpu\""}, {"accounts": "Single", "cluster": "New", "compute": "Inferentia", "cost": "Accelerator instance hours, AMP ingestion and Grafana.", "description": "Use Neuron Monitor to inspect Inferentia device metrics in Prometheus and Grafana.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-inferentia-opensource-observability/", "id": "single-new-eks-inferentia-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. Reserve sufficient Inf1 or Inf2 quota and capacity.", "preview": {"image": "patterns/images/neuron/inferentia-inf1-grafana-1.png", "thumbnail": "assets/explorer/previews/inferentia-inf1-grafana-1.webp", "title": "Grafana \u00b7 Inferentia devices"}, "teardown": "teardown", "title": "AWS Inferentia telemetry", "validation": "verify-the-resources", "verifyCommand": "kubectl get ds neuron-monitor --namespace kube-system"}, {"accounts": "Single", "cluster": "New", "compute": "Graviton", "cost": "Graviton instance hours, AMP ingestion and Grafana.", "description": "Collect metrics and visualize workloads running on Arm-based Graviton nodes.", "destination": "AMP + Grafana", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-graviton-opensource-observability/", "id": "single-new-eks-graviton-opensource-observability", "ownership": "The stack creates the cluster. The Grafana workspace and supplied credentials remain yours.", "prerequisites": "An Amazon Managed Grafana workspace and its service account token in SSM Parameter Store. Use Arm-compatible workload images.", "preview": {"image": "patterns/images/grafana-cluster.png", "thumbnail": "assets/explorer/previews/grafana-cluster.webp", "title": "Grafana \u00b7 Cluster resources"}, "teardown": "teardown", "title": "Grafana on AWS Graviton", "validation": "verify-the-resources", "verifyCommand": "kubectl get grafanadashboards -A"}, {"accounts": "Single", "cluster": "New", "compute": "EC2", "cost": "EKS compute, AMP, load balancer, DNS and associated telemetry.", "description": "Explore namespace and workload spend with Kubecost backed by AMP.", "destination": "Kubecost + AMP", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-cost-monitoring-ingress-observability/", "id": "single-new-eks-cost-monitoring", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A Route 53 hosted zone for the secured Kubecost endpoint and the guide\u2019s CDK context.", "preview": {"image": "patterns/images/kubecost-dashboard.png", "thumbnail": "assets/explorer/previews/kubecost-dashboard.webp", "title": "Kubecost \u00b7 Cost allocation"}, "stack": "single-new-eks-cost-monitoring-observability-accelerator cognito-idp-stack", "teardown": "teardown", "title": "Cost allocation with Kubecost", "validation": "verify-the-resources", "verifyCommand": "kubectl get pods -A"}, {"accounts": "Multiple", "cluster": "New", "compute": "EC2", "cost": "Multiple EKS clusters, the delivery pipeline, telemetry, Grafana and data transfer.", "description": "Compare AMP and CloudWatch telemetry across EKS clusters using a central Grafana workspace.", "destination": "AMP + CloudWatch", "guide": "patterns/multi-new-eks-observability-accelerators/multi-acc-new-eks-mixed-observability/", "id": "multi-acc-new-eks-mixed-observability", "ownership": "Remove the pipeline stack and follow the guide\u2019s per-account cleanup.", "prerequisites": "Bootstrapped pipeline, monitoring and workload accounts, cross-account roles, Grafana and the pipeline configuration in SSM.", "preview": {"image": "patterns/images/multi-acc-new-eks-mixed-observability-pattern-amg-amp1.png", "thumbnail": "assets/explorer/previews/multi-acc-new-eks-mixed-observability-pattern-amg-amp1.webp", "title": "Grafana \u00b7 Cross-account workloads"}, "stack": "multi-account-COA-pipeline", "teardown": "clean-up", "title": "Cross-account EKS observability", "validation": "validating-grafana-dashboards", "verifyCommand": "kubectl --context \"$COA_PROD1_KUBE_CONTEXT\" get pods -n geordie"}, {"accounts": "Single", "cluster": "New", "compute": "EC2", "cost": "EKS control plane, EC2 nodes and networking.", "description": "Create a base cluster for trying the existing-cluster observability patterns.", "destination": "Cluster only", "guide": "patterns/single-new-eks-observability-accelerators/single-new-eks-cluster/", "id": "single-new-eks-cluster", "ownership": "The stack creates the cluster. Follow the guide to remove owned resources.", "prerequisites": "A CDK-bootstrapped account and Region with EKS capacity.", "teardown": "teardown", "title": "EKS cluster starter", "validation": "verify-the-resources", "verifyCommand": "kubectl get nodes -o wide"}]</script>
+  <script type="module" src="assets/explorer/signals.mjs"></script>
+  <script type="module" src="assets/explorer/explorer.mjs"></script>
+</div>
+
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="patterns/" class="md-footer__link md-footer__link--next" aria-label="Next: Applications on EKS">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Applications on EKS
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Amazon.com, Inc. or its affiliates.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "search.highlight", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+<script>
+  const searchQuery = document.querySelector('input[data-md-component="search-query"]');
+  if (searchQuery) {
+    // Material reads changes on keyup. Context-menu paste and dictation can emit input alone.
+    const updateSearch = () => searchQuery.dispatchEvent(new Event("keyup"));
+    searchQuery.addEventListener("input", event => {
+      if (!event.isComposing) updateSearch();
+    });
+    searchQuery.addEventListener("compositionend", updateSearch);
+  }
+  if (document.documentElement.hasAttribute("data-site-preview")) {
+    // Previews display the GitHub facts baked into the page without contacting GitHub.
+    for (const link of document.querySelectorAll('[data-md-component="source"]')) {
+      link.removeAttribute("data-md-component");
+    }
+  }
+</script>
+
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+
+  <dialog class="topology-viewer" id="topology-viewer" aria-labelledby="topology-title">
+  <div class="topology-toolbar">
+    <strong id="topology-title">Architecture</strong>
+    <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    <output id="topology-scale" aria-label="Diagram zoom">100%</output>
+    <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    <button type="button" data-zoom="fit">Fit</button>
+    <button type="button" data-zoom="close" aria-label="Close architecture diagram">×</button>
+  </div>
+  <div class="topology-canvas" tabindex="0" role="region" aria-label="Scrollable architecture diagram"><img id="topology-image" alt=""></div>
+  <footer><a id="topology-original">Open original SVG <span aria-hidden="true">↗</span></a></footer>
+</dialog>
+<script type="module" src="assets/explorer/topology.mjs"></script>
+
+
+  </body>
+</html>

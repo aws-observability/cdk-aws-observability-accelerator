@@ -1,0 +1,9 @@
+AWS service icons are from the AWS Architecture Icons, release 24 (July 31, 2026).
+https://aws.amazon.com/architecture/icons/
+
+The site masthead uses the AWS wordmark and orange smile as displayed in the
+public AWS navigation. The favicon is the public AWS site icon.
+https://aws.amazon.com/
+https://aws.amazon.com/trademark-guidelines/
+
+AWS marks are trademarks of Amazon.com, Inc. or its affiliates.
