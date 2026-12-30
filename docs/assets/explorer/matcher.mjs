@@ -16,7 +16,7 @@ const vocabulary = {
     CloudWatch: /\b(cloud\s?watch|aws[- ]native|container insights)\b/i,
     "AMP + Grafana": /\b(amp|prometheus|grafana|open[- ]source|oss)\b/i,
     "ADOT + CloudWatch": /\b(mixed|hybrid telemetry|adot (?:to|with) cloudwatch|opentelemetry (?:to|with) cloudwatch)\b/i,
-    "Kubecost + AMP": /\b(kubecost|cost monitoring|cost allocation|costs?|spend)\b/i,
+    "Kubecost + AMP": /\b(kube[- ]?cost|cost[- ](?:monitoring|allocations?)|(?:monitor|allocat(?:e|ing)|track(?:ing)?) (?:my |our |the )?(?:eks |kubernetes |k8s |cluster |namespace )?(?:costs?|spend(?:ing)?))\b/i,
     "Cluster only": /\b(cluster only|bare cluster|cluster foundation|without observability|no add[- ]?ons)\b/i,
     Langfuse: /\blangfuse\b/i,
   },
@@ -25,6 +25,9 @@ const vocabulary = {
     Single: /\b(single[- ]account|one account)\b/i,
   },
 };
+
+// "Low-cost monitoring" describes a budget, not a request for a cost dashboard.
+const budget = /\b(?:low(?:er|est)?|minimal|zero|no-)[- ]?costs?\b/gi;
 
 const unsupported = /\b(ecs|gke|aks|lambda|on[- ]prem(?:ises)?|eks anywhere|managed (?:prometheus )?(?:collectors?|scrap(?:ers?|ing))|agentless (?:prometheus )?scrap(?:ers?|ing)|opensearch|datadog|new relic|azure|honeycomb)\b/i;
 // A collection or roadmap can answer a request without inventing a deployable stack.
@@ -125,7 +128,8 @@ function findFeatures(patterns, text) {
   return { ids: [...new Set(kept.map(hit => hit.id))], rest };
 }
 
-function parse(text) {
+function parse(request) {
+  const text = request.replace(budget, " ");
   const include = {};
   const exclude = {};
   for (const [key, options] of Object.entries(vocabulary)) {
@@ -137,8 +141,9 @@ function parse(text) {
     }
   }
   const destinations = include.destination;
-  if (destinations.includes("Kubecost + AMP")) include.destination = ["Kubecost + AMP"];
-  else if (destinations.includes("ADOT + CloudWatch")) include.destination = ["ADOT + CloudWatch"];
+  if (destinations.includes("ADOT + CloudWatch")) {
+    include.destination = destinations.filter(v => ["ADOT + CloudWatch", "Kubecost + AMP"].includes(v));
+  }
   else if (include.accounts.includes("Multiple") && destinations.length) {
     include.destination = destinations.map(v => ["CloudWatch", "AMP + Grafana"].includes(v) ? "AMP + CloudWatch" : v);
   }
