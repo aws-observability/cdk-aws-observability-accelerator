@@ -29,10 +29,10 @@ build:
 compile:
 	$(TSC) --build --incremental 
 
-list: 
-	@$ echo "To work with patterns use: \n\t$$ make pattern <pattern-name> <list | deploy | synth | destroy>" 
-	@$ echo "Example:\n\t$$ make pattern single-new-eks-opensource-observability deploy \n\nPatterns: \n" 
-	@$ $(foreach pattern, $(formatted_pattern_names),  echo "\t$(pattern)";)
+list:
+	@printf '%s\n' 'Usage: make pattern <pattern-name> <list | synth | diff | deploy | destroy>' \
+	    'Example: make pattern single-new-eks-opensource-observability synth' '' 'Patterns:'
+	@printf '  %s\n' $(sort $(formatted_pattern_names))
 
 mkdocs:
 	mkdocs serve 

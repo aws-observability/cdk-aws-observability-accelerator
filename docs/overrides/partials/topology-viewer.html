@@ -1,0 +1,13 @@
+<dialog class="topology-viewer" id="topology-viewer" aria-labelledby="topology-title">
+  <div class="topology-toolbar">
+    <strong id="topology-title">Architecture</strong>
+    <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    <output id="topology-scale" aria-label="Diagram zoom">100%</output>
+    <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    <button type="button" data-zoom="fit">Fit</button>
+    <button type="button" data-zoom="close" aria-label="Close architecture diagram">×</button>
+  </div>
+  <div class="topology-canvas" tabindex="0" role="region" aria-label="Scrollable architecture diagram"><img id="topology-image" alt=""></div>
+  <footer><a id="topology-original">Open original SVG <span aria-hidden="true">↗</span></a></footer>
+</dialog>
+<script type="module" src="{{ 'assets/explorer/topology.mjs' | url }}"></script>

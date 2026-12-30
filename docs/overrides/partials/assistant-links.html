@@ -1,0 +1,7 @@
+<nav class="assistant-icons" aria-label="{{ assistant_label }}">
+  {% for id, name in [('claude-code', 'Claude Code'), ('codex', 'Codex'), ('kiro', 'Kiro'), ('kiro-crew', 'Kiro Crew')] %}
+    <a href="{% if page.file.src_uri != 'pattern-advisor.md' %}{{ 'pattern-advisor/' | url }}{% endif %}#{{ id }}" aria-label="{{ name }}" title="{{ name }}">
+      <img src="{{ ('assets/assistants/' ~ id ~ '.webp') | url }}" width="34" height="34" alt="">
+    </a>
+  {% endfor %}
+</nav>

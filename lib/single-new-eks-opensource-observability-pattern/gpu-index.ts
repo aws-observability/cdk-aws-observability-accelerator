@@ -1,3 +1,4 @@
+import { patternStackProps } from '../common/construct-utils';
 import { collectorStackProps } from '../common/collector-manifest';
 import { gpuOperatorChartVersion, kubernetesVersion } from '../common/cluster-config';
 import { FluxCDAddOn } from '../common/flux-addon';
@@ -94,7 +95,7 @@ export default class SingleNewEksGpuOpenSourceObservabilityPattern {
                 })
             )
             .addOns(...addOns)
-            .build(scope, stackId, collectorStackProps);
+            .build(scope, stackId, patternStackProps('NVIDIA GPU telemetry', collectorStackProps));
     }
 }
 

@@ -1,12 +1,14 @@
-# Single Cluster AWS Native Observability - Auto Mode
+# CloudWatch on EKS Auto Mode
+
+<a id="single-cluster-aws-native-observability-auto-mode"></a>
 
 ## Architecture
 
-The following figure illustrates the architecture of the pattern we will be deploying for Single EKS Auto Mode Cluster Native Observability pattern using AWS native tools such as CloudWatch Logs and Container Insights.
+![CloudWatch on EKS Auto Mode](../../images/architecture/single-new-eks-automode-awsnative-observability.svg)
 
-![Architecture](../images/cloud-native-arch.png)
+[View the CDK implementation](https://github.com/aws-observability/cdk-aws-observability-accelerator/blob/main/lib/single-new-eks-automode-awsnative-observability-pattern/index.ts).
 
-This example makes use of CloudWatch Container Insights as a vizualization and metric-aggregation layer.
+This example makes use of CloudWatch Container Insights to visualize and aggregate metrics.
 Amazon CloudWatch Container Insights helps customers collect, aggregate, and summarize metrics and logs from containerized applications and microservices. Metrics data is collected as performance log events using the embedded metric format. These performance log events use a structured JSON schema that enables high-cardinality data to be ingested and stored at scale. From this data, CloudWatch creates aggregated metrics at the cluster, node, pod, task, and service level as CloudWatch metrics. The metrics that Container Insights collects are available in CloudWatch automatic dashboards.
 
 By combining Container Insights and CloudWatch logs, we are able to provide a foundation for EKS (Amazon Elastic Kubernetes Service) Observability. Monitoring EKS for metrics has two categories:
@@ -19,7 +21,7 @@ please read the [service documentation](https://docs.aws.amazon.com/eks/latest/u
 
 - Deploys one production grade Amazon EKS Auto Mode cluster.
 - Enables Control Plane Logging.
-- AWS Distro For OpenTelemetry Operator and Collector
+- Amazon CloudWatch Observability EKS add-on
 - Logs with [AWS for FluentBit](https://github.com/aws/aws-for-fluent-bit) and CloudWatch Logs
 - Enables CloudWatch Container Insights.
 - Installs Prometheus Node Exporter for infrastructure metrics.
@@ -28,28 +30,29 @@ please read the [service documentation](https://docs.aws.amazon.com/eks/latest/u
 
 Ensure that you have installed the following tools on your machine.
 
-1. [aws cli](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. [kubectl](https://Kubernetes.io/docs/tasks/tools/)
-3. [cdk](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_install)
-4. [npm](https://docs.npmjs.com/cli/v8/commands/npm-install)
+1. [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
+2. [kubectl](https://kubernetes.io/docs/tasks/tools/)
+3. [Node.js 24 with npm](https://nodejs.org/en/download/)
+4. GNU Make and the [accelerator checkout](../../getting-started.md#repo-setup)
 
 ## Deploying
 
-1. Clone your forked repository
+1. Clone the accelerator and enter the checkout.
 
 ```sh
 git clone https://github.com/aws-observability/cdk-aws-observability-accelerator.git
+cd cdk-aws-observability-accelerator
 ```
 
-2. Install the AWS CDK Toolkit globally on your machine using
+2. Install the locked project dependencies, including the CDK CLI.
 
 ```bash
-npm install -g aws-cdk
+npm ci
 ```
 
-3. Install project dependencies by running `npm install` in the main folder of this cloned repository
+3. Verify the project-local CLI with `npx cdk --version`.
 
-4. Once all pre-requisites are set you are ready to deploy the pipeline. Run the following command from the root of this repository to deploy the pipeline stack:
+4. From the checkout root, build the project and deploy the pattern.
 
 ```bash
 make build
@@ -58,10 +61,10 @@ make pattern single-new-eks-automode-awsnative-observability deploy
 
 ## Verify the resources
 
-Run update-kubeconfig command. You should be able to get the command from CDK output message.
+Run the `aws eks update-kubeconfig` command from your CDK outputs. To supply the same values yourself, set `CLUSTER_NAME`, `AWS_REGION` and `KUBECTL_ROLE_ARN` to the deployed cluster name, its Region and its kubectl role ARN.
 
 ```bash
-aws eks update-kubeconfig --name single-new-eks-automode-awsnative-observability-accelerator --region <your region> --role-arn arn:aws:iam::xxxxxxxxx:role/single-new-eks-awsnative--singleneweksawsnativeauto-JN3QM2KMBNCO
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION" --role-arn "$KUBECTL_ROLE_ARN"
 ```
 
 Let’s verify the resources created by steps above.
@@ -70,14 +73,9 @@ Let’s verify the resources created by steps above.
 kubectl get nodes -o wide
 ```
 
-Output:
+Schedule the workload and check that the nodes provisioned by EKS Auto Mode report `Ready`. Node names and counts depend on the pending pods.
 
-```console
-NAME                  STATUS   ROLES    AGE   VERSION               INTERNAL-IP   EXTERNAL-IP    OS-IMAGE                                                              KERNEL-VERSION   CONTAINER-RUNTIME
-i-08431fdb27179b448   Ready    <none>   26m   v1.33.4-eks-e386d34   10.0.18.245   3.17.164.102   Bottlerocket (EKS Auto, Standard) 2025.11.8 (aws-k8s-1.33-standard)   6.12.53          containerd://1.7.28+bottlerocket
-```
-
-Next, lets verify the namespaces in the cluster:
+List the namespaces created in your cluster.
 
 ```bash
 kubectl get ns # Output shows all namespace

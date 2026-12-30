@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" width="1080" height="650" role="img" aria-labelledby="title desc" data-summary="CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router.">
+  <title id="title">ADOT on EKS Fargate</title>
+  <desc id="desc">CDK provisions the cluster. Collectors run in EKS and export to CloudWatch and X-Ray. The metrics collector also reads kubelet metrics through the API server. Fargate pod logs require a separately configured built-in log router. Workload account contains EKS observability cluster. EKS observability cluster contains Control plane. EKS observability cluster contains Fargate profiles. Control plane contains Kubernetes API. Fargate profiles contains Workload pods. Fargate profiles contains ADOT Collector. Fargate profiles contains ADOT X-Ray collector. Workload account contains CloudWatch Logs. Workload account contains CloudWatch metrics. Workload account contains AWS X-Ray. Workload pods → metrics → ADOT Collector. Workload pods → trace data → ADOT X-Ray collector. ADOT Collector → export EMF → CloudWatch Logs. CloudWatch Logs → extract metrics → CloudWatch metrics. Kubernetes API → kubelet metrics via API proxy → ADOT Collector. ADOT X-Ray collector → export segments → AWS X-Ray.</desc>
+  <style>:root{--paper:#fcfbf8;--ink:#20212b;--muted:#4a5360;--node:#ffffff;--line:#a6afb6;--cloud:#f8f7f2;--account:#6b685c;--cluster:#fff4e9;--orange:#bb5619;--compute:#f0f5fc;--blue:#457097;--telemetry:#f0edf9;--purple:#765798;--external:#f0f6f2;--green:#33705b;--wire:#42576c}
+@media(prefers-color-scheme:dark){:root{--paper:#191b22;--ink:#f2f0f4;--muted:#c0c7d1;--node:#282c37;--line:#657081;--cloud:#20232b;--account:#b1aa98;--cluster:#302823;--orange:#ffac72;--compute:#222e3e;--blue:#89b4de;--telemetry:#2c293b;--purple:#c3a2e6;--external:#22322e;--green:#8bd1aa;--wire:#adc5d7}}
+text{font-family:'Amazon Ember',Arial,sans-serif;fill:var(--ink)}
+.scope-name{font-size:18px;font-weight:700}.scope-note{font-size:13px;fill:var(--muted)}
+.node-title{font-size:16px;font-weight:700}.node-detail{font-size:13px;fill:var(--muted)}
+.wire-label{font-size:13px;font-weight:600;fill:var(--wire)}
+</style>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--wire)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <symbol id="icon-eks" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-fargate" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+    <symbol id="icon-cw" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAIAAAABc2X6AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAUKADAAQAAAABAAAAUAAAAAAx4ExPAAAMEElEQVR4Ae1aB3AU1xnW7l6vOoFAopheBAhhwBTbCBFEE30QY2EQiBgmtomDKU5wbMexITAGYkgYEwMmNAEyZTDEpto0E7pMNUVgmqlqd7pe9/KtVpwOXdHunQSRuJ0b6d2///vf+9/f/3fEg9gPop6nh3yemGV4jTBc2yUekXBEwrXsBCIqXcsE6sNORMI+R1LLABEJ1zKB+rATkbDPkdQygKA6+CFElKhPK3GfVoL2cYIWdQmZMIoi6UcG122t/fgt2w95jp/uVse6XGgSVVsPkzEy+R+SZeO6EipJkOUdFx+Ylx6xbD0f5XYHQauOV1XJsHR0J9VnQwmFGBt1nL9v/fZnR+5dZ16+22iLckdR8SqqVay4T0vJkPZkrAI49hO39dO/cV4rqA7GAtGsIoYJQjV/qGxCNyxj23fVMHef8+eHAZcUCSTpScr3U8n6SrfZrntzk233lUDIVQ6nZsqTwyVKEOpFI2SZL7mtDv3MHYZPdtMFxmA0XbTzwgPLhlyygUqY1FA6PNF1Xw9IsClV964KGIbRyqf0inLRut9utH5zgePe3Dan7btLbodLnNxCktoG6u26o+U4Nxy0cOOwsEtjKCd2oP9wp23vVb5bMS0+ZPryaJSAjP73GOoFDd/pIeCHxzBMd94QhBzzyuP4hLA8phg+3W0/coOMlipnp3lTIOvICZnIG1Il47DisGRoe2Gnhgiwhjl7Q9+Nk9ZN/jr25HTJoATRK81cd3TKP6eKerck68qjaLfzRhHMxPSPQzCB0JfwmhmWDUO80EP4ZMeJ2140eQ/dFgepEIt6NAWf8t/3EiY2ICRC10MDISCp+krRy82kIxIdub/SDw28SftMCF2lqQYqCAR7tWw660OWN8C07ChIIVYTYoFl89mCFxcUJM1/1GJO0cAvEdKp5nU0OVlUszq86fpMCJ1hHHwUQdiP3nTrrT5keQPoIpN5+VEkXsZ535dM2eJ6oGdIuGgkoUWDltkOXCM1UvWCYbzp+kwInWFhp0agZj8eljJ778fwt335CfOMiw56A5mxw6Wfsd1tsouSWwg7Nqj4luf30Bkm6zHpIX1Px3PFYOh0sdnva9ddnWXrObySjEz0i8AdGDrDbHlAV4U+c9ku6xeFnRtzQQ6CExLDFImAJGhbH3QJOVMqPIXHfuoOVhF1bxLz7WT5W68gSoe2KO84LBnZUflRf6pRNNaDX3VeeRTawnxnuW4V2/ZcEae2FnVrgo/i/VTzV8eNCw+g/OBFik+1JCDVC4ZLx3bBAg5k/+tPW7ddoLX+rY7XJrgjE3IRcm/pmM7i/m2jSML5S6Fu4kZeh86DYfUX6ah4IVX9rP9Ycs5UR+3O+AUnzUVowg7xqsUj4bQRz4pHrHRezed4alwZlo7rqv58BLgtHrmyKhs0Qkrcq7kYSeWrzakGakIqxL7RMHD9qrPtz7PtusKYboCuCLKx6JUZ4n5tXDeKCpOXuO2cck9ODIN07KnpqNeREiAN4niWlaARhGREIiotqmmMB5MusSKdhN56II6z9wyz99h/vOGBeA+wsToHpqBtZvzsB+PfD3i/CjTmxLA0PUm9dDRSvKJ+/wp03oEW8AtH2hT9VYaoVwu8deYVWLedh0NyXi9ECwEQNImE7eLEA9tKRiUh2QTEkvMTWgt+ZYj0O2ZzFtLs/KT5XPbGyUuL+7bGqlaE/gDahbfcHwhEs3E8BEvnG1FmWTadQVWEkhhwKBHSSeSV0GT7yduQm2xST8XMPtKMzoJWsdrX1/n6SPvhX5CWIGqIur2ALkKl2+DEsCCRSegC6VWla3gjQLaaDZngFo5Am7UekkFhoJjaWzwwAa88mODZuv2iaclh0xc/wpg168ah0xC9akzx6NXIND1ozMDtth24LsvsKugQz4VhTokH22R0PSxN6J9YjfeX6BUZKHpgmXCt9CMjpBd7ZCrCDLiF74G40AxAiwuaLH/zZRTJ0tdedF5+VDR4OYAoV1RPNgnY5en7JRhQcUouu+EkYVLBeBG3mTGwcB7JsA4oANDi047PhrmycQ46bF5zCpJEauEhjngjn54iSWunXjKKaqg2fn5QNz47ZufvZFndzOtOVWiJshk4ES3zTA8y4CRhOE+QCLfnRJHKD/qBDiwTmqyYlsJEdYOtOGOt/r3t3twCBw5Sl7Wh5N1tOA7FrFRksoAwXSSSUH40oAI/hJpp+rv1lgpwv185Mey6x+iMoFl5/PBLKzhQ1LMplBmMmdfnUo018hkp8FW6yTn2Q9cDTUQrV/+XXXirmjsEIdq0+CASAbTyySe1V9CcaQygQxKIjjecE8OOk4z3E3Zv4j2T7xgtK0yx7rgIocmnvEqIBJYtZ237rwWnY15xDO4N3lv6ehdaa7EdvI6ug2QgQ6rsIQg2vDmO3XoMCvafE8PYGWig1R78xijYOjivnk2BwLRyCQKpFcbm5ceCT2HfmlYwaJLB7fDXtpe5o4Cy4C/7AA4jR2RyBL7reIzL/OfEsOPMPdv3eYRSLH/7Ve/JvMZsCuG8VUTGyjGGuGCWXCjYIVWcV2mvgzV1sjQbARC+XfnXgRiY/nmYY47AiWFQNC7cD4qKab3hP/CV9yMgcbEIo6ULTWhEYjr9gPELXB6UB267C8qFRBItYUxhKWAgSmkFVwp5wNq5kAIOp7AEPBiS4eNdyk/TkGOiP275+gzHBcrQUAM5XLBbNCXZ8MajyS6kCCEJy0dqyVYXtMHGkkVOWiIX2ffn4UQ47oerhEEOdyKIltgxYmP0yjFIfXDkHJcBGttVhvthOpK0m0RtVHqxWikFQetYmH3ZrDgmtWajBjvRkn0aOUmlRDwIXCXMTjB8ssd5tQCXwFDsMt120h5aFayIzbtR6+W3nQsc180iqB+OCTk58mS03eFsWXdYTsHfCOkKwMgf8VfYuRH+4pcE/hA5wXhImKWHwqWwxyI4CWR8THEjIMs/QirK64MfPjAfQEof6x7GwbLBibUI5JVQcvZtoL/ojcon98RbK2oMTE8r9dX7GFKhPZzKw2CkqcdHRjyJRXh9L033UdDE5s6AJRf2WAz9rHvoHegqJFwyZWsF1fAQgslotmShg4XiUZuZjYuOmG1vQJ8LuixkCqyQnsfbDWkyM8lFl32g294fMOn5lBJnestbzkGkTIKJy+RJOeitS9M7adaMZe7NfB5UUTE7JoFbTCyZtg1mrPyYiUCoMXxweQDCukzjsU4pqvP8fWT/uCvD3TcySiRwqPKFifGyrO64qUKeTAgFVJwK5i2f2ls9fxiaPrB87Zi1rrslyg/7S4YnggzVRCNoH2/bdZk5aP5P2CrNc8my3pjdheoHeSWSauXsQaxlVqTkpM0bco1z9tI6i2xid3hKxB7j3H3yd3vjMhluTzcuG68qzqrs+1OVMDYDIRNKCfrp0pEdUQnglgy9XvzeBwkJ08GxOlEDOM/dt6w7rX9vhxUpLR2FGljxp76w85K3NiMIITkVD2grTKgvHpCAMd+rvKctYUYABKGYnqL4428wQGWL62WmhPDRT1g7unyKWX3Zpj864cVpy9hrcWSmmpwJgoT6cH7ajDWIF5XJtfz9s2C4dHVISTV3MFQa39CpQq7uul6Ipgq6lmScSoAmXkpLtn2JPjsZrybVEvyKT5eZzRbnyDQ1a8eiBwIJayest//3ZjlPQUfPjGHsClEaxinNfInJpfw9yGfNq06gMSxoXQ8ihWNDw1372mo2tYIKqJemIy2BLZS8vYUpPDk8z5Jhz/YQgdCOR7JZVldozc7L+cwPmW6XN31QAzJq3KYeuAXPZVcNJKGaM1g2qQcsonjUKtzOe2gGGvxfMBxocxXgcM7R68bB4cE568avh4azCKgQUbc6Tt8pSlteYYrv17ATD1+S1QYBn9r0Vdadl8C5ZnOWJ5ihK4I1BQlxXFauSQyDH3hp/N7PvPokijb8lk3+TjLKL9kbPfCqQhswEPM1SaW9eUDTE1fE3hDdxA3W7y55Q/yOn3bi4XcTIQBhwI4zd5nbGaUEcRiNXibZ5PDUVAlzYM0/Sg2zYf9M8IFGGOZzWjURNyLhmig1PnuOSJjPadVE3IiEa6LU+Ow5ImE+p1UTcSMSrolS47Pn507C/wO23CTJMH3BaQAAAABJRU5ErkJggg==" />
+    </symbol>
+    <symbol id="icon-xray" viewBox="0 0 64 64">
+      <image width="64" height="64" href="data:image/png;base64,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" />
+    </symbol>
+  </defs>
+  <rect x="0" y="0" width="1080" height="650" rx="14" fill="var(--paper)" />
+  <g>
+    <g data-zone="region" data-parent="" data-title="Workload account">
+      <rect x="16" y="18" width="1048" height="611" rx="12" fill="var(--cloud)" stroke="var(--account)" stroke-width="1.5" />
+      <rect x="31" y="32" width="5" height="15" rx="2" fill="var(--account)" />
+      <text x="44" y="47" class="scope-name">Workload account</text>
+      <text x="1049" y="46" class="scope-note" text-anchor="end">AWS Region</text>
+    </g>
+    <g data-zone="eks" data-parent="region" data-title="EKS observability cluster">
+      <rect x="37" y="67" width="1006" height="332" rx="12" fill="var(--cluster)" stroke="var(--orange)" stroke-width="1.5" />
+      <use href="#icon-eks" x="50" y="78" width="25" height="25" />
+      <text x="84" y="96" class="scope-name">EKS observability cluster</text>
+      <text x="1028" y="95" class="scope-note" text-anchor="end">Amazon EKS</text>
+    </g>
+    <g data-zone="control" data-parent="eks" data-title="Control plane">
+      <rect x="58" y="121" width="194" height="246" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <rect x="73" y="135" width="5" height="15" rx="2" fill="var(--blue)" />
+      <text x="86" y="150" class="scope-name">Control plane</text>
+    </g>
+    <g data-zone="compute" data-parent="eks" data-title="Fargate profiles">
+      <rect x="265" y="121" width="755" height="246" rx="12" fill="var(--compute)" stroke="var(--blue)" stroke-width="1.5" />
+      <use href="#icon-fargate" x="278" y="132" width="25" height="25" />
+      <text x="312" y="150" class="scope-name">Fargate profiles</text>
+    </g>
+  </g>
+  <g fill="none">
+    <polyline points="387,229 387,252 387,252 387,278" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="apps" data-to="metrics" data-label="Workload pods → metrics → ADOT Collector" />
+    <polyline points="886.5,229 886.5,252 886.5,252 886.5,278" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="apps" data-to="trace" data-label="Workload pods → trace data → ADOT X-Ray collector" />
+    <polyline points="387,342 387,421 386.5,421 386.5,454" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="metrics" data-to="cwmetrics" data-label="ADOT Collector → export EMF → CloudWatch Logs" />
+    <polyline points="386.5,517 386.5,548" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="cwmetrics" data-to="extracted" data-label="CloudWatch Logs → extract metrics → CloudWatch metrics" />
+    <polyline points="236,257 261,257 261,310 285,310" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="api" data-to="metrics" data-label="Kubernetes API → kubelet metrics via API proxy → ADOT Collector" />
+    <polyline points="886.5,342 886.5,454" stroke="var(--wire)" stroke-width="2" stroke-linejoin="round" marker-end="url(#data)" data-from="trace" data-to="xray" data-label="ADOT X-Ray collector → export segments → AWS X-Ray" />
+  </g>
+  <g>
+    <g data-node="api" data-parent="control" data-title="Kubernetes API">
+      <title>Kubernetes API · EKS-managed control plane</title>
+      <rect x="74" y="218" width="162" height="78" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-eks" x="85" y="242.5" width="29" height="29" />
+      <text x="123" y="238.0" class="node-title">Kubernetes</text>
+      <text x="123" y="256.0" class="node-title">API</text>
+      <text x="123" y="274.0" class="node-detail">EKS-managed</text>
+      <text x="123" y="289.0" class="node-detail">control plane</text>
+    </g>
+    <g data-node="apps" data-parent="compute" data-title="Workload pods">
+      <title>Workload pods · Prometheus targets and instrumented requests</title>
+      <rect x="290" y="174" width="707" height="55" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="301" y="185.5" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="304" y="188.5" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="342" y="199.0" class="node-title">Workload pods</text>
+      <text x="342" y="217.0" class="node-detail">Prometheus targets and instrumented requests</text>
+    </g>
+    <g data-node="metrics" data-parent="compute" data-title="ADOT Collector">
+      <title>ADOT Collector · Prometheus receiver</title>
+      <rect x="285" y="278" width="204" height="64" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="296" y="294.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="299" y="297.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="337" y="307.5" class="node-title">ADOT Collector</text>
+      <text x="337" y="325.5" class="node-detail">Prometheus receiver</text>
+    </g>
+    <g data-node="trace" data-parent="compute" data-title="ADOT X-Ray collector">
+      <title>ADOT X-Ray collector · Application traces</title>
+      <rect x="775" y="278" width="223" height="64" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <rect x="786" y="294.0" width="32" height="32" rx="6" fill="var(--telemetry)" />
+      <svg x="789" y="297.0" width="26" height="26" viewBox="0 0 24 24">
+        <path d="M3 17h4l3-10 4 13 3-8h4" stroke="var(--purple)" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+      </svg>
+      <text x="827" y="298.5" class="node-title">ADOT X-Ray</text>
+      <text x="827" y="316.5" class="node-title">collector</text>
+      <text x="827" y="334.5" class="node-detail">Application traces</text>
+    </g>
+    <g data-node="cwmetrics" data-parent="region" data-title="CloudWatch Logs">
+      <title>CloudWatch Logs · EMF log events</title>
+      <rect x="263" y="454" width="247" height="63" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cw" x="274" y="469.5" width="32" height="32" />
+      <text x="315" y="483.0" class="node-title">CloudWatch Logs</text>
+      <text x="315" y="501.0" class="node-detail">EMF log events</text>
+    </g>
+    <g data-node="extracted" data-parent="region" data-title="CloudWatch metrics">
+      <title>CloudWatch metrics · ContainerInsights/Prometheus</title>
+      <rect x="263" y="548" width="247" height="64" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-cw" x="274" y="564.0" width="32" height="32" />
+      <text x="315" y="570.0" class="node-title">CloudWatch metrics</text>
+      <text x="315" y="588.0" class="node-detail">ContainerInsights/</text>
+      <text x="315" y="603.0" class="node-detail">Prometheus</text>
+    </g>
+    <g data-node="xray" data-parent="region" data-title="AWS X-Ray">
+      <title>AWS X-Ray · Trace segments</title>
+      <rect x="775" y="454" width="223" height="63" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" />
+      <use href="#icon-xray" x="786" y="469.5" width="32" height="32" />
+      <text x="827" y="483.0" class="node-title">AWS X-Ray</text>
+      <text x="827" y="501.0" class="node-detail">Trace segments</text>
+    </g>
+  </g>
+  <g>
+    <text x="435.0" y="256" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">metrics</text>
+    <text x="934.5" y="256" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">trace data</text>
+    <text x="445" y="430" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">export EMF</text>
+    <text x="457" y="537" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">extract metrics</text>
+    <text x="939" y="427" class="wire-label" text-anchor="middle" stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">export segments</text>
+  </g>
+</svg>
