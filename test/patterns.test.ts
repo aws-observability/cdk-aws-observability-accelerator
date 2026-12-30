@@ -19,6 +19,7 @@ import OpenSourcePattern from '../lib/single-new-eks-opensource-observability-pa
 import GravitonPattern from '../lib/single-new-eks-opensource-observability-pattern/graviton-index';
 import GpuPattern from '../lib/single-new-eks-opensource-observability-pattern/gpu-index';
 import InferentiaPattern from '../lib/single-new-eks-opensource-observability-pattern/neuron/inferentia-index';
+import { NetworkFlowMonitorAddOn } from '../lib/common/network-flow-monitor-addon';
 
 beforeAll(() => {
     HelmAddOn.validateHelmVersions = false;
@@ -250,4 +251,62 @@ test('Kubecost uses the existing release name, AMP workspace and IAM-backed serv
     expect(values).toContain('kubecost-cost-analyzer-amp');
     expect(values).toContain('kubecost-prometheus-server-amp');
     template.hasResourceProperties('AWS::EKS::Nodegroup', { AmiType: 'AL2023_x86_64_STANDARD' });
+});
+
+test('the native pattern adds no Network Flow Monitor resources by default', async () => {
+    const template = await synthesize(NativePattern);
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 0);
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Monitor', 0);
+    template.resourceCountIs('AWS::EKS::PodIdentityAssociation', 0);
+    expect(template.findResources('AWS::EKS::Addon', { Properties: { AddonName: 'aws-network-flow-monitoring-agent' } })).toEqual({});
+});
+
+test('enabling Network Flow Monitor installs the agent with Pod Identity, a scope and a cluster monitor', async () => {
+    const template = await synthesize(NativePattern, { networkFlowMonitor: { enabled: true } });
+    const [agentId, agent] = Object.entries(template.findResources('AWS::EKS::Addon', {
+        Properties: { AddonName: 'aws-network-flow-monitoring-agent' }
+    }))[0];
+    const [, minor] = /^v1\.(\d+)\./.exec(agent.Properties.AddonVersion)!;
+    expect(Number(minor)).toBeGreaterThanOrEqual(1);
+    expect(agent.DependsOn).toContain('ekspodidentityagentaddOn');
+    template.hasResourceProperties('AWS::EKS::PodIdentityAssociation', {
+        Namespace: 'amazon-network-flow-monitor', ServiceAccount: 'aws-network-flow-monitor-agent-service-account'
+    });
+    template.hasResourceProperties('AWS::IAM::Role', {
+        AssumeRolePolicyDocument: Match.objectLike({ Statement: Match.arrayWith([
+            Match.objectLike({ Principal: { Service: 'pods.eks.amazonaws.com' } })
+        ]) }),
+        ManagedPolicyArns: [{ 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::aws:policy/CloudWatchNetworkFlowMonitorAgentPublishPolicy']] }]
+    });
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 1);
+    template.hasResourceProperties('AWS::NetworkFlowMonitor::Scope', {
+        Targets: [{ Region: Match.anyValue(), TargetIdentifier: { TargetType: 'ACCOUNT', TargetId: { AccountId: Match.anyValue() } } }]
+    });
+    const [cluster] = Object.keys(template.findResources('Custom::AWSCDK-EKS-Cluster'));
+    const [monitor] = Object.values(template.findResources('AWS::NetworkFlowMonitor::Monitor'));
+    expect(monitor.Properties).toMatchObject({
+        ScopeArn: { 'Fn::GetAtt': ['NetworkFlowMonitorScope', 'ScopeArn'] },
+        LocalResources: [{ Type: 'AWS::EKS::Cluster', Identifier: { 'Fn::GetAtt': [cluster, 'Arn'] } }],
+        RemoteResources: [{ Type: 'AWS::Region' }]
+    });
+    expect(monitor.DependsOn).toContain(agentId);
+});
+
+test('a supplied Network Flow Monitor scope is reused and the pinned agent version is honored', async () => {
+    const scopeArn = 'arn:aws:networkflowmonitor:us-west-2:111111111111:scope/existing-scope-id';
+    // The CLI passes -c values as strings, so accept the JSON form as well.
+    const template = await synthesize(NativePattern, {
+        networkFlowMonitor: JSON.stringify({ enabled: true, scopeArn, addOnVersion: 'v1.1.3-eksbuild.2', monitorName: 'shared-scope-monitor' })
+    });
+    template.resourceCountIs('AWS::NetworkFlowMonitor::Scope', 0);
+    template.hasResourceProperties('AWS::NetworkFlowMonitor::Monitor', { MonitorName: 'shared-scope-monitor', ScopeArn: scopeArn });
+    template.hasResourceProperties('AWS::EKS::Addon', { AddonName: 'aws-network-flow-monitoring-agent', AddonVersion: 'v1.1.3-eksbuild.2' });
+});
+
+test.each([
+    [{ addOnVersion: 'v1.0.3-eksbuild.1' }, /1\.1\.0 or later/],
+    [{ addOnVersion: 'latest' }, /EKS add-on version/],
+    [{ scopeArn: 'existing-scope' }, /scope ARN/]
+])('Network Flow Monitor rejects %j', (options, message) => {
+    expect(() => new NetworkFlowMonitorAddOn(options)).toThrow(message);
 });
